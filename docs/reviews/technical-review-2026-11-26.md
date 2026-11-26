@@ -1,8 +1,22 @@
 # Technical review cuối — POSE CRM
 
-Ngày 26/11/2026 · Phạm vi: checkout nhánh Tài, HEAD `c51c35a` tại thời điểm rà; đọc mã và lịch sử, không gọi hệ thống thật. **Kết luận: cần sửa hoặc có quyết định chấp nhận rủi ro trước khi nộp**, vì TR-01 và TR-02 có khả năng lộ dữ liệu, TR-03 chưa đáp ứng kênh bắt buộc. Chưa có bằng chứng xác nhận token bot, khóa AI, mật khẩu Supabase hay JWT dùng chung thật trong những mẫu đã quét; kết quả quét không chứng minh không có secret.
+Ngày 26/11/2026 · Phạm vi: checkout nhánh Tài, HEAD `c51c35a` tại thời điểm rà; đọc mã và lịch sử, không gọi hệ thống thật. **Kết luận sau cập nhật: cần xử lý rủi ro trước khi nộp**; TR-01 và TR-02 đã có bản sửa, TR-03 theo dõi tại AI-08, và TR-05 cần đổi mật khẩu demo trên Supabase bởi người giữ credential. Chưa có bằng chứng xác nhận token bot, khóa AI, mật khẩu Supabase hay JWT dùng chung thật trong những mẫu đã quét; kết quả quét không chứng minh không có secret.
 
-## Phát hiện
+## Cập nhật xử lý ngày 26/11/2026
+
+- TR-01: đã sửa ở `f1461f7`, áp đồng thời scope hồ sơ và hội thoại theo DEC-41; test hồi quy trong `CustomerSignalIntegrationTest`.
+- TR-02: đã sửa ở `6c35e7f`, bổ sung test qua Gateway ở `8825e45`; số 84 không dấu cộng được che, UUID được giữ nguyên.
+- TR-04: đã sửa ở `dfb2789`, thêm bốn header và test cấu hình. Chưa thêm CSP đầy đủ vì cần thiết kế và kiểm chứng chính sách phù hợp các script, style và tài nguyên Next.js; không suy diễn chính sách hiện có.
+- TR-07: đã sửa ở `581149c`, bổ sung ignore cho archive và handoff; các file đã tracked không bị xóa khỏi Git. Quy tắc `.env*` và ngoại lệ `.env.example` đã có trước đó.
+- Test E2E fixture tín hiệu được gắn team Manager ở `825fe03` để phản ánh DEC-41.
+- Kiểm chứng: H2 `mvn -pl backend -am verify` 495 tổng, 461 đạt, 34 bỏ qua, 0 lỗi; PostgreSQL `test-postgres-v2.ps1` 495 tổng, 482 đạt, 13 bỏ qua, 0 lỗi, `Verified`, `SHOW data_directory = D:/POSE/backend/target/auth-postgres-test`; không đặt `POSE_DEMO_PASSWORD`. Test Gateway cho số 84 tại `8825e45` được chạy trong lượt PostgreSQL. Không coi là build sạch: bước xóa ba thư mục build bị kiểm duyệt tự động từ chối `blocked by policy`; lượt H2 ban đầu lỗi fixture/migration thiếu artefact, được chạy lại sau khi sửa fixture và biên dịch lại.
+- Frontend: typecheck, lint, build đạt; Vitest 403/403. HTTP HEAD tới Next.js local xác nhận `DENY`, `strict-origin-when-cross-origin`, `nosniff` và chính sách camera/microphone/geolocation. E2E mặc định lượt đầu 36/38 đạt, 2 lỗi fixture tài khoản kênh không có team; sau sửa fixture, lượt chạy lại 38/38, các cổng test đã dừng.
+- TR-03: theo dõi trong AI-08. TR-06: để KLTN.
+- TR-05 được nâng lên HIGH: repository [fransico08/POSE](https://github.com/fransico08/POSE) công khai và chứa hash mật khẩu demo. Người giữ credential cần đổi mật khẩu demo trên Supabase trước buổi trình bày; Tài cân nhắc chuyển repository sang private. Không sửa `credentials.csv`.
+
+## Phát hiện ban đầu
+
+Bảng dưới ghi bằng chứng tại thời điểm rà ban đầu; trạng thái mới nhất và commit sửa được ghi ở mục cập nhật phía trên.
 
 | Mã | Mức | Bằng chứng | Tác động | Đề xuất / công ước lượng | Tài quyết định? |
 |---|---|---|---|---|---|
@@ -10,7 +24,7 @@ Ngày 26/11/2026 · Phạm vi: checkout nhánh Tài, HEAD `c51c35a` tại thời
 | TR-02 | HIGH | `backend/src/main/java/com/pose/backend/ai/Redactor.java:15–19,44–45`; `ai/AiGateway.java:79,110`; `ai/AiOutputSafety.java:33` | Regex điện thoại chỉ nhận `0` hoặc `+84`; số tổng hợp `84912345678` không khớp PHONE hay IDENTITY trong phép thử regex, nên có thể đi vào context provider và lọt kiểm CONTACT_INFO đầu ra. Chưa chạy provider thật. | Bổ sung định dạng 84 không dấu cộng, ranh giới tránh UUID/số khác; kiểm unit và qua gateway. Ước 0,5–1 ngày. | Có, duyệt phạm vi nhận dạng và trade-off chặn nhầm. |
 | TR-03 | HIGH | `docs/meetings/decision-log.md:370–378`; `backend/src/main/java/com/pose/backend/security/SecurityConfiguration.java:115–119`; `channel/ChannelWebhookService.java:41–45,255–259` | DEC-33 yêu cầu Messenger thật, nhưng tuyến công khai và normalizeType hiện chỉ cho Telegram/ZALO_SIM; chưa thấy adapter Messenger. Không chứng minh lỗi chạy thực tế hay trạng thái nhánh chưa fetch. | Đối chiếu nhánh Thắng/card AI-08, tích hợp và nghiệm thu webhook/chữ ký/sending; ước 2–5 ngày tùy phần sẵn có. | Có: chốt phạm vi nộp và nghiệm thu kênh. |
 | TR-04 | MEDIUM | `frontend/next.config.ts:7–8`; tìm trong `frontend/src`, `next.config.ts`, backend không thấy CSP/frame-ancestors/X-Frame-Options/Referrer-Policy | Không thấy cấu hình chủ động CSP/frame-ancestors/X-Frame-Options/Referrer-Policy trong frontend. Spring Security hoặc reverse proxy có thể thêm header; chưa đo response triển khai thật. | Kiểm header ở reverse proxy; nếu thiếu, thiết kế CSP và frame-ancestors phù hợp Next.js, test response. Ước 0,5–1 ngày. | Có: chốt nơi áp và chính sách CSP. |
-| TR-05 | MEDIUM | `database/data/seed/multisector_v2/credentials.csv:1–37` | 36 bản ghi hash BCrypt demo đang tracked. Không chứng minh đó là mật khẩu hệ thống thật; hash vẫn có thể bị thử offline và không nên tái sử dụng trên môi trường chung. | Xác nhận phạm vi demo, xoay mật khẩu nếu từng dùng ngoài demo; đánh giá loại hash khỏi seed hoặc cấp lại khi dựng môi trường. Ước 0,5–1 ngày. | Có: owner dữ liệu và kế hoạch xoay. |
+| TR-05 | HIGH | `database/data/seed/multisector_v2/credentials.csv:1–37` | 36 bản ghi hash BCrypt demo đang tracked. Không chứng minh đó là mật khẩu hệ thống thật; hash vẫn có thể bị thử offline và không nên tái sử dụng trên môi trường chung. | Xác nhận phạm vi demo, xoay mật khẩu nếu từng dùng ngoài demo; đánh giá loại hash khỏi seed hoặc cấp lại khi dựng môi trường. Ước 0,5–1 ngày. | Có: owner dữ liệu và kế hoạch xoay. |
 | TR-06 | LOW | `backend/src/main/resources/application.yml:4–6`; `DatabaseUrlGuard.java:12–19` | Có mật khẩu datasource mặc định cố định dạng placeholder, trong khi URL mặc định rỗng nên cấu hình mặc định không tự kết nối. Nếu chỉ đặt URL mà quên password, cấu hình có thể thử credential mặc định. | Xem xét yêu cầu password qua môi trường hoặc tài liệu hóa ràng buộc theo môi trường. Ước 0,25–0,5 ngày. | Có: chính sách cấu hình local/production. |
 | TR-07 | LOW | `.gitignore:1–35`; `git ls-files` và `git status` | Chưa có mẫu ignore tổng quát ZIP/backup/dump/handoff; các file đó hiện untracked, có nguy cơ bị thêm nhầm. | Bổ sung quy tắc ignore phù hợp và kiểm staged files; ước 0,25 ngày. | Có: xác nhận phạm vi ignore. |
 
@@ -49,7 +63,7 @@ Các file nhị phân tracked > 1 MiB: `docs/SRS POSE.docx` (2.790.240 byte); c�
 
 ## Ma trận endpoint backend
 
-Bảng liệt kê các annotation HTTP trong controller production (103 dòng, gồm webhook smoke chỉ bật profile riêng). Quyền/scope là kết quả rà tĩnh theo controller/service, không phải chứng nhận từng nhánh truy vấn; TR-01 là ngoại lệ thiếu scope hội thoại. Các endpoint công khai, endpoint chỉ cần phiên và trường hợp self được đánh dấu rõ; bảng permission toàn hệ thống là danh mục dùng chung, không phải dữ liệu theo organization.
+Bảng liệt kê các annotation HTTP trong controller production (103 dòng, gồm webhook smoke chỉ bật profile riêng). Quyền/scope là kết quả rà tĩnh theo controller/service, không phải chứng nhận từng nhánh truy vấn; TR-01 đã được sửa theo DEC-41; kết quả kiểm chứng bổ sung ở phần cập nhật. Các endpoint công khai, endpoint chỉ cần phiên và trường hợp self được đánh dấu rõ; bảng permission toàn hệ thống là danh mục dùng chung, không phải dữ liệu theo organization.
 
 | Method | Đường dẫn | Quyền/điều kiện | Scope / giới hạn | Bằng chứng |
 |---|---|---|---|---|
@@ -58,11 +72,11 @@ Bảng liệt kê các annotation HTTP trong controller production (103 dòng, g
 | POST | `/api/v1/ai/suggestions/{id}/accept` | ai.assist.use | Tenant; suggestion theo người tạo và scope hồ sơ; metrics tổng hợp | `AiManagementController.java:17` |
 | POST | `/api/v1/ai/suggestions/{id}/reject` | ai.assist.use | Tenant; suggestion theo người tạo và scope hồ sơ; metrics tổng hợp | `AiManagementController.java:18` |
 | GET | `/api/v1/ai/metrics` | ai.metrics.read | Tenant; suggestion theo người tạo và scope hồ sơ; metrics tổng hợp | `AiManagementController.java:19` |
-| GET | `/api/v1/ai/signals` | conversation.read + điều kiện AI/hồ sơ | Tenant và scope hồ sơ; thiếu lọc scope hội thoại, xem TR-01 | `CustomerSignalController.java:15` |
-| GET | `/api/v1/ai/signals/messages` | ai.signal.review + conversation.read | Tenant và scope hồ sơ; thiếu lọc scope hội thoại, xem TR-01 | `CustomerSignalController.java:16` |
-| POST | `/api/v1/ai/signals` | ai.signal.review + conversation.read | Tenant và scope hồ sơ; thiếu lọc scope hội thoại, xem TR-01 | `CustomerSignalController.java:17` |
-| POST | `/api/v1/ai/signals/extract` | ai.assist.use + conversation.read | Tenant và scope hồ sơ; thiếu lọc scope hội thoại, xem TR-01 | `CustomerSignalController.java:18` |
-| POST | `/api/v1/ai/signals/{id}/{action:accept|edit|reject}` | ai.signal.review + conversation.read | Tenant và scope hồ sơ; thiếu lọc scope hội thoại, xem TR-01 | `CustomerSignalController.java:24` |
+| GET | `/api/v1/ai/signals` | conversation.read + điều kiện AI/hồ sơ | Tenant, scope hồ sơ và hội thoại theo DEC-41; xem TR-01 | `CustomerSignalController.java:15` |
+| GET | `/api/v1/ai/signals/messages` | ai.signal.review + conversation.read | Tenant, scope hồ sơ và hội thoại theo DEC-41; xem TR-01 | `CustomerSignalController.java:16` |
+| POST | `/api/v1/ai/signals` | ai.signal.review + conversation.read | Tenant, scope hồ sơ và hội thoại theo DEC-41; xem TR-01 | `CustomerSignalController.java:17` |
+| POST | `/api/v1/ai/signals/extract` | ai.assist.use + conversation.read | Tenant, scope hồ sơ và hội thoại theo DEC-41; xem TR-01 | `CustomerSignalController.java:18` |
+| POST | `/api/v1/ai/signals/{id}/{action:accept|edit|reject}` | ai.signal.review + conversation.read | Tenant, scope hồ sơ và hội thoại theo DEC-41; xem TR-01 | `CustomerSignalController.java:24` |
 | GET | `/api/v1/audit` | audit.read | Admin tổ chức hoặc Manager team | `AuditQueryController.java:21` |
 | GET | `/api/v1/audit/{id}` | audit.read | Admin tổ chức hoặc Manager team | `AuditQueryController.java:31` |
 | POST | `/api/v1/auth/login` | Công khai: xác thực đăng nhập/refresh | Tenant theo thông tin đăng nhập/phiên; không scope bản ghi | `AuthController.java:43` |
