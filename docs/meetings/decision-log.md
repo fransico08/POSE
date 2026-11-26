@@ -425,3 +425,21 @@ Tài chọn `LOW`, `MEDIUM`, `HIGH`, `URGENT`; mặc định `MEDIUM`, không d�
 - **Mẫu tham khảo:** chỉ lấy bố cục (khối chào, hàng thẻ số liệu, thao tác nhanh, tab lọc, avatar chữ cái đầu). Không dùng kính mờ, emoji, ảnh 3D, ảnh người hay logo thương hiệu khác.
 - **Để sau đóng băng / KLTN:** bảng hành trình theo cột cho Lead → Khách hàng → Cơ hội; tìm kiếm toàn cục; trung tâm thông báo; chế độ tối; xu hướng so kỳ trước trên thẻ số liệu.
 - **Giới hạn đã biết:** chưa kiểm tay phím Tab và zoom 200% (công cụ tự động không gắn được vào trình duyệt, năm lượt liên tiếp); email trong bảng Lead ngắt dòng giữa địa chỉ và tên người phụ trách bị rút gọn ở độ rộng 1440 px.
+
+## DEC-39 — Chấp nhận lượt gán mù vòng 2 của AI-05 do công cụ AI thực hiện
+
+**Ngày: 26/11/2026. Owner: Huỳnh Minh Tài. Trạng thái: Tài đã chốt.**
+
+- **Bối cảnh:** DEC-37 giao Thắng gán độc lập 197 tin `INBOUND` thuộc split `test`. Theo `docs/testing/w13-ai05-round2-2026-11-25.md`, lượt gán mù vòng 2 do Codex thực hiện theo ủy quyền của Thắng (annotator ghi trong file: `Codex delegated by Thang (blind pass)`), không phải Thắng gán tay. File đã khóa lúc 25/11/2026 02:16 (+07), SHA-256 `E71C0C18…260FD0`, không xem nhãn vòng 1 trước khi khóa.
+- **Kết quả:** Cohen's κ intent 0,4327 và sentiment 0,5337, cả hai dưới ngưỡng 0,60; 104 mẫu bất đồng (76 chỉ khác intent, 18 chỉ khác sentiment, 10 khác cả hai).
+- **Quyết định:** chấp nhận cách gán này để hoàn thành phần đo kappa của Thắng; không yêu cầu Thắng gán tay lại.
+- **Cách diễn đạt bắt buộc trong báo cáo và demo:** đây là so sánh giữa nhãn vòng 1 (Văn) và một lượt gán mù do công cụ AI thực hiện, **không** phải nghiên cứu độ đồng thuận giữa hai người gán. Không dùng kết quả này để khẳng định chất lượng nhãn do người; ghi rõ người gán thực tế, ngày khóa và hash.
+- **Hệ quả theo DEC-37:** kappa dưới ngưỡng nên dừng trước F1 và gold. Văn xem xét 104 bất đồng và chỉ sinh `gold_test_annotations.csv` khi có `adjudication.csv` do người review phê duyệt. Báo cáo AI-10 chỉ dùng số F1 sau bước đó và nêu rõ phần nhãn khó (`ASK_INFO`/`OTHER`, `NEUTRAL`/`NEGATIVE`).
+
+## DEC-40 — Phạm vi đặt mật khẩu tài khoản E2E
+
+**Ngày: 26/11/2026. Owner: Huỳnh Minh Tài. Trạng thái: Tài đã chốt.**
+
+- `scripts/e2e-env.ps1` đặt mật khẩu thử chỉ cho tài khoản demo trong đúng tổ chức và còn hoạt động: sáu tài khoản EDU theo mã tổ chức `edu`, và các Manager `rea`, `tech`, `ret`, `log`, `cli` với điều kiện `status='ACTIVE'`. Khôi phục điều kiện này sau khi một thay đổi ngày 25/11/2026 bỏ lọc theo tổ chức và trạng thái, vì E2E vẫn đạt 38/38 với điều kiện chặt hơn.
+- Giữ các cải tiến khác của thay đổi đó: Flyway baseline và vòng chờ backend sẵn sàng tối đa 90 giây.
+- Nếu máy nào cần nới điều kiện, báo trước để ghi lý do thay vì sửa trong script chung.
