@@ -151,6 +151,8 @@ Xác thực và phân quyền theo vai trò được kiểm tra tại backend; t
 
 *Bảng 4. Các nhóm người dùng chính của hệ thống*
 
+Theo DEC-41, xem hoặc duyệt tín hiệu cần đồng thời thỏa phạm vi hồ sơ Lead/Customer và phạm vi đọc hội thoại nguồn theo DEC-23.
+
 ## 5. Mục tiêu của tiểu luận chuyên ngành
 
 ### 5.1. Mục tiêu tổng quát

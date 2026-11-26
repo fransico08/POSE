@@ -443,3 +443,9 @@ Tài chọn `LOW`, `MEDIUM`, `HIGH`, `URGENT`; mặc định `MEDIUM`, không d�
 - `scripts/e2e-env.ps1` đặt mật khẩu thử chỉ cho tài khoản demo trong đúng tổ chức và còn hoạt động: sáu tài khoản EDU theo mã tổ chức `edu`, và các Manager `rea`, `tech`, `ret`, `log`, `cli` với điều kiện `status='ACTIVE'`. Khôi phục điều kiện này sau khi một thay đổi ngày 25/11/2026 bỏ lọc theo tổ chức và trạng thái, vì E2E vẫn đạt 38/38 với điều kiện chặt hơn.
 - Giữ các cải tiến khác của thay đổi đó: Flyway baseline và vòng chờ backend sẵn sàng tối đa 90 giây.
 - Nếu máy nào cần nới điều kiện, báo trước để ghi lý do thay vì sửa trong script chung.
+
+
+## DEC-41 — Phạm vi tín hiệu theo hội thoại
+
+- Ngày 26/11/2026; chủ sở hữu Huỳnh Minh Tài; trạng thái: Tài đã chốt.
+- API tín hiệu phải thỏa đồng thời phạm vi hồ sơ và phạm vi hội thoại theo DEC-23. Danh sách, preview và extract chỉ xét tin trong phạm vi; duyệt tín hiệu ngoài phạm vi trả 404. Data Staff vẫn bị chặn.

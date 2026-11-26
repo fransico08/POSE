@@ -17,6 +17,7 @@ class CustomerHumanSignalIntegrationTest extends FoundationTestSupport {
         for(String permission:List.of("ai.assist.use","ai.signal.review","customer_360.read","conversation.read")) {permission(permission);grant(ORG_ONE,"MANAGER",permission);}
         jdbc.update("INSERT INTO customers(id,organization_id,owner_user_id,display_name,email,normalized_email,status,created_at,updated_at) VALUES (?,?,?,'Customer','human@example.test','human@example.test','ACTIVE',?,?)",CUSTOMER,ORG_ONE,USER_ONE,time(),time());
         jdbc.update("INSERT INTO channel_accounts(id,organization_id,channel_type,display_name,external_account_id,status,secret_ref,created_at,updated_at) VALUES (?,?,'TELEGRAM','Test','human','ACTIVE','TEST_SECRET',?,?)",ACCOUNT,ORG_ONE,time(),time());
+        jdbc.update("UPDATE channel_accounts SET team_id=? WHERE id=?",TEAM_MANAGED,ACCOUNT);
         jdbc.update("INSERT INTO conversations(id,organization_id,channel_account_id,external_thread_id,customer_id,status,created_at,updated_at) VALUES (?,?,?,'human-thread',?,'OPEN',?,?)",CONVERSATION,ORG_ONE,ACCOUNT,CUSTOMER,time(),time());
         jdbc.update("INSERT INTO conversation_messages(id,organization_id,conversation_id,direction,external_message_id,content_type,content,delivery_status,occurred_at,created_at) VALUES (?,?,?,'INBOUND','human-message','text','Xin hỏi giá','RECEIVED',?,?)",MESSAGE,ORG_ONE,CONVERSATION,time(),time());
     }
