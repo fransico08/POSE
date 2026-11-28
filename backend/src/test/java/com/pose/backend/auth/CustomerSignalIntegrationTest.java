@@ -244,6 +244,35 @@ class CustomerSignalIntegrationTest extends FoundationTestSupport {
         mvc.perform(get("/api/v1/ai/signals?subjectType=CUSTOMER&subjectId="+CUSTOMER).header("Authorization",bearer(token))).andExpect(status().isOk()).andExpect(jsonPath("$.length()").value(0));
         mvc.perform(post("/api/v1/ai/signals/"+id+"/accept").header("Authorization",bearer(token))).andExpect(status().isNotFound());
     }
+    /**
+     * DEC-42 reproduction: AI-05 assigns lead-linked conversations to Customer Care. Care can read the
+     * conversation but holds no lead.read, so reviewing a signal on that Lead is FORBIDDEN_PERMISSION;
+     * the Manager of the channel's team can review it. Documents current behaviour, no production change.
+     */
+    @Test void careAssignedToLeadConversationCannotReviewLeadSignalButTeamManagerCan() throws Exception {
+        permission("lead.read");grant(ORG_ONE,"MANAGER","lead.read");
+        jdbc.update("INSERT INTO offering_categories(id,organization_id,code,name,status,created_at,updated_at) VALUES (?,?,'DEC42','DEC-42','ACTIVE',?,?)",id(2595),ORG_ONE,time(),time());
+        jdbc.update("INSERT INTO offerings(id,organization_id,category_id,team_id,code,name,kind,status,created_at,updated_at) VALUES (?,?,?,?,'DEC42','DEC-42','SERVICE','ACTIVE',?,?)",id(2596),ORG_ONE,id(2595),TEAM_MANAGED,time(),time());
+        jdbc.update("INSERT INTO leads(id,organization_id,owner_user_id,offering_id,display_name,email,normalized_email,status,created_at,updated_at) VALUES (?,?,?,?,'Lead DEC-42','dec42-lead@example.test','dec42-lead@example.test','NEW',?,?)",id(2597),ORG_ONE,USER_ONE,id(2596),time(),time());
+        jdbc.update("UPDATE conversations SET customer_id=NULL,lead_id=? WHERE id=?",id(2597),CONVERSATION);
+        var manager=loginOne();
+        mvc.perform(post("/api/v1/ai/signals/extract").header("Authorization",bearer(manager)).contentType("application/json").content("{\"subjectType\":\"LEAD\",\"subjectId\":\""+id(2597)+"\"}"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.results[0].created").value(1));
+        String signal=jdbc.queryForObject("SELECT id FROM customer_signals WHERE lead_id=?",java.util.UUID.class,id(2597)).toString();
+
+        var careId=id(2598);
+        user(careId,ORG_ONE,"Care DEC-42","dec42-care@example.test",hashOne);userRole(ORG_ONE,careId,"CUSTOMER_CARE");
+        for(String p:List.of("ai.assist.use","ai.signal.review","conversation.read")) grant(ORG_ONE,"CUSTOMER_CARE",p);
+        jdbc.update("UPDATE conversations SET assigned_user_id=? WHERE id=?",careId,CONVERSATION);
+        var care=success(login("one","dec42-care@example.test",PASSWORD_ONE));
+        mvc.perform(get("/api/v1/conversations/"+CONVERSATION+"/messages").header("Authorization",bearer(care))).andExpect(status().isOk());
+        mvc.perform(post("/api/v1/ai/signals/"+signal+"/accept").header("Authorization",bearer(care)))
+                .andExpect(status().isForbidden()).andExpect(jsonPath("$.code").value("FORBIDDEN_PERMISSION"));
+        assertThat(jdbc.queryForObject("SELECT status FROM customer_signals WHERE id=?",String.class,java.util.UUID.fromString(signal))).isEqualTo("PROPOSED");
+
+        mvc.perform(post("/api/v1/ai/signals/"+signal+"/accept").header("Authorization",bearer(manager)))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.status").value("ACCEPTED"));
+    }
     @Test void extractsLinkedLeadMessageWithinScope() throws Exception {
         permission("lead.read");grant(ORG_ONE,"MANAGER","lead.read");
         jdbc.update("INSERT INTO offering_categories(id,organization_id,code,name,status,created_at,updated_at) VALUES (?,?,'SIGNAL','Signal','ACTIVE',?,?)",id(2550),ORG_ONE,time(),time());
