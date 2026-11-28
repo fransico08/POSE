@@ -1,0 +1,172 @@
+{
+  "schemaVersion": 1,
+  "scope": "sample_only_actual_reviewed_decisions",
+  "runtime_export": "ai07_reviewed_signal_runtime_export.csv",
+  "runtime_export_sha256": "BC12B73A8944BC9F716EDCC779E949631CDF2CB28C0D1E5F8F2466C905107D34",
+  "decision_export": "ai07_signal_decisions.csv",
+  "decision_export_sha256": "BBA285CF699F6F7652369BBD4ADF5A1FD758F887CF3AA74E3F2CA006D7D223E0",
+  "gold": "gold_test_annotations.csv",
+  "gold_sha256": "D6E0A82F177651D8A6825517ADE8BF0A7A6767FF9AD8244148169CCE21FBE51A",
+  "selected_signal_positions": 12,
+  "selected_messages": 10,
+  "tenant_count": 6,
+  "review_status_counts": {
+    "ACCEPTED": 8,
+    "EDITED": 4
+  },
+  "full_runtime_signal_counts": {
+    "ACCEPTED": 8,
+    "EDITED": 4,
+    "PROPOSED": 374,
+    "total": 386
+  },
+  "coverage": {
+    "reviewed_signal_positions": 12,
+    "total_signals": 386,
+    "reviewed_signal_coverage": 0.031088,
+    "unreviewed_proposed_signals": 374,
+    "reviewed_messages": 10,
+    "total_messages": 197,
+    "reviewed_message_coverage": 0.050761
+  },
+  "raw_same_positions": {
+    "total": 12,
+    "correct": 9,
+    "incorrect": 3,
+    "accuracy": 0.75,
+    "by_signal_type": {
+      "INTENT": {
+        "total": 7,
+        "correct": 6,
+        "incorrect": 1,
+        "accuracy": 0.857143
+      },
+      "SENTIMENT": {
+        "total": 5,
+        "correct": 3,
+        "incorrect": 2,
+        "accuracy": 0.6
+      }
+    },
+    "by_tenant": {
+      "CLI": {
+        "total": 2,
+        "correct": 2,
+        "incorrect": 0,
+        "accuracy": 1.0
+      },
+      "EDU": {
+        "total": 2,
+        "correct": 1,
+        "incorrect": 1,
+        "accuracy": 0.5
+      },
+      "LOG": {
+        "total": 2,
+        "correct": 2,
+        "incorrect": 0,
+        "accuracy": 1.0
+      },
+      "REA": {
+        "total": 2,
+        "correct": 1,
+        "incorrect": 1,
+        "accuracy": 0.5
+      },
+      "RET": {
+        "total": 2,
+        "correct": 1,
+        "incorrect": 1,
+        "accuracy": 0.5
+      },
+      "TECH": {
+        "total": 2,
+        "correct": 2,
+        "incorrect": 0,
+        "accuracy": 1.0
+      }
+    }
+  },
+  "reviewed_same_positions": {
+    "total": 12,
+    "correct": 11,
+    "incorrect": 1,
+    "accuracy": 0.916667,
+    "by_signal_type": {
+      "INTENT": {
+        "total": 7,
+        "correct": 6,
+        "incorrect": 1,
+        "accuracy": 0.857143
+      },
+      "SENTIMENT": {
+        "total": 5,
+        "correct": 5,
+        "incorrect": 0,
+        "accuracy": 1.0
+      }
+    },
+    "by_tenant": {
+      "CLI": {
+        "total": 2,
+        "correct": 2,
+        "incorrect": 0,
+        "accuracy": 1.0
+      },
+      "EDU": {
+        "total": 2,
+        "correct": 2,
+        "incorrect": 0,
+        "accuracy": 1.0
+      },
+      "LOG": {
+        "total": 2,
+        "correct": 1,
+        "incorrect": 1,
+        "accuracy": 0.5
+      },
+      "REA": {
+        "total": 2,
+        "correct": 2,
+        "incorrect": 0,
+        "accuracy": 1.0
+      },
+      "RET": {
+        "total": 2,
+        "correct": 2,
+        "incorrect": 0,
+        "accuracy": 1.0
+      },
+      "TECH": {
+        "total": 2,
+        "correct": 2,
+        "incorrect": 0,
+        "accuracy": 1.0
+      }
+    }
+  },
+  "limitations": [
+    "Mẫu gồm 12 signal được duyệt có chủ đích, không ngẫu nhiên và không đại diện cho toàn bộ 386 signal hoặc 197 message.",
+    "Các metric chỉ so sánh 12 vị trí signal giống nhau trước/sau review; không phải reviewed full-dataset F1 hoặc AI-10 acceptance.",
+    "374 signal PROPOSED còn lại không được tính là reviewed prediction.",
+    "Raw evaluation đã publish được giữ nguyên và không bị thay thế."
+  ],
+  "existing_evaluator_partial_label_result": {
+    "input": "ai07_reviewed_sample_evaluator_input.json",
+    "metrics": "ai07_reviewed_sample_evaluator_metrics.json",
+    "case_count": 10,
+    "eligible_prediction_count": 12,
+    "reference_count": 20,
+    "macro_f1": 0.66,
+    "interpretation": "Partial-label F1 over 10 reviewed messages against both Gold axes; 8 unreviewed Gold positions are false negatives by evaluator design and must not be compared with same-position accuracy."
+  },
+  "runtime_verification": {
+    "status": "VERIFIED_READ_ONLY_EXPORT",
+    "accepted": 8,
+    "edited": 4,
+    "proposed": 374,
+    "total": 386,
+    "reviewer_ids_unique": 6,
+    "all_reviewed_at_present": true
+  }
+}

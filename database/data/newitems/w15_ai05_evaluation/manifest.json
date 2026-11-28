@@ -79,7 +79,7 @@
     },
     "ai07_signal_decisions": {
       "path": "ai07_signal_decisions.csv",
-      "status": "PENDING_NO_ELIGIBLE_REVIEWED_DECISIONS",
+      "status": "ACTUAL_REVIEWED_SAMPLE_EXPORT_PASS",
       "target": "127.0.0.1:54331/pose_w15_v14_v15_rehearsal",
       "manual_target_readback": {
         "customer_signals": 0,
@@ -125,13 +125,54 @@
         "status": "386_PROPOSED_SIGNALS_NOT_ELIGIBLE_FOR_REVIEWED_METRICS",
         "raw_path": "ai07_signal_predictions_raw.csv",
         "comparison_path": "ai07_gold_comparison.csv"
-      }
+      },
+      "row_count": 12,
+      "sha256": "BBA285CF699F6F7652369BBD4ADF5A1FD758F887CF3AA74E3F2CA006D7D223E0",
+      "runtime_status_counts": {
+        "ACCEPTED": 8,
+        "EDITED": 4,
+        "PROPOSED": 374,
+        "total": 386
+      },
+      "sample_scope": {
+        "reviewed_signal_positions": 12,
+        "reviewed_messages": 10,
+        "tenants": 6,
+        "unreviewed_proposed_signals": 374,
+        "reviewed_signal_coverage": 0.031088,
+        "reviewed_message_coverage": 0.050761
+      },
+      "runtime_export": {
+        "path": "ai07_reviewed_signal_runtime_export.csv",
+        "sha256": "BC12B73A8944BC9F716EDCC779E949631CDF2CB28C0D1E5F8F2466C905107D34",
+        "row_count": 12,
+        "verification": "signal ID, tenant, message, type, final value, status, reviewer and timestamp matched approved sample"
+      },
+      "comparison": {
+        "path": "ai07_reviewed_sample_gold_comparison.csv",
+        "sha256": "2C7EBBEC81F85AB5CE05B1027C728992D960277E269FDEC90FC20A7EB92542D3",
+        "same_position_raw_accuracy": 0.75,
+        "same_position_reviewed_accuracy": 0.916667,
+        "raw_correct": 9,
+        "reviewed_correct": 11,
+        "positions": 12
+      },
+      "evaluator": {
+        "input": "ai07_reviewed_sample_evaluator_input.json",
+        "metrics": "ai07_reviewed_sample_evaluator_metrics.json",
+        "macro_f1_partial_label": 0.66,
+        "case_count": 10,
+        "reference_count": 20,
+        "eligible_prediction_count": 12
+      },
+      "limitations": "Sample-only actual reviewed export; not full 197-key reviewed-decision export, not full-dataset F1, and not official AI-10 acceptance."
     },
     "evaluation_results": {
-      "path": "evaluation_results.json",
-      "status": "NOT_RUN_NO_ACTUAL_ELIGIBLE_REVIEWED_DECISIONS",
-      "sha256": "7127E4FFAF1EBCF2F5BAE923C153B637556626120E58A9EE9C7B57523CD153F7",
-      "gold_sha256": "D6E0A82F177651D8A6825517ADE8BF0A7A6767FF9AD8244148169CCE21FBE51A"
+      "path": "ai07_reviewed_sample_evaluation_results.json",
+      "status": "ACTUAL_REVIEWED_SAMPLE_ONLY_PASS",
+      "sha256": "9A0E715EE3B1D81555495B9425AAD1807D4CE5ABF87732F7FB83C3BEEE3A4BD0",
+      "gold_sha256": "D6E0A82F177651D8A6825517ADE8BF0A7A6767FF9AD8244148169CCE21FBE51A",
+      "scope": "12 reviewed signal positions / 10 messages / 6 tenants; sample-only."
     },
     "adjudication": {
       "path": "adjudication.csv",
@@ -159,7 +200,7 @@
       "path": "ai07_raw_evaluation_results.json",
       "status": "PASS_RAW_PROPOSED_MIXED_MODEL_EVALUATION",
       "sha256": "CA640FB88C89ABB91BF69A001E14B851A163DE1E1EC8250B07D95A44A96371D9",
-      "reviewed_decision_comparison": "PENDING_NO_ELIGIBLE_REVIEWED_DECISIONS"
+      "reviewed_decision_comparison": "ACTUAL_REVIEWED_SAMPLE_ONLY_SEPARATE_ARTIFACT"
     }
   },
   "gate": {

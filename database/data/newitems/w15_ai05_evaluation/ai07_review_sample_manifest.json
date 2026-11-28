@@ -1,0 +1,36 @@
+{
+  "scope": "Representative human-approval sample only; unreviewed signals remain PROPOSED.",
+  "source": "ai07_review_queue_advisory.csv",
+  "row_count": 12,
+  "tenant_signal_counts": {
+    "CLI": 2,
+    "EDU": 2,
+    "LOG": 2,
+    "REA": 2,
+    "RET": 2,
+    "TECH": 2
+  },
+  "review_action_counts": {
+    "accept": 8,
+    "edit": 4,
+    "reject": 0
+  },
+  "human_approval_fields": "populated from explicit human approval on 2026-11-29; reviewer role DATA_REVIEWER",
+  "gold_used_for_review_decisions": false,
+  "selected_signal_ids": [
+    "2506337d-457f-4f10-b3ac-77e3aa1a2552",
+    "a3c87b17-c176-4e6d-888d-808586df7d00",
+    "e29985b7-de41-40ce-be9d-905c08d3031f",
+    "100b2369-fd67-4074-9a81-8c535831a28d",
+    "a9c6cb44-0636-4670-9416-d93716d19e79",
+    "d883d03d-55fd-4df4-a527-cba5d4d2f921",
+    "5181e2ab-210d-469b-b02b-db9fbb886b0a",
+    "18121a8f-33d2-4556-b6a8-eda8000e03dd",
+    "1d762ee9-c094-42fa-8e35-c0f9c4566f1d",
+    "391acbe2-6af4-47f3-bfd7-7de542773b0c",
+    "b0e3dd37-0dc7-49a0-8614-406feaf997ee",
+    "d543a7dc-7600-4fa0-8a66-d7bf7a7146a8"
+  ],
+  "approval_recorded_at": "2026-11-29T00:11:08+07:00",
+  "approval_source": "Explicit human approval in current conversation; no user account identifier was supplied."
+}
