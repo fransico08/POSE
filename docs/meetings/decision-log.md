@@ -449,3 +449,12 @@ Tài chọn `LOW`, `MEDIUM`, `HIGH`, `URGENT`; mặc định `MEDIUM`, không d�
 
 - Ngày 26/11/2026; chủ sở hữu Huỳnh Minh Tài; trạng thái: Tài đã chốt.
 - API tín hiệu phải thỏa đồng thời phạm vi hồ sơ và phạm vi hội thoại theo DEC-23. Danh sách, preview và extract chỉ xét tin trong phạm vi; duyệt tín hiệu ngoài phạm vi trả 404. Data Staff vẫn bị chặn.
+
+## DEC-42 — Người duyệt tín hiệu gắn Lead
+
+**Ngày: 28/11/2026. Owner: Huỳnh Minh Tài. Trạng thái: Tài đã chốt.**
+
+- **Bối cảnh:** khi đối chiếu AI-07 với bộ gold (W15), API duyệt tín hiệu trả `FORBIDDEN_PERMISSION`. Theo code, `CustomerSignalService.review` yêu cầu `ai.signal.review` và `conversation.read`, phạm vi hội thoại (DEC-41) và quyền đọc hồ sơ gắn với tín hiệu. Quyền `ai.signal.review` chỉ cấp cho Manager, Sales, Care (V12); Admin và Data Staff không có. Customer Care không có `lead.read` trong gói dữ liệu. Bộ dữ liệu AI-05 giao hội thoại có Lead của EDU, TECH, RET, LOG cho tài khoản `*.care`, nên Care trả lời được hội thoại nhưng không duyệt được tín hiệu gắn Lead.
+- **Quyết định (phương án A):** không đổi phân quyền và không sửa dữ liệu trước mốc đóng băng 04/12 (DEC-34). Tín hiệu gắn Lead được duyệt bằng Manager của team sở hữu kênh, hoặc Sales sở hữu Lead và được giao hội thoại. Tín hiệu gắn Customer vẫn duyệt được bằng Care được giao.
+- **Không chọn:** cho Care duyệt tín hiệu Lead chỉ dựa vào quyền xem hội thoại (nới phân quyền sát đóng băng); giao lại hội thoại AI-05 cho Sales (đụng dữ liệu đã khóa hash).
+- **Giới hạn đã biết, ghi trong báo cáo:** người được giao hội thoại có Lead nhưng không có quyền đọc Lead sẽ không duyệt hay trích được tín hiệu của hội thoại đó. Xem lại ở KLTN cùng với quy tắc giao hội thoại theo loại hồ sơ.
