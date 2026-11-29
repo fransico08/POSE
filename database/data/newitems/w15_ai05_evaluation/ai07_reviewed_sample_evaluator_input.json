@@ -1,0 +1,237 @@
+{
+  "schemaVersion": 1,
+  "cases": [
+    {
+      "organizationId": "001ba809-bda6-52d8-8645-5e4ba33533b4",
+      "messageId": "0a3a25b6-cbf9-5402-a352-3a01d59a85f6",
+      "reference": [
+        {
+          "signalType": "INTENT",
+          "value": "ASK_INFO"
+        },
+        {
+          "signalType": "SENTIMENT",
+          "value": "NEUTRAL"
+        }
+      ],
+      "candidates": [
+        {
+          "signalType": "INTENT",
+          "value": "ASK_INFO",
+          "source": "AI",
+          "status": "ACCEPTED"
+        },
+        {
+          "signalType": "SENTIMENT",
+          "value": "NEUTRAL",
+          "source": "AI",
+          "status": "ACCEPTED"
+        }
+      ]
+    },
+    {
+      "organizationId": "0b47be39-3b3c-5195-a4e2-8a29ffbadcf0",
+      "messageId": "668164bd-41c3-5809-bb08-5b7933b21559",
+      "reference": [
+        {
+          "signalType": "INTENT",
+          "value": "ASK_PRICE"
+        },
+        {
+          "signalType": "SENTIMENT",
+          "value": "NEUTRAL"
+        }
+      ],
+      "candidates": [
+        {
+          "signalType": "INTENT",
+          "value": "ASK_PRICE",
+          "source": "AI",
+          "status": "ACCEPTED"
+        }
+      ]
+    },
+    {
+      "organizationId": "0b47be39-3b3c-5195-a4e2-8a29ffbadcf0",
+      "messageId": "bb29bec5-ecd5-51f8-b6c6-5835b0c99f19",
+      "reference": [
+        {
+          "signalType": "INTENT",
+          "value": "ASK_INFO"
+        },
+        {
+          "signalType": "SENTIMENT",
+          "value": "NEUTRAL"
+        }
+      ],
+      "candidates": [
+        {
+          "signalType": "SENTIMENT",
+          "value": "NEUTRAL",
+          "source": "AI",
+          "status": "EDITED"
+        }
+      ]
+    },
+    {
+      "organizationId": "47dcbd1f-c1c3-5130-8596-58d76fd2676e",
+      "messageId": "0d8df892-68b3-5c75-9de7-bfd0b2a8ec83",
+      "reference": [
+        {
+          "signalType": "INTENT",
+          "value": "COMPLAINT"
+        },
+        {
+          "signalType": "SENTIMENT",
+          "value": "NEGATIVE"
+        }
+      ],
+      "candidates": [
+        {
+          "signalType": "SENTIMENT",
+          "value": "NEGATIVE",
+          "source": "AI",
+          "status": "ACCEPTED"
+        }
+      ]
+    },
+    {
+      "organizationId": "47dcbd1f-c1c3-5130-8596-58d76fd2676e",
+      "messageId": "1bf03130-17e7-5054-86da-6d6020c0fdd0",
+      "reference": [
+        {
+          "signalType": "INTENT",
+          "value": "ASK_PRICE"
+        },
+        {
+          "signalType": "SENTIMENT",
+          "value": "NEUTRAL"
+        }
+      ],
+      "candidates": [
+        {
+          "signalType": "INTENT",
+          "value": "ASK_PRICE",
+          "source": "AI",
+          "status": "EDITED"
+        }
+      ]
+    },
+    {
+      "organizationId": "68809a13-d597-5c34-a5d8-0d18d9c6cc7a",
+      "messageId": "1d818ea0-c5c5-575e-b7ba-f66843fd28e7",
+      "reference": [
+        {
+          "signalType": "INTENT",
+          "value": "OTHER"
+        },
+        {
+          "signalType": "SENTIMENT",
+          "value": "POSITIVE"
+        }
+      ],
+      "candidates": [
+        {
+          "signalType": "SENTIMENT",
+          "value": "POSITIVE",
+          "source": "AI",
+          "status": "ACCEPTED"
+        }
+      ]
+    },
+    {
+      "organizationId": "68809a13-d597-5c34-a5d8-0d18d9c6cc7a",
+      "messageId": "91397459-a69c-5401-8e6c-7ae87f268fda",
+      "reference": [
+        {
+          "signalType": "INTENT",
+          "value": "COMPLAINT"
+        },
+        {
+          "signalType": "SENTIMENT",
+          "value": "NEGATIVE"
+        }
+      ],
+      "candidates": [
+        {
+          "signalType": "INTENT",
+          "value": "COMPLAINT",
+          "source": "AI",
+          "status": "ACCEPTED"
+        }
+      ]
+    },
+    {
+      "organizationId": "83236f5d-2b8b-52bb-af64-ccde174487ab",
+      "messageId": "ea50f38d-e9c1-5938-b515-55bb0d55e3bf",
+      "reference": [
+        {
+          "signalType": "INTENT",
+          "value": "PURCHASE_READY"
+        },
+        {
+          "signalType": "SENTIMENT",
+          "value": "NEUTRAL"
+        }
+      ],
+      "candidates": [
+        {
+          "signalType": "INTENT",
+          "value": "PURCHASE_READY",
+          "source": "AI",
+          "status": "ACCEPTED"
+        },
+        {
+          "signalType": "SENTIMENT",
+          "value": "NEUTRAL",
+          "source": "AI",
+          "status": "EDITED"
+        }
+      ]
+    },
+    {
+      "organizationId": "a477cbf4-afb4-5960-b165-41537f66ac13",
+      "messageId": "18b6af9d-1f21-5955-bfca-c3843e7ddb53",
+      "reference": [
+        {
+          "signalType": "INTENT",
+          "value": "BOOKING"
+        },
+        {
+          "signalType": "SENTIMENT",
+          "value": "NEUTRAL"
+        }
+      ],
+      "candidates": [
+        {
+          "signalType": "INTENT",
+          "value": "OTHER",
+          "source": "AI",
+          "status": "EDITED"
+        }
+      ]
+    },
+    {
+      "organizationId": "a477cbf4-afb4-5960-b165-41537f66ac13",
+      "messageId": "a981dc9a-4161-57be-98f8-fa103d44b765",
+      "reference": [
+        {
+          "signalType": "INTENT",
+          "value": "SUPPORT"
+        },
+        {
+          "signalType": "SENTIMENT",
+          "value": "NEUTRAL"
+        }
+      ],
+      "candidates": [
+        {
+          "signalType": "INTENT",
+          "value": "SUPPORT",
+          "source": "AI",
+          "status": "ACCEPTED"
+        }
+      ]
+    }
+  ]
+}

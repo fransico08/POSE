@@ -1,0 +1,512 @@
+[
+    {
+        "organization":  "EDU",
+        "organizationId":  "0b47be39-3b3c-5195-a4e2-8a29ffbadcf0",
+        "actorRole":  "DATA_STAFF",
+        "metricId":  "E01_OVERDUE_LEAD_RESPONSE",
+        "dimensions":  {
+
+                       },
+        "value":  1723,
+        "unit":  "count",
+        "numerator":  null,
+        "denominator":  null,
+        "availability":  "AVAILABLE_SNAPSHOT",
+        "reason":  null,
+        "periodOrAsOf":  "2026-09-30T17:00:00Z",
+        "sourceSql":  "DEC-21:E01"
+    },
+    {
+        "organization":  "EDU",
+        "organizationId":  "0b47be39-3b3c-5195-a4e2-8a29ffbadcf0",
+        "actorRole":  "DATA_STAFF",
+        "metricId":  "E02_UNATTENDED_OPPORTUNITY_VALUE",
+        "dimensions":  {
+                           "currency":  "VND"
+                       },
+        "value":  10032565000.00,
+        "unit":  "currency",
+        "numerator":  455,
+        "denominator":  null,
+        "availability":  "AVAILABLE_SNAPSHOT",
+        "reason":  null,
+        "periodOrAsOf":  "2026-09-30T17:00:00Z",
+        "sourceSql":  "DEC-21:E02"
+    },
+    {
+        "organization":  "EDU",
+        "organizationId":  "0b47be39-3b3c-5195-a4e2-8a29ffbadcf0",
+        "actorRole":  "DATA_STAFF",
+        "metricId":  "E03_UNCONTACTED_AFTER_HANDOVER",
+        "dimensions":  {
+
+                       },
+        "value":  3,
+        "unit":  "count",
+        "numerator":  null,
+        "denominator":  4,
+        "availability":  "AVAILABLE_SNAPSHOT",
+        "reason":  null,
+        "periodOrAsOf":  "2026-09-30T17:00:00Z",
+        "sourceSql":  "DEC-21:E03"
+    },
+    {
+        "organization":  "EDU",
+        "organizationId":  "0b47be39-3b3c-5195-a4e2-8a29ffbadcf0",
+        "actorRole":  "DATA_STAFF",
+        "metricId":  "E04_FIRST_MESSAGE_RESPONSE_TIME",
+        "dimensions":  {
+                           "channelType":  "ZALO_SIM"
+                       },
+        "value":  480.0,
+        "unit":  "seconds",
+        "numerator":  50,
+        "denominator":  50,
+        "availability":  "AVAILABLE",
+        "reason":  null,
+        "periodOrAsOf":  "2026-11-16T17:00:00Z",
+        "sourceSql":  "DEC-26:E04"
+    },
+    {
+        "organization":  "EDU",
+        "organizationId":  "0b47be39-3b3c-5195-a4e2-8a29ffbadcf0",
+        "actorRole":  "DATA_STAFF",
+        "metricId":  "E05_AI_SUGGESTION_ACCEPTANCE_RATE",
+        "dimensions":  {
+
+                       },
+        "value":  null,
+        "unit":  "ratio",
+        "numerator":  0,
+        "denominator":  0,
+        "availability":  "NOT_AVAILABLE_ZERO_DENOMINATOR",
+        "reason":  null,
+        "periodOrAsOf":  "2026-11-16T17:00:00Z",
+        "sourceSql":  "DEC-21:E05"
+    },
+    {
+        "organization":  "REA",
+        "organizationId":  "47dcbd1f-c1c3-5130-8596-58d76fd2676e",
+        "actorRole":  "DATA_STAFF",
+        "metricId":  "E01_OVERDUE_LEAD_RESPONSE",
+        "dimensions":  {
+
+                       },
+        "value":  1863,
+        "unit":  "count",
+        "numerator":  null,
+        "denominator":  null,
+        "availability":  "AVAILABLE_SNAPSHOT",
+        "reason":  null,
+        "periodOrAsOf":  "2026-09-30T17:00:00Z",
+        "sourceSql":  "DEC-21:E01"
+    },
+    {
+        "organization":  "REA",
+        "organizationId":  "47dcbd1f-c1c3-5130-8596-58d76fd2676e",
+        "actorRole":  "DATA_STAFF",
+        "metricId":  "E02_UNATTENDED_OPPORTUNITY_VALUE",
+        "dimensions":  {
+                           "currency":  "VND"
+                       },
+        "value":  54631334000.00,
+        "unit":  "currency",
+        "numerator":  755,
+        "denominator":  null,
+        "availability":  "AVAILABLE_SNAPSHOT",
+        "reason":  null,
+        "periodOrAsOf":  "2026-09-30T17:00:00Z",
+        "sourceSql":  "DEC-21:E02"
+    },
+    {
+        "organization":  "REA",
+        "organizationId":  "47dcbd1f-c1c3-5130-8596-58d76fd2676e",
+        "actorRole":  "DATA_STAFF",
+        "metricId":  "E03_UNCONTACTED_AFTER_HANDOVER",
+        "dimensions":  {
+
+                       },
+        "value":  5,
+        "unit":  "count",
+        "numerator":  null,
+        "denominator":  5,
+        "availability":  "AVAILABLE_SNAPSHOT",
+        "reason":  null,
+        "periodOrAsOf":  "2026-09-30T17:00:00Z",
+        "sourceSql":  "DEC-21:E03"
+    },
+    {
+        "organization":  "REA",
+        "organizationId":  "47dcbd1f-c1c3-5130-8596-58d76fd2676e",
+        "actorRole":  "DATA_STAFF",
+        "metricId":  "E04_FIRST_MESSAGE_RESPONSE_TIME",
+        "dimensions":  {
+                           "channelType":  "ZALO_SIM"
+                       },
+        "value":  420.0,
+        "unit":  "seconds",
+        "numerator":  50,
+        "denominator":  50,
+        "availability":  "AVAILABLE",
+        "reason":  null,
+        "periodOrAsOf":  "2026-11-16T17:00:00Z",
+        "sourceSql":  "DEC-26:E04"
+    },
+    {
+        "organization":  "REA",
+        "organizationId":  "47dcbd1f-c1c3-5130-8596-58d76fd2676e",
+        "actorRole":  "DATA_STAFF",
+        "metricId":  "E05_AI_SUGGESTION_ACCEPTANCE_RATE",
+        "dimensions":  {
+
+                       },
+        "value":  null,
+        "unit":  "ratio",
+        "numerator":  0,
+        "denominator":  0,
+        "availability":  "NOT_AVAILABLE_ZERO_DENOMINATOR",
+        "reason":  null,
+        "periodOrAsOf":  "2026-11-16T17:00:00Z",
+        "sourceSql":  "DEC-21:E05"
+    },
+    {
+        "organization":  "TECH",
+        "organizationId":  "001ba809-bda6-52d8-8645-5e4ba33533b4",
+        "actorRole":  "DATA_STAFF",
+        "metricId":  "E01_OVERDUE_LEAD_RESPONSE",
+        "dimensions":  {
+
+                       },
+        "value":  1831,
+        "unit":  "count",
+        "numerator":  null,
+        "denominator":  null,
+        "availability":  "AVAILABLE_SNAPSHOT",
+        "reason":  null,
+        "periodOrAsOf":  "2026-09-30T17:00:00Z",
+        "sourceSql":  "DEC-21:E01"
+    },
+    {
+        "organization":  "TECH",
+        "organizationId":  "001ba809-bda6-52d8-8645-5e4ba33533b4",
+        "actorRole":  "DATA_STAFF",
+        "metricId":  "E02_UNATTENDED_OPPORTUNITY_VALUE",
+        "dimensions":  {
+                           "currency":  "VND"
+                       },
+        "value":  19964405000.00,
+        "unit":  "currency",
+        "numerator":  785,
+        "denominator":  null,
+        "availability":  "AVAILABLE_SNAPSHOT",
+        "reason":  null,
+        "periodOrAsOf":  "2026-09-30T17:00:00Z",
+        "sourceSql":  "DEC-21:E02"
+    },
+    {
+        "organization":  "TECH",
+        "organizationId":  "001ba809-bda6-52d8-8645-5e4ba33533b4",
+        "actorRole":  "DATA_STAFF",
+        "metricId":  "E03_UNCONTACTED_AFTER_HANDOVER",
+        "dimensions":  {
+
+                       },
+        "value":  null,
+        "unit":  "count",
+        "numerator":  null,
+        "denominator":  0,
+        "availability":  "NO_DATA_IN_PERIOD",
+        "reason":  null,
+        "periodOrAsOf":  "2026-09-30T17:00:00Z",
+        "sourceSql":  "DEC-21:E03"
+    },
+    {
+        "organization":  "TECH",
+        "organizationId":  "001ba809-bda6-52d8-8645-5e4ba33533b4",
+        "actorRole":  "DATA_STAFF",
+        "metricId":  "E04_FIRST_MESSAGE_RESPONSE_TIME",
+        "dimensions":  {
+                           "channelType":  "ZALO_SIM"
+                       },
+        "value":  180.0,
+        "unit":  "seconds",
+        "numerator":  50,
+        "denominator":  50,
+        "availability":  "AVAILABLE",
+        "reason":  null,
+        "periodOrAsOf":  "2026-11-16T17:00:00Z",
+        "sourceSql":  "DEC-26:E04"
+    },
+    {
+        "organization":  "TECH",
+        "organizationId":  "001ba809-bda6-52d8-8645-5e4ba33533b4",
+        "actorRole":  "DATA_STAFF",
+        "metricId":  "E05_AI_SUGGESTION_ACCEPTANCE_RATE",
+        "dimensions":  {
+
+                       },
+        "value":  null,
+        "unit":  "ratio",
+        "numerator":  0,
+        "denominator":  0,
+        "availability":  "NOT_AVAILABLE_ZERO_DENOMINATOR",
+        "reason":  null,
+        "periodOrAsOf":  "2026-11-16T17:00:00Z",
+        "sourceSql":  "DEC-21:E05"
+    },
+    {
+        "organization":  "RET",
+        "organizationId":  "83236f5d-2b8b-52bb-af64-ccde174487ab",
+        "actorRole":  "DATA_STAFF",
+        "metricId":  "E01_OVERDUE_LEAD_RESPONSE",
+        "dimensions":  {
+
+                       },
+        "value":  2760,
+        "unit":  "count",
+        "numerator":  null,
+        "denominator":  null,
+        "availability":  "AVAILABLE_SNAPSHOT",
+        "reason":  null,
+        "periodOrAsOf":  "2026-09-30T17:00:00Z",
+        "sourceSql":  "DEC-21:E01"
+    },
+    {
+        "organization":  "RET",
+        "organizationId":  "83236f5d-2b8b-52bb-af64-ccde174487ab",
+        "actorRole":  "DATA_STAFF",
+        "metricId":  "E02_UNATTENDED_OPPORTUNITY_VALUE",
+        "dimensions":  {
+                           "currency":  "VND"
+                       },
+        "value":  19703247750.00,
+        "unit":  "currency",
+        "numerator":  830,
+        "denominator":  null,
+        "availability":  "AVAILABLE_SNAPSHOT",
+        "reason":  null,
+        "periodOrAsOf":  "2026-09-30T17:00:00Z",
+        "sourceSql":  "DEC-21:E02"
+    },
+    {
+        "organization":  "RET",
+        "organizationId":  "83236f5d-2b8b-52bb-af64-ccde174487ab",
+        "actorRole":  "DATA_STAFF",
+        "metricId":  "E03_UNCONTACTED_AFTER_HANDOVER",
+        "dimensions":  {
+
+                       },
+        "value":  12,
+        "unit":  "count",
+        "numerator":  null,
+        "denominator":  13,
+        "availability":  "AVAILABLE_SNAPSHOT",
+        "reason":  null,
+        "periodOrAsOf":  "2026-09-30T17:00:00Z",
+        "sourceSql":  "DEC-21:E03"
+    },
+    {
+        "organization":  "RET",
+        "organizationId":  "83236f5d-2b8b-52bb-af64-ccde174487ab",
+        "actorRole":  "DATA_STAFF",
+        "metricId":  "E04_FIRST_MESSAGE_RESPONSE_TIME",
+        "dimensions":  {
+                           "channelType":  "ZALO_SIM"
+                       },
+        "value":  180.0,
+        "unit":  "seconds",
+        "numerator":  50,
+        "denominator":  50,
+        "availability":  "AVAILABLE",
+        "reason":  null,
+        "periodOrAsOf":  "2026-11-16T17:00:00Z",
+        "sourceSql":  "DEC-26:E04"
+    },
+    {
+        "organization":  "RET",
+        "organizationId":  "83236f5d-2b8b-52bb-af64-ccde174487ab",
+        "actorRole":  "DATA_STAFF",
+        "metricId":  "E05_AI_SUGGESTION_ACCEPTANCE_RATE",
+        "dimensions":  {
+
+                       },
+        "value":  null,
+        "unit":  "ratio",
+        "numerator":  0,
+        "denominator":  0,
+        "availability":  "NOT_AVAILABLE_ZERO_DENOMINATOR",
+        "reason":  null,
+        "periodOrAsOf":  "2026-11-16T17:00:00Z",
+        "sourceSql":  "DEC-21:E05"
+    },
+    {
+        "organization":  "LOG",
+        "organizationId":  "a477cbf4-afb4-5960-b165-41537f66ac13",
+        "actorRole":  "DATA_STAFF",
+        "metricId":  "E01_OVERDUE_LEAD_RESPONSE",
+        "dimensions":  {
+
+                       },
+        "value":  2169,
+        "unit":  "count",
+        "numerator":  null,
+        "denominator":  null,
+        "availability":  "AVAILABLE_SNAPSHOT",
+        "reason":  null,
+        "periodOrAsOf":  "2026-09-30T17:00:00Z",
+        "sourceSql":  "DEC-21:E01"
+    },
+    {
+        "organization":  "LOG",
+        "organizationId":  "a477cbf4-afb4-5960-b165-41537f66ac13",
+        "actorRole":  "DATA_STAFF",
+        "metricId":  "E02_UNATTENDED_OPPORTUNITY_VALUE",
+        "dimensions":  {
+                           "currency":  "VND"
+                       },
+        "value":  18379572750.00,
+        "unit":  "currency",
+        "numerator":  691,
+        "denominator":  null,
+        "availability":  "AVAILABLE_SNAPSHOT",
+        "reason":  null,
+        "periodOrAsOf":  "2026-09-30T17:00:00Z",
+        "sourceSql":  "DEC-21:E02"
+    },
+    {
+        "organization":  "LOG",
+        "organizationId":  "a477cbf4-afb4-5960-b165-41537f66ac13",
+        "actorRole":  "DATA_STAFF",
+        "metricId":  "E03_UNCONTACTED_AFTER_HANDOVER",
+        "dimensions":  {
+
+                       },
+        "value":  null,
+        "unit":  "count",
+        "numerator":  null,
+        "denominator":  0,
+        "availability":  "NO_DATA_IN_PERIOD",
+        "reason":  null,
+        "periodOrAsOf":  "2026-09-30T17:00:00Z",
+        "sourceSql":  "DEC-21:E03"
+    },
+    {
+        "organization":  "LOG",
+        "organizationId":  "a477cbf4-afb4-5960-b165-41537f66ac13",
+        "actorRole":  "DATA_STAFF",
+        "metricId":  "E04_FIRST_MESSAGE_RESPONSE_TIME",
+        "dimensions":  {
+                           "channelType":  "ZALO_SIM"
+                       },
+        "value":  180.0,
+        "unit":  "seconds",
+        "numerator":  50,
+        "denominator":  50,
+        "availability":  "AVAILABLE",
+        "reason":  null,
+        "periodOrAsOf":  "2026-11-16T17:00:00Z",
+        "sourceSql":  "DEC-26:E04"
+    },
+    {
+        "organization":  "LOG",
+        "organizationId":  "a477cbf4-afb4-5960-b165-41537f66ac13",
+        "actorRole":  "DATA_STAFF",
+        "metricId":  "E05_AI_SUGGESTION_ACCEPTANCE_RATE",
+        "dimensions":  {
+
+                       },
+        "value":  null,
+        "unit":  "ratio",
+        "numerator":  0,
+        "denominator":  0,
+        "availability":  "NOT_AVAILABLE_ZERO_DENOMINATOR",
+        "reason":  null,
+        "periodOrAsOf":  "2026-11-16T17:00:00Z",
+        "sourceSql":  "DEC-21:E05"
+    },
+    {
+        "organization":  "CLI",
+        "organizationId":  "68809a13-d597-5c34-a5d8-0d18d9c6cc7a",
+        "actorRole":  "DATA_STAFF",
+        "metricId":  "E01_OVERDUE_LEAD_RESPONSE",
+        "dimensions":  {
+
+                       },
+        "value":  1922,
+        "unit":  "count",
+        "numerator":  null,
+        "denominator":  null,
+        "availability":  "AVAILABLE_SNAPSHOT",
+        "reason":  null,
+        "periodOrAsOf":  "2026-09-30T17:00:00Z",
+        "sourceSql":  "DEC-21:E01"
+    },
+    {
+        "organization":  "CLI",
+        "organizationId":  "68809a13-d597-5c34-a5d8-0d18d9c6cc7a",
+        "actorRole":  "DATA_STAFF",
+        "metricId":  "E02_UNATTENDED_OPPORTUNITY_VALUE",
+        "dimensions":  {
+                           "currency":  "VND"
+                       },
+        "value":  19483242500.00,
+        "unit":  "currency",
+        "numerator":  755,
+        "denominator":  null,
+        "availability":  "AVAILABLE_SNAPSHOT",
+        "reason":  null,
+        "periodOrAsOf":  "2026-09-30T17:00:00Z",
+        "sourceSql":  "DEC-21:E02"
+    },
+    {
+        "organization":  "CLI",
+        "organizationId":  "68809a13-d597-5c34-a5d8-0d18d9c6cc7a",
+        "actorRole":  "DATA_STAFF",
+        "metricId":  "E03_UNCONTACTED_AFTER_HANDOVER",
+        "dimensions":  {
+
+                       },
+        "value":  5,
+        "unit":  "count",
+        "numerator":  null,
+        "denominator":  6,
+        "availability":  "AVAILABLE_SNAPSHOT",
+        "reason":  null,
+        "periodOrAsOf":  "2026-09-30T17:00:00Z",
+        "sourceSql":  "DEC-21:E03"
+    },
+    {
+        "organization":  "CLI",
+        "organizationId":  "68809a13-d597-5c34-a5d8-0d18d9c6cc7a",
+        "actorRole":  "DATA_STAFF",
+        "metricId":  "E04_FIRST_MESSAGE_RESPONSE_TIME",
+        "dimensions":  {
+                           "channelType":  "ZALO_SIM"
+                       },
+        "value":  180.0,
+        "unit":  "seconds",
+        "numerator":  50,
+        "denominator":  50,
+        "availability":  "AVAILABLE",
+        "reason":  null,
+        "periodOrAsOf":  "2026-11-16T17:00:00Z",
+        "sourceSql":  "DEC-26:E04"
+    },
+    {
+        "organization":  "CLI",
+        "organizationId":  "68809a13-d597-5c34-a5d8-0d18d9c6cc7a",
+        "actorRole":  "DATA_STAFF",
+        "metricId":  "E05_AI_SUGGESTION_ACCEPTANCE_RATE",
+        "dimensions":  {
+
+                       },
+        "value":  null,
+        "unit":  "ratio",
+        "numerator":  0,
+        "denominator":  0,
+        "availability":  "NOT_AVAILABLE_ZERO_DENOMINATOR",
+        "reason":  null,
+        "periodOrAsOf":  "2026-11-16T17:00:00Z",
+        "sourceSql":  "DEC-21:E05"
+    }
+]
