@@ -88,7 +88,7 @@ CLI  68809a13-d597-5c34-a5d8-0d18d9c6cc7a
 - Guard: chi tiep tuc khi server `127.0.0.1`, port `54329`, database `pose_w12_w13_integration_test`, read-only `on`, Flyway V14 present va khong co Flyway failure. `data_directory` la manual approval gate cua Nhi.
 - E01: boundary `created_at = asOf - SLA` duoc tinh; Interaction `occurred_at = asOf` loai Lead; future Interaction khong loai; archive, `CONVERTED`, `DISQUALIFIED` khong duoc tinh.
 - E02: Interaction dung lower boundary `asOf - idleDays` khong loai; Interaction dung `asOf` loai; linked Customer/Lead archive loai Opportunity; `expected_value IS NULL` tang numerator nhung dong gop 0; khong quy doi currency. Moi currency co value bang 0 tra `ZERO`, value duong tra `AVAILABLE_SNAPSHOT`; empty result tra mot row `dimensions={}`, `value=0`, `numerator=0`, `availability=ZERO` de khop Dashboard API.
-- E03: tie latest giai bang `reviewed_at DESC, id DESC`; Interaction truoc review, cua user khac, hoac SYSTEM (`recorded_by_user_id IS NULL`) khong tinh target contact; contact dung review time va dung `asOf` deu loai. Ky rong tra `value=null`, `denominator=0`, `NO_DATA_IN_PERIOD`.
+- E03: tie latest giai bang `reviewed_at DESC, id DESC`; Interaction truoc review, cua user khac, hoac SYSTEM (`recorded_by_user_id IS NULL`) khong tinh target contact; contact dung review time va dung `asOf` deu loai. Ky rong tra `value=null`, `denominator=0`, availability `NO_DATA_IN_PERIOD`, `reason=null` theo Tai pin.
 - Historical regression reference duy nhat khi baseline/runtime tuong thich: `asOf=2026-09-30T17:00:00Z`, period `[2026-08-31T17:00:00Z, 2026-09-30T17:00:00Z)`, thresholds 24/14. Khong hard-code output va khong coi ket qua lich su la bang chung runtime D04.
 
 ## Runtime evidence D04
@@ -112,4 +112,51 @@ Runtime parameters inferred directly from output only: `period_or_as_of=2026-10-
 2. D03 profiling runtime van `NOT RUN`; W16-Q05 chua duoc dong bang evidence profiling rieng.
 3. SQL doc lap nay organization-wide. D07 can actor-specific scope relation/fixture da duyet de doi soat Manager, Sales, Data Staff, Care-only, `dashboard.read`, owner 403 va Interaction visibility.
 4. E03 contract khong tu dong ep `period_end <= as_of`; truong hop period sau `asOf` phai duoc ghi nhan khi D07, khong tu them filter.
-5. API reconciliation van pending D07; D04 runtime PASS khong xac nhan API match.
+5. E03 empty-period reason da can chinh theo Tai pin. Retest TECH va LOG chi cho E03 la `PENDING`; khong suy dien 30/30 truoc evidence moi.
+6. API reconciliation aggregate con cac limitation E05 non-empty, RBAC va exact JAR provenance nhu D07/D08.
+
+
+## Targeted E03 retest - TECH and LOG only
+
+Chay sau khi Nhi xac minh API runtime va 54329 van dung snapshot da duyet. Khong
+chay E01/E02, khong tao data va khong ghi DB. Kiem tra output E03 cua SQL va API
+phai cung `value=NULL`, `denominator=0`, `availability=NO_DATA_IN_PERIOD`,
+`reason=NULL`.
+
+```powershell
+Set-Location 'E:\POSE\Lab\POSE-W15-PUBLISH'
+[Console]::OutputEncoding = [System.Text.UTF8Encoding]::new($false)
+$OutputEncoding = [Console]::OutputEncoding
+$psql = (Get-Command psql.exe -ErrorAction Stop).Source
+$repo = 'E:\POSE\Lab\POSE-W15-PUBLISH'
+$apiBaseUrl = Read-Host 'Approved API base URL'
+$securePassword = Read-Host 'Approved DATA_STAFF demo password' -AsSecureString
+$targets = @(
+  @{ Code='TECH'; Id='001ba809-bda6-52d8-8645-5e4ba33533b4' },
+  @{ Code='LOG'; Id='a477cbf4-afb4-5960-b165-41537f66ac13' }
+)
+
+foreach ($tenant in $targets) {
+  & $psql -X -w -v ON_ERROR_STOP=1 -h 127.0.0.1 -p 54329 -U pose_auth_test -d pose_w12_w13_integration_test `
+    -v organization_id=$tenant.Id `
+    -v as_of='2026-09-30T17:00:00Z' `
+    -v period_start='2026-08-31T17:00:00Z' `
+    -v period_end='2026-09-30T17:00:00Z' `
+    -v lead_response_sla_hours='24' `
+    -v opportunity_idle_days='14' `
+    -v owner_user_id='' `
+    -f "$repo/database/scripts/w16_d04_e01_e03_independent_readonly.sql" |
+    Tee-Object "$repo/docs/testing/w16-d07-e03-retest-sql-$($tenant.Code).log"
+
+  $email = Read-Host "Approved DATA_STAFF email for $($tenant.Code)"
+  $plainPassword = [System.Net.NetworkCredential]::new('', $securePassword).Password
+  $loginBody = @{ organizationCode = $tenant.Code; email = $email; password = $plainPassword } | ConvertTo-Json -Compress
+  $login = Invoke-RestMethod -Method Post -Uri "$apiBaseUrl/api/v1/auth/login" -ContentType 'application/json' -Body $loginBody
+  $headers = @{ Authorization = "Bearer $($login.accessToken)" }
+  $uri = "$apiBaseUrl/api/v1/dashboard/kpis?asOf=2026-09-30T17:00:00Z&start=2026-08-31T17:00:00Z&end=2026-09-30T17:00:00Z&timezone=Asia%2FHo_Chi_Minh&metricIds=E03_UNCONTACTED_AFTER_HANDOVER"
+  Invoke-RestMethod -Method Get -Uri $uri -Headers $headers |
+    ConvertTo-Json -Depth 20 | Set-Content -Encoding utf8 "$repo/docs/testing/w16-d07-e03-retest-api-$($tenant.Code).json"
+  Remove-Variable plainPassword, loginBody, login, headers -ErrorAction SilentlyContinue
+}
+Remove-Variable securePassword -ErrorAction SilentlyContinue
+```

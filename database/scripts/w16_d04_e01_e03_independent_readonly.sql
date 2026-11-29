@@ -504,7 +504,7 @@ SELECT
         WHEN value = 0 THEN 'ZERO'
         ELSE 'AVAILABLE_SNAPSHOT'
     END AS availability,
-    CASE WHEN denominator = 0 THEN 'NO_DATA_IN_PERIOD' ELSE NULL END AS reason,
+    NULL::text AS reason,
     :'as_of'::timestamptz AS period_or_as_of,
     'DEC-21:E03' AS source_sql
 FROM totals;

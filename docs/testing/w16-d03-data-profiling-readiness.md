@@ -1,11 +1,10 @@
-# W16-D03 - Chuan bi profiling du lieu va readiness KPI
+# W16-D03 - Profiling du lieu va readiness KPI
 
 ## Trang thai
 
-- Pham vi: D03 only, chuan bi static va script PostgreSQL read-only.
-- D03: `PREPARED - NOT RUN`.
-- PostgreSQL profiling runtime: `NOT RUN`; D04/D05 runtime summaries khong thay the output profiling D03.
-- W16-Q03: `OPEN - cho Tai xac nhan AI-07 extension va W15 review`.
+- Pham vi: D03 only, profiling PostgreSQL read-only va tong hop evidence runtime.
+- D03: `PASS` cho evidence profiling W12/W13 va W15 AI-06/AI-07 tach biet.
+- W16-Q03: `RESOLVED FOR W16 CURRENT CONTRACT`: E05 la AI-06 only; AI-07 khong duoc union.
 - Khong thay doi canonical dataset, manifest, validation evidence, schema, migration, seed, database, branch, commit hay push.
 
 ## Ba nhom dataset authoritative
@@ -18,13 +17,24 @@
 
 KPI SQL, tai lieu va bang chung D03 duoc luu rieng tai `database/scripts/` va `docs/testing/`; khong nam trong ba dataset canonical.
 
-## Static findings da xac minh
+## Runtime evidence da xac minh
 
-1. W12/W13 runtime reference la `127.0.0.1:54329`, database `pose_w12_w13_integration_test`, Flyway V1-V14 theo `database/scripts/verify_w12_w13_integration.ps1`.
-2. W13 annotation la canonical file evidence, khong phai bang PostgreSQL runtime. Script D03 kiem 300 conversations va 1,927 messages theo tenant; moc 1,002 annotations van phai doi chieu manifest/evidence.
-3. W12 co dung hai `handover_requests.reviewer_user_id` cross-tenant legacy anomalies da duoc chap nhan trong manifest. Script bao dung so luong 2, khong tu coi la loi FK can sua.
-4. W15 manifest ghi AI-07 signal decisions la `PENDING_NO_ELIGIBLE_REVIEWED_DECISIONS`; historical W15 rehearsal evidence co the co zero `customer_signals`, `customer_signal_extractions` va `ai_invocations`. Zero rows la finding, khong phai PASS E05.
-5. E05 source hien tai la AI-06 `ai_suggestions` ket hop `ai_invocations`, theo dictionary D02 va Tai pin `78e4fe48e7a3f84e56cf608ab318796025051adc`. AI-07 la contract rieng, chi profile tach biet.
+### W12/W13 - `54329`
+
+- Target `127.0.0.1:54329/pose_w12_w13_integration_test`, data directory `E:/POSE/Lab/POSE/backend/target/auth-postgres-test`, UTF8/read-only, Flyway V1-V14: `PASS`.
+- `TARGET_GUARD`, `FLYWAY_GUARD`, `REQUIRED_RELATIONS_GUARD` va `ALL_SAFETY_GUARDS`: `PASS`.
+- Counts canonical `11/11`: organizations 6, users 36, customers 10,000, leads 15,000, opportunities 8,347, interactions 45,006, tasks 18,000, handovers 2,000, channel accounts 6, conversations 300, messages 1,927.
+- Sau tenant deu dung 50 conversations; tong message CLI/EDU/LOG/REA/RET/TECH lan luot 346/288/300/310/331/352. E01-E04 source readiness deu `SOURCE_CANDIDATES_PRESENT` va khong co missing required source field.
+- Known legacy `handover_requests.reviewer_cross_tenant_legacy`: actual `2`, orphan reviewer `0`, `LEGACY_COUNT_MATCH_VERIFY_IDS`. IDs legacy khong xuat hien trong output duoc cung cap, nen van `UNVERIFIED`.
+- Log co `ROLLBACK` va `W12_W13_PROFILE_EXECUTION_COMPLETE`, nhung khong co marker `EXIT_CODE`; khong suy dien exit code.
+
+### W15 AI-06/AI-07 - `54331`
+
+- Target rehearsal `127.0.0.1:54331/pose_w15_v14_v15_rehearsal`, UTF8/read-only, Flyway V1-V15 va tat ca safety guards: `PASS`.
+- AI-06: `ai_invocations=199`, `ai_suggestions=0`; sau tenant deu `NO_REVIEWED_AI06_DATA`.
+- AI-07 profile tach biet: `customer_signals=386`, gom `374 PROPOSED`, `8 ACCEPTED`, `4 EDITED`; `reviewed_missing_metadata=0`.
+- Log co `ROLLBACK` va `W15_AI06_PROFILE_EXECUTION_COMPLETE`, nhung khong co marker `EXIT_CODE`; khong suy dien exit code.
+- W15 da dong. Evidence nay chi dung cho profiling va khong mo lai W15; `customer_signals` khong duoc dung thay AI-06 E05.
 
 ## Artefacts D03
 
@@ -37,55 +47,17 @@ Ca hai script deu bat dau bang `BEGIN READ ONLY`, dung target guard va ket thuc 
 
 ## Readiness E01-E05
 
-| KPI | Static source readiness | Runtime check D03 | Ket luan hien tai |
-|---|---|---|---|
-| E01 Lead stale | W12 `leads`, `interactions`, `users`, `organizations`; D02 chot status `NEW`, `QUALIFIED` va anti-interaction. | `54329`: count, null `created_at`, tenant relation lead-owner va interaction source. | `PENDING_RUNTIME_54329`. |
-| E02 Opportunity idle | W12 `opportunities`, `interactions`, `customers`, `leads`, `users`; D02 chot stage va currency grouping. | `54329`: count, null currency/time, tenant FK va enum/stage distribution. | `PENDING_RUNTIME_54329`. |
-| E03 Handover quality | W12 `handover_requests`, `interactions`, `customers`, `users`; D02 chot `SALES`/`APPROVED` va review window. | `54329`: count, `reviewed_at`, reviewer relation, actor type va timestamp consistency. | `PENDING_RUNTIME_54329`; giu nhan dien 2 legacy reviewer anomalies. |
-| E04 First response | W13 co baseline 300/1,927, inbound annotation evidence 1,002; D02 chot inbound/outbound va median theo channel. | `54329`: conversation/message count, direction/delivery distribution, subject/tenant FK, chronology. | `PENDING_RUNTIME_54329`; 1,002 annotation chi xac minh static. |
-| E05 AI suggestion acceptance | D02 chot `ai_suggestions` + `ai_invocations`, reviewed statuses `ACCEPTED`/`EDITED`/`REJECTED`; RBAC theo Dashboard API. | `54331`: schema/Flyway V15, tenant composite FK, review-state/timestamp/status distribution; AI-07 profile rieng. | `PENDING_RUNTIME_54331` va `PENDING_TAI_CONFIRMATION` cho AI-07 extension/W15 review. |
+| KPI | Runtime check | Ket luan hien tai |
+|---|---|---|
+| E01 Lead stale | `54329`: count, null `created_at`, tenant relation lead-owner va interaction source. | `PASS_PROFILE_54329`; API match pending D07. |
+| E02 Opportunity idle | `54329`: count, null currency/time, tenant FK va enum/stage distribution. | `PASS_PROFILE_54329`; API match pending D07. |
+| E03 Handover quality | `54329`: count, `reviewed_at`, reviewer relation, actor type va timestamp consistency. | `PASS_PROFILE_54329`; 2 legacy IDs van unverified; API match pending D07. |
+| E04 First response | `54329`: conversation/message count, direction/delivery distribution, subject/tenant FK, chronology. | `PASS_PROFILE_54329`; API match pending D07. |
+| E05 AI suggestion acceptance | AI-06 profile tach biet, `ai_suggestions=0`; AI-07 profile khong la E05 source. | `PASS_PROFILE_EMPTY_AI06`; non-empty va API match pending D07. |
 
-## Lenh Nhi chay thu cong
+## Limitations va next gate
 
-Chay tu PowerShell, dung workspace nay. Khong khoi dong server va khong ghi password vao repo.
-
-```powershell
-Set-Location 'E:\POSE\Lab\POSE-W15-PUBLISH'
-[Console]::OutputEncoding = [System.Text.UTF8Encoding]::new()
-$psql = (Get-Command psql.exe -ErrorAction Stop).Source
-```
-
-Buoc 1 - xac minh `54329` truoc khi chay profile W12/W13. So sanh `data_directory` voi cluster W12/W13 da duoc phe duyet; chi tiep tuc neu host, port, database, encoding va Flyway dung.
-
-```powershell
-& $psql -X -w -v ON_ERROR_STOP=1 -h 127.0.0.1 -p 54329 -U pose_auth_test -d pose_w12_w13_integration_test -c "SELECT inet_server_addr(), inet_server_port(), current_database(), current_user, current_setting('data_directory'), current_setting('server_encoding'), current_setting('client_encoding'), version(); SELECT installed_rank, version, description, success FROM flyway_schema_history ORDER BY installed_rank;"
-```
-
-Buoc 2 - xac minh `54331` truoc khi chay profile W15/AI-06. So sanh `data_directory` voi rehearsal cluster W15 da duoc phe duyet; chi tiep tuc neu Flyway V15 thanh cong va khong co migration failed.
-
-```powershell
-& $psql -X -w -v ON_ERROR_STOP=1 -h 127.0.0.1 -p 54331 -U pose_w15_rehearsal_admin -d pose_w15_v14_v15_rehearsal -c "SELECT inet_server_addr(), inet_server_port(), current_database(), current_user, current_setting('data_directory'), current_setting('server_encoding'), current_setting('client_encoding'), version(); SELECT installed_rank, version, description, success FROM flyway_schema_history ORDER BY installed_rank;"
-```
-
-Buoc 3 - chi sau khi ca hai identity checks dung, chay script read-only.
-
-```powershell
-& $psql -X -w -v ON_ERROR_STOP=1 -h 127.0.0.1 -p 54329 -U pose_auth_test -d pose_w12_w13_integration_test -f 'database/scripts/w16_d03_profile_w12_w13_readonly.sql'
-& $psql -X -w -v ON_ERROR_STOP=1 -h 127.0.0.1 -p 54331 -U pose_w15_rehearsal_admin -d pose_w15_v14_v15_rehearsal -f 'database/scripts/w16_d03_profile_w15_ai06_readonly.sql'
-```
-
-Buoc 4 - doi chieu static W13 va W15 sau runtime. Cac lenh nay chi doc artefact canonical.
-
-```powershell
-Get-Content 'database/data/seed/w13_ai05/manifest.json' -Raw
-Get-Content 'database/data/seed/w13_ai05/validation_evidence.json' -Raw
-Get-Content 'database/data/newitems/w15_ai05_evaluation/w15_ai05_evaluation_manifest.json' -Raw
-```
-
-## Expected results va blockers
-
-- `54329`: target guard, V1-V14 guard va 11 relation guard phai pass. Counts can khop 6/36/10,000/15,000/8,347/45,006/18,000/2,000/6/300/1,927. W13 per organization phai khop baseline trong script. Moc 1,002 annotations duoc xac nhan tu manifest/evidence, khong tu SQL.
-- `54331`: target guard, V15 guard va 6 relation guard phai pass truoc khi doc AI-06. `ai_suggestions` phai duoc danh gia rieng theo tenant, status, reviewed timestamp va invocation composite FK. Zero reviewed rows hoac zero AI-06 rows la data availability finding, khong tu y doi cong thuc E05.
-- AI-07 profile co the tra zero rows. Ket qua nay khong duoc dung de tinh E05 va khong duoc doi ten thanh AI-06 suggestion.
-- Dung neu identity, data directory, database, encoding, Flyway, required relation, W12/W13 baseline count hoac tenant/FK profile co sai lech. Luu output thu cong lam validation evidence rieng, khong sua canonical datasets.
-- Blockers con lai: D03 profiling runtime chua co evidence rieng; W16-Q03 mo. W15 da dong va khong la blocker de mo lai trong D03. D03 khong duoc danh dau PASS truoc khi Nhi chay va review output profiling.
+- D03 chi xac nhan profile/runtime facts, khong thay the D07 SQL-vs-API reconciliation.
+- D07 phai dung cung snapshot `54329`, cung actor scope, `ownerUserId`, thoi gian, nguong va metric dimensions; khong so sanh voi rehearsal W15 `54331`.
+- Historical discrepancies la evidence D07, khong phai expected values de ep SQL.
+- W15 da dong va khong la blocker de mo lai.
