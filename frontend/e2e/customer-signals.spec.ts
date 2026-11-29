@@ -17,11 +17,11 @@ test("manager extracts and reviews a customer signal from a linked inbound messa
   try {
     const me=await (await manager.get("/api/session/me")).json();
     const customers=await (await manager.get("/api/backend/customers?page=0&size=1")).json();
-    const organization=String(me.user.organization.id),customer=String(customers.items[0].id);
-    for(const id of [organization,customer]) if(!/^[0-9a-f-]{36}$/i.test(id))throw new Error("Invalid fixture UUID");
+    const organization=String(me.user.organization.id),customer=String(customers.items[0].id),managerId=String(me.user.id);
+    for(const id of [organization,customer,managerId]) if(!/^[0-9a-f-]{36}$/i.test(id))throw new Error("Invalid fixture UUID");
     const account=randomUUID(),conversation=randomUUID(),message=randomUUID();
     const messageText="Xin hỏi giá sản phẩm", messageHex=Buffer.from(messageText,"utf8").toString("hex");
-    const sql=`INSERT INTO channel_accounts(id,organization_id,channel_type,display_name,external_account_id,status,secret_ref,created_at,updated_at) VALUES ('${account}','${organization}','TELEGRAM','E2E signals','${account}','ACTIVE','E2E_SECRET',now(),now());
+    const sql=`INSERT INTO channel_accounts(id,organization_id,channel_type,display_name,external_account_id,status,secret_ref,team_id,created_at,updated_at) VALUES ('${account}','${organization}','TELEGRAM','E2E signals','${account}','ACTIVE','E2E_SECRET',(SELECT id FROM teams WHERE organization_id='${organization}' AND manager_user_id='${managerId}' AND status='ACTIVE' ORDER BY id LIMIT 1),now(),now());
       INSERT INTO conversations(id,organization_id,channel_account_id,external_thread_id,customer_id,status,created_at,updated_at) VALUES ('${conversation}','${organization}','${account}','${conversation}','${customer}','OPEN',now(),now());
       INSERT INTO conversation_messages(id,organization_id,conversation_id,direction,external_message_id,content_type,content,delivery_status,occurred_at,created_at) VALUES ('${message}','${organization}','${conversation}','INBOUND','${message}','text',convert_from(decode('${messageHex}','hex'),'UTF8'),'RECEIVED',now(),now());`;
     execFileSync(psql,[...args,"-q","-c",sql],{stdio:"pipe"});
@@ -44,11 +44,11 @@ test("manager adds a human signal to an inbound customer message", async ({ page
   try {
     const me=await (await manager.get("/api/session/me")).json();
     const customers=await (await manager.get("/api/backend/customers?page=0&size=1")).json();
-    const organization=String(me.user.organization.id),customer=String(customers.items[0].id);
-    for(const id of [organization,customer]) if(!/^[0-9a-f-]{36}$/i.test(id))throw new Error("Invalid fixture UUID");
+    const organization=String(me.user.organization.id),customer=String(customers.items[0].id),managerId=String(me.user.id);
+    for(const id of [organization,customer,managerId]) if(!/^[0-9a-f-]{36}$/i.test(id))throw new Error("Invalid fixture UUID");
     const account=randomUUID(),conversation=randomUUID(),message=randomUUID();
     const messageText="Xin hỏi giá sản phẩm", messageHex=Buffer.from(messageText,"utf8").toString("hex");
-    const sql=`INSERT INTO channel_accounts(id,organization_id,channel_type,display_name,external_account_id,status,secret_ref,created_at,updated_at) VALUES ('${account}','${organization}','TELEGRAM','E2E manual','${account}','ACTIVE','E2E_SECRET',now(),now());
+    const sql=`INSERT INTO channel_accounts(id,organization_id,channel_type,display_name,external_account_id,status,secret_ref,team_id,created_at,updated_at) VALUES ('${account}','${organization}','TELEGRAM','E2E manual','${account}','ACTIVE','E2E_SECRET',(SELECT id FROM teams WHERE organization_id='${organization}' AND manager_user_id='${managerId}' AND status='ACTIVE' ORDER BY id LIMIT 1),now(),now());
       INSERT INTO conversations(id,organization_id,channel_account_id,external_thread_id,customer_id,status,created_at,updated_at) VALUES ('${conversation}','${organization}','${account}','${conversation}','${customer}','OPEN',now(),now());
       INSERT INTO conversation_messages(id,organization_id,conversation_id,direction,external_message_id,content_type,content,delivery_status,occurred_at,created_at) VALUES ('${message}','${organization}','${conversation}','INBOUND','${message}','text',convert_from(decode('${messageHex}','hex'),'UTF8'),'RECEIVED',now(),now());`;
     execFileSync(psql,[...args,"-q","-c",sql],{stdio:"pipe"});

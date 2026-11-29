@@ -17,6 +17,8 @@ class AiOutputSafetyTest {
             "Xem outside.example.com | UNKNOWN_URL",
             "Mã 11111111-2222-3333-4444-555555555555 | UNKNOWN_UUID",
             "Liên hệ 0912 345 678 | CONTACT_INFO",
+            "Liên hệ 84912345678 | CONTACT_INFO",
+            "Liên hệ 84 912 345 678 | CONTACT_INFO",
             "Liên hệ test@example.test | CONTACT_INFO"
     })
     void rejectsUngroundedOrSensitiveText(String text,String expected) throws Exception {

@@ -13,10 +13,21 @@ import java.util.Locale;
 @Component
 public class Redactor {
     private static final Pattern EMAIL=Pattern.compile("(?i)(?<![\\w.+-])[\\w.+-]+@[a-z0-9.-]+\\.[a-z]{2,}(?![\\w.-])");
-    private static final Pattern PHONE=Pattern.compile("(?<![\\d+])(?:\\+84[ .-]*|0)[1-9](?:[ .-]*\\d){8}(?![\\d])");
+    private static final Pattern PHONE=Pattern.compile("(?<![\\d+])(?:\\+?84[ .-]*|0)[1-9](?:[ .-]*\\d){8}(?![\\d])");
+    private static final Pattern UUID_PATTERN=Pattern.compile("(?i)(?<![0-9a-f])[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}(?![0-9a-f])");
     private static final Pattern IDENTITY=Pattern.compile("(?<![\\da-zA-Z-])(?:\\d{12}|\\d{9})(?![\\da-zA-Z-])");
     public record Result(String text,int count) {}
-    boolean containsContact(String input) { return EMAIL.matcher(input).find() || PHONE.matcher(input).find(); }
+    boolean containsContact(String input) {
+        if (EMAIL.matcher(input).find()) return true;
+        Matcher phone=PHONE.matcher(input);
+        while (phone.find()) if (!insideUuid(input,phone.start(),phone.end())) return true;
+        return false;
+    }
+    private boolean insideUuid(String input,int start,int end) {
+        Matcher uuid=UUID_PATTERN.matcher(input);
+        while (uuid.find()) if (start>=uuid.start() && end<=uuid.end()) return true;
+        return false;
+    }
     public Result redact(String input) {
         int[] counters={0,0,0}; String text=redactText(input,counters);
         return new Result(text,counters[0]+counters[1]+counters[2]);
@@ -46,7 +57,7 @@ public class Redactor {
     }
     private String replace(Pattern pattern,String input,String label,int[] counters,int slot) {
         Matcher m=pattern.matcher(input); StringBuffer result=new StringBuffer();
-        while(m.find()) {counters[slot]++;m.appendReplacement(result,Matcher.quoteReplacement("["+label+"_"+counters[slot]+"]"));}
+        while(m.find()) {if (pattern==PHONE && insideUuid(input,m.start(),m.end())) continue; counters[slot]++;m.appendReplacement(result,Matcher.quoteReplacement("["+label+"_"+counters[slot]+"]"));}
         m.appendTail(result);return result.toString();
     }
 }

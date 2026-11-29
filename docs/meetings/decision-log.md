@@ -425,3 +425,36 @@ Tài chọn `LOW`, `MEDIUM`, `HIGH`, `URGENT`; mặc định `MEDIUM`, không d�
 - **Mẫu tham khảo:** chỉ lấy bố cục (khối chào, hàng thẻ số liệu, thao tác nhanh, tab lọc, avatar chữ cái đầu). Không dùng kính mờ, emoji, ảnh 3D, ảnh người hay logo thương hiệu khác.
 - **Để sau đóng băng / KLTN:** bảng hành trình theo cột cho Lead → Khách hàng → Cơ hội; tìm kiếm toàn cục; trung tâm thông báo; chế độ tối; xu hướng so kỳ trước trên thẻ số liệu.
 - **Giới hạn đã biết:** chưa kiểm tay phím Tab và zoom 200% (công cụ tự động không gắn được vào trình duyệt, năm lượt liên tiếp); email trong bảng Lead ngắt dòng giữa địa chỉ và tên người phụ trách bị rút gọn ở độ rộng 1440 px.
+
+## DEC-39 — Chấp nhận lượt gán mù vòng 2 của AI-05 do công cụ AI thực hiện
+
+**Ngày: 26/11/2026. Owner: Huỳnh Minh Tài. Trạng thái: Tài đã chốt.**
+
+- **Bối cảnh:** DEC-37 giao Thắng gán độc lập 197 tin `INBOUND` thuộc split `test`. Theo `docs/testing/w13-ai05-round2-2026-11-25.md`, lượt gán mù vòng 2 do Codex thực hiện theo ủy quyền của Thắng (annotator ghi trong file: `Codex delegated by Thang (blind pass)`), không phải Thắng gán tay. File đã khóa lúc 25/11/2026 02:16 (+07), SHA-256 `E71C0C18…260FD0`, không xem nhãn vòng 1 trước khi khóa.
+- **Kết quả:** Cohen's κ intent 0,4327 và sentiment 0,5337, cả hai dưới ngưỡng 0,60; 104 mẫu bất đồng (76 chỉ khác intent, 18 chỉ khác sentiment, 10 khác cả hai).
+- **Quyết định:** chấp nhận cách gán này để hoàn thành phần đo kappa của Thắng; không yêu cầu Thắng gán tay lại.
+- **Cách diễn đạt bắt buộc trong báo cáo và demo:** đây là so sánh giữa nhãn vòng 1 (Văn) và một lượt gán mù do công cụ AI thực hiện, **không** phải nghiên cứu độ đồng thuận giữa hai người gán. Không dùng kết quả này để khẳng định chất lượng nhãn do người; ghi rõ người gán thực tế, ngày khóa và hash.
+- **Hệ quả theo DEC-37:** kappa dưới ngưỡng nên dừng trước F1 và gold. Văn xem xét 104 bất đồng và chỉ sinh `gold_test_annotations.csv` khi có `adjudication.csv` do người review phê duyệt. Báo cáo AI-10 chỉ dùng số F1 sau bước đó và nêu rõ phần nhãn khó (`ASK_INFO`/`OTHER`, `NEUTRAL`/`NEGATIVE`).
+
+## DEC-40 — Phạm vi đặt mật khẩu tài khoản E2E
+
+**Ngày: 26/11/2026. Owner: Huỳnh Minh Tài. Trạng thái: Tài đã chốt.**
+
+- `scripts/e2e-env.ps1` đặt mật khẩu thử chỉ cho tài khoản demo trong đúng tổ chức và còn hoạt động: sáu tài khoản EDU theo mã tổ chức `edu`, và các Manager `rea`, `tech`, `ret`, `log`, `cli` với điều kiện `status='ACTIVE'`. Khôi phục điều kiện này sau khi một thay đổi ngày 25/11/2026 bỏ lọc theo tổ chức và trạng thái, vì E2E vẫn đạt 38/38 với điều kiện chặt hơn.
+- Giữ các cải tiến khác của thay đổi đó: Flyway baseline và vòng chờ backend sẵn sàng tối đa 90 giây.
+- Nếu máy nào cần nới điều kiện, báo trước để ghi lý do thay vì sửa trong script chung.
+
+
+## DEC-41 — Phạm vi tín hiệu theo hội thoại
+
+- Ngày 26/11/2026; chủ sở hữu Huỳnh Minh Tài; trạng thái: Tài đã chốt.
+- API tín hiệu phải thỏa đồng thời phạm vi hồ sơ và phạm vi hội thoại theo DEC-23. Danh sách, preview và extract chỉ xét tin trong phạm vi; duyệt tín hiệu ngoài phạm vi trả 404. Data Staff vẫn bị chặn.
+
+## DEC-42 — Người duyệt tín hiệu gắn Lead
+
+**Ngày: 28/11/2026. Owner: Huỳnh Minh Tài. Trạng thái: Tài đã chốt.**
+
+- **Bối cảnh:** khi đối chiếu AI-07 với bộ gold (W15), API duyệt tín hiệu trả `FORBIDDEN_PERMISSION`. Theo code, `CustomerSignalService.review` yêu cầu `ai.signal.review` và `conversation.read`, phạm vi hội thoại (DEC-41) và quyền đọc hồ sơ gắn với tín hiệu. Quyền `ai.signal.review` chỉ cấp cho Manager, Sales, Care (V12); Admin và Data Staff không có. Customer Care không có `lead.read` trong gói dữ liệu. Bộ dữ liệu AI-05 giao hội thoại có Lead của EDU, TECH, RET, LOG cho tài khoản `*.care`, nên Care trả lời được hội thoại nhưng không duyệt được tín hiệu gắn Lead.
+- **Quyết định (phương án A):** không đổi phân quyền và không sửa dữ liệu trước mốc đóng băng 04/12 (DEC-34). Tín hiệu gắn Lead được duyệt bằng Manager của team sở hữu kênh, hoặc Sales sở hữu Lead và được giao hội thoại. Tín hiệu gắn Customer vẫn duyệt được bằng Care được giao.
+- **Không chọn:** cho Care duyệt tín hiệu Lead chỉ dựa vào quyền xem hội thoại (nới phân quyền sát đóng băng); giao lại hội thoại AI-05 cho Sales (đụng dữ liệu đã khóa hash).
+- **Giới hạn đã biết, ghi trong báo cáo:** người được giao hội thoại có Lead nhưng không có quyền đọc Lead sẽ không duyệt hay trích được tín hiệu của hội thoại đó. Xem lại ở KLTN cùng với quy tắc giao hội thoại theo loại hồ sơ.

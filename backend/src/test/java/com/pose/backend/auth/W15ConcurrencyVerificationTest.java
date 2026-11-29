@@ -51,6 +51,7 @@ class W15ConcurrencyVerificationTest extends FoundationTestSupport {
                 CUSTOMER, ORG_ONE, USER_ONE, time(), time());
         jdbc.update("INSERT INTO channel_accounts(id, organization_id, channel_type, display_name, external_account_id, status, secret_ref, created_at, updated_at) VALUES (?, ?, 'TELEGRAM', 'Concurrency Test', 'w15-concurrency', 'ACTIVE', 'TEST_SECRET', ?, ?)",
                 ACCOUNT, ORG_ONE, time(), time());
+        jdbc.update("UPDATE channel_accounts SET team_id=? WHERE id=?", TEAM_MANAGED, ACCOUNT);
         jdbc.update("INSERT INTO conversations(id, organization_id, channel_account_id, external_thread_id, customer_id, status, created_at, updated_at) VALUES (?, ?, ?, 'w15-concurrency-thread', ?, 'OPEN', ?, ?)",
                 CONVERSATION, ORG_ONE, ACCOUNT, CUSTOMER, time(), time());
         jdbc.update("INSERT INTO conversation_messages(id, organization_id, conversation_id, direction, external_message_id, content_type, content, delivery_status, occurred_at, created_at) VALUES (?, ?, ?, 'INBOUND', 'w15-concurrency-message', 'text', 'Xin hỏi giá', 'RECEIVED', ?, ?)",

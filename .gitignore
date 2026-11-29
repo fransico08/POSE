@@ -43,3 +43,10 @@ target/
 .vscode/
 *.swp
 *.swo
+
+# Local archives and handoff material
+*.zip
+*.backup
+*.dump
+*.bak
+AGENT_HANDOFF.md
