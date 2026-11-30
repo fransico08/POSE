@@ -14,7 +14,7 @@ import { interactionChannelLabel, interactionTypeLabel, workError } from "@/lib/
 import { customer360Key } from "@/lib/customer360";
 import { WorkOpportunity, WorkSubject } from "@/components/work/WorkReferences";
 
-const state = vi.hoisted(() => ({ roles: ["SALES_REP"], permissions: ["interaction.read", "interaction.write", "interaction.sensitive.read", "task.manage", "customer.read"], calls: [] as Array<[string, RequestInit | undefined]>, reject: null as unknown, taskStatus: "OPEN", priority: "MEDIUM", hidden: false, subjectForbidden: false, populated: false, systemActor: false, interactionType: "CALL", interactionChannel: "PHONE", replace: vi.fn() }));
+const state = vi.hoisted(() => ({ roles: ["SALES_REP"], permissions: ["interaction.read", "interaction.write", "interaction.sensitive.read", "task.manage", "customer.read", "lead.read"], calls: [] as Array<[string, RequestInit | undefined]>, reject: null as unknown, taskStatus: "OPEN", priority: "MEDIUM", hidden: false, subjectForbidden: false, populated: false, systemActor: false, interactionType: "CALL", interactionChannel: "PHONE", replace: vi.fn() }));
 vi.mock("next/navigation", () => ({ useParams: () => ({ id: "item-1" }), useRouter: () => ({ replace: state.replace }) }));
 vi.mock("@/components/session/SessionGate", () => ({ useSession: () => ({ user: { id: "user-1", organization: { id: "org-1" }, roles: state.roles, permissions: state.permissions } }) }));
 vi.mock("@/lib/api", () => ({ api: { request: vi.fn((url: string, init?: RequestInit) => {
@@ -32,7 +32,7 @@ vi.mock("@/lib/api", () => ({ api: { request: vi.fn((url: string, init?: Request
   return Promise.resolve({ id: "item-1", customerId: "customer-1", leadId: null, opportunityId: null, ownerUserId: "user-1", ownerName: "Nhân viên mẫu", title: "TEST-W06", description: null, priority: state.priority, status: state.taskStatus, dueAt: "2026-11-03T17:30:00Z", result: null, cancellationReason: null, updatedAt: "2026-11-03T00:00:00Z" });
 }) } }));
 function show(node: React.ReactNode, client = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } })) { return render(<QueryClientProvider client={client}>{node}</QueryClientProvider>); }
-beforeEach(() => { state.roles = ["SALES_REP"]; state.permissions = ["interaction.read", "interaction.write", "interaction.sensitive.read", "task.manage", "customer.read"]; state.calls = []; state.reject = null; state.taskStatus = "OPEN"; state.priority = "MEDIUM"; state.hidden = false; state.subjectForbidden = false; state.populated = false; state.systemActor = false; state.interactionType = "CALL"; state.interactionChannel = "PHONE"; state.replace.mockReset(); window.history.replaceState({}, "", "/app"); });
+beforeEach(() => { state.roles = ["SALES_REP"]; state.permissions = ["interaction.read", "interaction.write", "interaction.sensitive.read", "task.manage", "customer.read", "lead.read"]; state.calls = []; state.reject = null; state.taskStatus = "OPEN"; state.priority = "MEDIUM"; state.hidden = false; state.subjectForbidden = false; state.populated = false; state.systemActor = false; state.interactionType = "CALL"; state.interactionChannel = "PHONE"; state.replace.mockReset(); window.history.replaceState({}, "", "/app"); });
 describe("W06 task priorities and validation", () => {
   it("shows medium in list and mobile cards", async () => {
     state.populated = true; window.history.replaceState({}, "", "/app/nhiem-vu");
@@ -252,7 +252,16 @@ describe("W06 access and time", () => {
   it("only exposes menus with permissions", () => { expect(implementedNavigation(["interaction.read"], ["DATA_STAFF"]).some(item => item.route === "/app/tuong-tac")).toBe(true); expect(implementedNavigation([], ["SALES_REP"]).some(item => item.route === "/app/nhiem-vu")).toBe(false); });
   it("does not let Admin open create routes", () => { state.roles = ["ADMIN"]; const view = show(<InteractionForm />); expect(screen.getByText("Không có quyền truy cập")).toBeVisible(); view.unmount(); show(<TaskForm />); expect(screen.getByText("Không có quyền truy cập")).toBeVisible(); });
   it("shows redacted interaction to Data Staff", async () => { state.roles = ["DATA_STAFF"]; state.permissions = ["interaction.read"]; state.hidden = true; show(<InteractionDetail />); expect(await screen.findByRole("heading", { name: "Nội dung bị ẩn theo quyền" })).toBeVisible(); });
-  it("explains when Data Staff cannot load the subject picker", async () => { state.roles = ["DATA_STAFF"]; state.permissions = ["interaction.read"]; state.subjectForbidden = true; show(<InteractionList />); expect(await screen.findByText("Bạn không có quyền tải danh sách đối tượng; bộ chọn chưa khả dụng.")).toBeVisible(); });
+  it("skips subject API requests and explains when Data Staff lacks customer/lead permission", async () => {
+    state.roles = ["DATA_STAFF"]; state.permissions = ["interaction.read"]; state.subjectForbidden = true;
+    show(<InteractionList />);
+    expect(await screen.findByText("Tài khoản của bạn không có quyền xem danh sách khách hàng/Lead.")).toBeVisible();
+    expect(screen.getByLabelText("Khách hàng")).toBeDisabled();
+    expect(screen.getByLabelText("Tìm đối tượng")).toBeDisabled();
+    expect(screen.getByLabelText("Loại")).toHaveAttribute("placeholder", "VD: Cuộc gọi, Email, Ghi chú…");
+    expect(screen.getByLabelText("Kênh")).toHaveAttribute("placeholder", "VD: Điện thoại, Email, Zalo, Messenger…");
+    expect(state.calls.some(([url]) => url.includes("/customers") || url.includes("/leads"))).toBe(false);
+  });
   it("hides SALES_ONLY without sensitive permission", () => { state.roles = ["CUSTOMER_CARE"]; state.permissions = ["interaction.read", "interaction.write", "customer.read"]; show(<InteractionForm />); expect(screen.queryByRole("option", { name: "Chỉ bán hàng" })).toBeNull(); });
 });
 describe("W06 forms and actions", () => {
