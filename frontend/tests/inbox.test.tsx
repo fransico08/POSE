@@ -125,3 +125,10 @@ it("maps channel_type labels including Messenger in list and thread",async()=>{
   fireEvent.click(button);
   await waitFor(() => expect(screen.getByRole("heading", {name:"Kênh thử"}).parentElement).toHaveTextContent("Messenger · Đang mở"));
 });
+it("skips lead profile API request when user lacks lead.read permission",async()=>{
+  state.roles=["CUSTOMER_CARE"];state.permissions=["conversation.read"];state.linked=true;state.lead=true;
+  show();
+  fireEvent.click(await screen.findByRole("button",{name:/Xin hỗ trợ/}));
+  expect(await screen.findByText("Không thể xem hồ sơ trong phạm vi hiện tại.")).toBeVisible();
+  expect(state.calls.some(([url])=>url.includes("/leads/"))).toBe(false);
+});
