@@ -17,6 +17,9 @@ describe("localized date inputs", () => {
 
     const nativePicker = container.querySelector<HTMLInputElement>('input[type="date"]');
     expect(nativePicker).not.toBeNull();
+    expect(nativePicker).toHaveAttribute("aria-hidden", "true");
+    expect(nativePicker).toHaveAttribute("tabindex", "-1");
+    expect(nativePicker).toHaveAttribute("aria-label", "Chọn ngày từ lịch");
     fireEvent.change(nativePicker!, { target: { value: "2026-12-15" } });
     expect(input).toHaveValue("15/12/2026");
   });
@@ -29,6 +32,9 @@ describe("localized date inputs", () => {
 
     const nativePicker = container.querySelector<HTMLInputElement>('input[type="datetime-local"]');
     expect(nativePicker).not.toBeNull();
+    expect(nativePicker).toHaveAttribute("aria-hidden", "true");
+    expect(nativePicker).toHaveAttribute("tabindex", "-1");
+    expect(nativePicker).toHaveAttribute("aria-label", "Chọn ngày và giờ từ lịch");
     fireEvent.change(nativePicker!, { target: { value: "2026-12-15T09:30" } });
     expect(input).toHaveValue("15/12/2026 09:30");
     expect(onChange).toHaveBeenLastCalledWith("15/12/2026 09:30");

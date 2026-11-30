@@ -58,6 +58,7 @@ export function DateTimeInput({ id, value, onChange, min, max, disabled, classNa
       type="datetime-local"
       tabIndex={-1}
       aria-hidden="true"
+      aria-label="Chọn ngày và giờ từ lịch"
       value={parseDdMmYyyyHhMm(displayValue) ?? ""}
       min={min}
       max={max}

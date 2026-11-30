@@ -58,6 +58,7 @@ export function DateInput({ id, value, onChange, min, max, disabled, className, 
       type="date"
       tabIndex={-1}
       aria-hidden="true"
+      aria-label="Chọn ngày từ lịch"
       value={parseDdMmYyyy(displayValue) ?? ""}
       min={min}
       max={max}
