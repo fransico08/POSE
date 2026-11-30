@@ -24,7 +24,7 @@ function effectiveTone(state: SalesAssignment["effectiveState"]) {
 }
 
 function AccessState() {
-  return <section className="sales-assignment-section"><EmptyState title="Bạn chưa có quyền quản lý phân công">Liên hệ quản trị viên để được cấp quyền phù hợp.</EmptyState></section>;
+  return <section className="sales-assignment-section"><EmptyState headingLevel="h1" title="Bạn chưa có quyền quản lý phân công">Liên hệ quản trị viên để được cấp quyền phù hợp.</EmptyState></section>;
 }
 
 export function SalesAssignmentPage() {

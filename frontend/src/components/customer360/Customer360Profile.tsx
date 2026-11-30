@@ -87,7 +87,7 @@ export function Customer360Profile() {
     document.title = `${query.data.customer.profile.displayName} — Hồ sơ khách hàng 360 | POSE CRM`;
     headingRef.current?.focus();
   }, [allowed, validId, query.isError, query.data]);
-  if (!allowed) return <section className="offering-section"><EmptyState title="Bạn không có quyền truy cập">Liên hệ quản trị viên để được cấp quyền phù hợp.</EmptyState></section>;
+  if (!allowed) return <section className="offering-section"><EmptyState headingLevel="h1" title="Bạn không có quyền truy cập">Liên hệ quản trị viên để được cấp quyền phù hợp.</EmptyState></section>;
   if (!validId || query.isError) {
     const error = validId ? query.error : new ApiError(404, "RESOURCE_NOT_FOUND", "");
     return <div className="offering-page"><header className="offering-detail-heading"><h1 ref={headingRef} tabIndex={-1}>Hồ sơ khách hàng 360</h1></header><section className="offering-section"><Alert>{customer360Error(error)}</Alert><Link className="offering-row-link" href="/app/khach-hang-360">Quay lại tra cứu khách hàng 360</Link>{canRetryCustomer360Error(error) && <Button variant="secondary" onClick={() => void query.refetch()}>Thử lại</Button>}</section></div>;

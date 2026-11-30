@@ -50,7 +50,7 @@ export function OfferingDetail() {
     },
   });
 
-  if (!allowed) return <section className="offering-section"><EmptyState title="Bạn chưa có quyền xem danh mục">Liên hệ quản trị viên để được cấp quyền phù hợp.</EmptyState></section>;
+  if (!allowed) return <section className="offering-section"><EmptyState headingLevel="h1" title="Bạn chưa có quyền xem danh mục">Liên hệ quản trị viên để được cấp quyền phù hợp.</EmptyState></section>;
   if (detail.isPending) return <section className="offering-section" aria-busy="true"><p role="status">Đang tải thông tin sản phẩm hoặc dịch vụ…</p><div className="offering-skeleton" /><div className="offering-skeleton" /></section>;
   if (detail.isError) return <section className="offering-section"><Alert>{offeringErrorMessage(detail.error)}</Alert><div className="offering-detail-actions"><Button variant="secondary" onClick={() => void detail.refetch()}>Thử tải lại</Button><Link className="button button-ghost" href="/app/san-pham">Về danh sách</Link></div></section>;
 

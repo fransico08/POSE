@@ -50,7 +50,7 @@ export function OpportunityPipeline() {
   const owners = useQuery({ queryKey: [...opportunityKey(user), "owners"], queryFn: getOpportunityOwners, enabled: allowed && manager });
   const list = useQuery({ queryKey: [...opportunityKey(user), "list", query.toString()], queryFn: () => listOpportunities(query), enabled: allowed });
   const change = (key: string, value: string) => setFilters(old => ({ ...old, [key]: value, page: key === "page" ? value : "0" }));
-  if (!allowed) return <section className="offering-section"><EmptyState title="Bạn không có quyền truy cập">Liên hệ quản trị viên để được cấp quyền phù hợp.</EmptyState></section>;
+  if (!allowed) return <section className="offering-section"><EmptyState headingLevel="h1" title="Bạn không có quyền truy cập">Liên hệ quản trị viên để được cấp quyền phù hợp.</EmptyState></section>;
   return <div className="opportunity-page"><PageHeader eyebrow="Bán hàng" title="Cơ hội bán hàng" description="Theo dõi cơ hội trong phạm vi được phân công." actions={canCreateOpportunity(user) && <Link className="button button-primary" href="/app/co-hoi/them">Thêm cơ hội</Link>} />
     <section className="offering-section" aria-label="Tìm kiếm và bộ lọc"><div className="opportunity-filters">
       <div className="field"><label htmlFor="opp-search">Tìm cơ hội, khách hàng, sản phẩm</label><input id="opp-search" className="input" value={search} onChange={e => setSearch(e.target.value)} /></div>

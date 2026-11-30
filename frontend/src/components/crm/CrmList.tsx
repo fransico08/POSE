@@ -57,7 +57,7 @@ export function CrmList({ kind }: { kind: CrmKind }) {
   const list = useQuery({ queryKey: [...crmKey(kind, user), "list", query.toString()], queryFn: () => kind === "lead" ? getLeads(query) : getCustomers(query), enabled: allowed && ready && (!manager || !filters.ownerUserId || owners.isSuccess) });
   const offerings = useQuery({ queryKey: ["crm-offering-filter", user.organization.id, user.id], queryFn: () => getScopedOfferings(false), enabled: allowed && kind === "lead" && mayReadOfferings(user) });
   const change = (name: string, value: string) => setFilters(current => ({ ...current, [name]: value, page: name === "page" ? value : "0" }));
-  if (!allowed) return <section className="offering-section"><EmptyState title="Bạn không có quyền truy cập">Liên hệ quản trị viên để được cấp quyền phù hợp.</EmptyState></section>;
+  if (!allowed) return <section className="offering-section"><EmptyState headingLevel="h1" title="Bạn không có quyền truy cập">Liên hệ quản trị viên để được cấp quyền phù hợp.</EmptyState></section>;
   const statuses = kind === "lead" ? leadStatuses : customerStatuses;
   const hasFilters = Boolean(filters.search || filters.status || filters.offeringId || filters.customerType || filters.ownerUserId);
   return <div className="offering-page">

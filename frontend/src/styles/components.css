@@ -39,6 +39,7 @@ dialog::backdrop { background: var(--pose-overlay); }
 .checking[data-complete] .skeleton::after { animation: none; opacity: 0; }
 .empty-state { padding: var(--space-6); border: 1px dashed var(--pose-control-border); border-radius: var(--radius-card); }
 .empty-state svg { color: var(--pose-text-muted); margin-bottom: var(--space-3); }
+.empty-state-title { margin: 0 0 var(--space-2); font-size: var(--font-section); font-weight: 600; line-height: 1.3; }
 .avatar { display: inline-flex; align-items: center; justify-content: center; width: var(--space-10); height: var(--space-10); border-radius: 50%; flex-shrink: 0; background: var(--pose-primary-subtle); color: var(--pose-primary); font-weight: 600; font-size: var(--font-small); }
 .user-menu { position: relative; min-width: 0; margin-left: auto; }
 .user-trigger { display: flex; align-items: center; gap: var(--space-3); min-height: var(--space-11); padding: var(--space-1); border-radius: var(--radius-control); background: transparent; border: 1px solid transparent; color: var(--pose-text); text-align: left; }

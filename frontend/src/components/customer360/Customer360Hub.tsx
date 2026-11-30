@@ -30,7 +30,7 @@ export function Customer360Hub() {
     enabled: canReconcile,
     placeholderData: keepPreviousData,
   });
-  if (!allowed) return <section className="offering-section"><EmptyState title="Bạn không có quyền truy cập">Liên hệ quản trị viên để được cấp quyền phù hợp.</EmptyState></section>;
+  if (!allowed) return <section className="offering-section"><EmptyState headingLevel="h1" title="Bạn không có quyền truy cập">Liên hệ quản trị viên để được cấp quyền phù hợp.</EmptyState></section>;
   const formatCols = (cols: string[]) => cols.map(c => reconciliationColumns[c] ? `${reconciliationColumns[c]} (${c})` : c).join(", ");
   return <div className="offering-page">
     <header className="offering-detail-heading"><div><h1 ref={headingRef} tabIndex={-1}>Hồ sơ khách hàng 360</h1><p>Tra cứu tổng hợp hồ sơ khách hàng và đối soát toàn vẹn dữ liệu theo quyền.</p></div></header>

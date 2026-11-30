@@ -17,7 +17,7 @@ import { canManageOfferings, canReadOfferings, formatOfferingPrice, offeringList
 const EMPTY_FILTERS: OfferingFilters = { page: 0, search: "", kind: "", categoryId: "", active: "", teamId: "" };
 
 function AccessState() {
-  return <section className="offering-section"><EmptyState title="Bạn chưa có quyền xem danh mục">Liên hệ quản trị viên để được cấp quyền phù hợp.</EmptyState></section>;
+  return <section className="offering-section"><EmptyState headingLevel="h1" title="Bạn chưa có quyền xem danh mục">Liên hệ quản trị viên để được cấp quyền phù hợp.</EmptyState></section>;
 }
 
 export function OfferingList() {

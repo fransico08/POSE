@@ -128,7 +128,7 @@ export function OfferingForm({ id }: { id: string | null }) {
     return value ? <p className="offering-field-error" id={`${FIELD_IDS[field]}-error`}>{value}</p> : null;
   }
 
-  if (!manager) return <section className="offering-section"><Alert>Chỉ Manager hoặc Admin có quyền quản lý sản phẩm và dịch vụ.</Alert><Link className="button button-secondary offering-back" href="/app/san-pham">Quay lại danh sách</Link></section>;
+  if (!manager) return <section className="offering-section"><h1>Bạn không có quyền truy cập</h1><Alert>Chỉ Manager hoặc Admin có quyền quản lý sản phẩm và dịch vụ.</Alert><Link className="button button-secondary offering-back" href="/app/san-pham">Quay lại danh sách</Link></section>;
   if (id && detail.isPending) return <section className="offering-section" aria-busy="true"><p role="status">Đang tải thông tin sản phẩm hoặc dịch vụ…</p><div className="offering-skeleton" /><div className="offering-skeleton" /></section>;
   if (id && detail.isError) return <section className="offering-section"><Alert>{offeringErrorMessage(detail.error)}</Alert><Button variant="secondary" onClick={() => void detail.refetch()}>Thử tải lại</Button><Link className="button button-ghost offering-back" href="/app/san-pham">Về danh sách</Link></section>;
 

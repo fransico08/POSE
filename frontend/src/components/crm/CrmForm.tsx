@@ -75,7 +75,7 @@ export function CrmForm({ kind, id }: { kind: CrmKind; id: string | null }) {
     if (result.data) { const next = fromRecord(result.data); initialized.current = true; setValues(next); setInitial(next); setErrors({}); setFailure(null); }
     else if (result.error) setFailure(result.error);
   }
-  if (!allowed) return <section className="offering-section"><EmptyState title="Bạn không có quyền thực hiện thao tác này">Liên hệ quản trị viên để được cấp quyền phù hợp.</EmptyState></section>;
+  if (!allowed) return <section className="offering-section"><EmptyState headingLevel="h1" title="Bạn không có quyền thực hiện thao tác này">Liên hệ quản trị viên để được cấp quyền phù hợp.</EmptyState></section>;
   if (id && detail.isPending) return <section className="offering-section" aria-busy="true"><p role="status">Đang tải hồ sơ…</p><div className="offering-skeleton" /></section>;
   if (id && detail.isError) return <section className="offering-section"><Alert>{crmErrorMessage(detail.error)}</Alert><Button onClick={() => void detail.refetch()}>Thử lại</Button></section>;
   if (id && kind === "lead" && ["CONVERTED", "DISQUALIFIED"].includes(detail.data?.status ?? "")) return <section className="offering-section"><Alert>Lead đã đóng và không thể chỉnh sửa.</Alert><Link href={`${crmBase(kind)}/${id}`}>Về hồ sơ</Link></section>;
