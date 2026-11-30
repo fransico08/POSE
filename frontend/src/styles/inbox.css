@@ -23,7 +23,7 @@
 .inbox-profile .field, .inbox-assign { margin-top: var(--space-4); }
 .inbox-profile .button, .inbox-thread form .button { margin-top: var(--space-3); }
 .inbox-back { display: none; }
-@media (max-width: 1000px) { .inbox-layout, .inbox-layout.inbox-has-selection { grid-template-columns: minmax(16rem,1fr) minmax(18rem,2fr); } .inbox-profile { grid-column: 2; } }
+@media (max-width: 1200px) { .inbox-layout, .inbox-layout.inbox-has-selection { grid-template-columns: minmax(16rem, 1fr) minmax(0, 1.8fr); } .inbox-profile { grid-column: 2; } }
 @media (max-width: 700px) { .inbox-layout, .inbox-layout.inbox-has-selection { grid-template-columns: minmax(0,1fr); } .inbox-pagination { flex-wrap: wrap; } .inbox-thread, .inbox-profile { display: none; } .inbox-has-selection .inbox-list { display: none; } .inbox-has-selection .inbox-thread, .inbox-has-selection .inbox-profile { display: block; grid-column: 1; } .inbox-back { display: inline-flex; margin-bottom: var(--space-3); } }
 .inbox-create-dialog { max-height: 90dvh; overflow-y: auto; overflow-wrap: anywhere; }
 .inbox-create-dialog .button { max-width: 100%; white-space: normal; overflow-wrap: anywhere; }

@@ -81,3 +81,42 @@ test("creates and links a lead from an inbound conversation",async({page})=>{
     await expect(page.getByRole("region",{name:"Tín hiệu khách hàng"}).getByText(/Do AI tạo — cần kiểm tra/).first()).toBeVisible();
   } finally {await Promise.all([admin.dispose(),sales.dispose(),manager.dispose(),direct.dispose()]);}
 });
+
+test("keeps selected conversation layout within viewport from 1024px to 1280px",async({page},testInfo)=>{
+  const secret=process.env.POSE_E2E_ZALO_SECRET;if(!secret)throw new Error("Missing isolated webhook secret");
+  const admin=await roleApi("admin"),sales=await roleApi("s01"),manager=await roleApi("mgr");
+  const direct=await request.newContext({baseURL:"http://127.0.0.1:8081"});
+  try {
+    const salesUser=(await (await sales.get("/api/session/me")).json()).user;
+    const managerUser=(await (await manager.get("/api/session/me")).json()).user;
+    const teams=(await (await admin.get("/api/backend/teams?size=100")).json()).items as {id:string;managerUserId:string;members:{id:string}[]}[];
+    const team=teams.find(item=>item.managerUserId===managerUser.id&&item.members.some(member=>member.id===salesUser.id));expect(team).toBeTruthy();
+    const key=`E2E-VP-${randomUUID()}`;
+    const account=await admin.post("/api/backend/channels/accounts",{headers:{Origin:"http://127.0.0.1:3011"},data:{channelType:"ZALO_SIM",displayName:key,externalAccountId:key,teamId:team!.id,defaultAssigneeUserId:salesUser.id,secretRef:"POSE_CHANNEL_ZALO_SIM_WEBHOOK_SECRET"}});expect(account.status()).toBe(201);
+    const incoming=await direct.post("/api/v1/channels/zalo-sim/webhook",{headers:{"X-POSE-Webhook-Secret":secret},data:{event_name:"user_send_text",timestamp:new Date().toISOString(),app_id:key,sender:{id:`sender-${key}`},recipient:{id:key},message:{msg_id:`message-${key}`,text:`Kiểm tra bố cục ${key}`}}});expect(incoming.status(),await incoming.text()).toBe(200);
+    await page.setViewportSize({width:1280,height:800});
+    await page.goto("/app/hoi-thoai");
+    await page.getByRole("button",{name:new RegExp(`Kiểm tra bố cục ${key}`)}).click();
+    await expect(page.getByRole("heading",{name:"Hồ sơ liên quan"})).toBeVisible();
+    for(const viewport of [{width:1024,height:768},{width:1100,height:800},{width:1180,height:800},{width:1280,height:800}]){
+      await page.setViewportSize(viewport);
+      const metrics=await page.evaluate(()=>{
+        const layout=document.querySelector(".inbox-layout");
+        const profile=document.querySelector(".inbox-profile");
+        return {
+          pageOverflow:document.documentElement.scrollWidth>window.innerWidth,
+          pageScrollWidth:document.documentElement.scrollWidth,
+          innerWidth:window.innerWidth,
+          layoutOverflow:layout?layout.scrollWidth>layout.clientWidth:false,
+          layoutScrollWidth:layout?.scrollWidth??0,
+          layoutClientWidth:layout?.clientWidth??0,
+          profileRight:profile?Math.round(profile.getBoundingClientRect().right):0,
+        };
+      });
+      expect(metrics.pageOverflow,`Page overflow at ${viewport.width}px: ${metrics.pageScrollWidth}>${metrics.innerWidth}`).toBe(false);
+      expect(metrics.layoutOverflow,`Inbox layout overflow at ${viewport.width}px: ${metrics.layoutScrollWidth}>${metrics.layoutClientWidth}`).toBe(false);
+      expect(metrics.profileRight,`Inbox profile clipped at ${viewport.width}px`).toBeLessThanOrEqual(viewport.width);
+      if(viewport.width===1100) await page.screenshot({path:testInfo.outputPath("inbox-selected-1100.png")});
+    }
+  } finally {await Promise.all([admin.dispose(),sales.dispose(),manager.dispose(),direct.dispose()]);}
+});
