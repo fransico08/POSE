@@ -30,7 +30,9 @@ public class Customer360Service {
         this.opportunities=opportunities; this.interactions=interactions; this.tasks=tasks; this.clock=clock;
     }
 
-    @Transactional(readOnly=true)
+    // A denial is an access decision, not a failure: it must not mark a surrounding transaction rollback-only
+    // (the AI context builder handles it when the linked profile is not visible).
+    @Transactional(readOnly=true, noRollbackFor={AuthorizationDeniedException.class, com.pose.backend.api.ApiRequestException.class})
     public Customer360Response profile(ActorContext actor, UUID id) {
         if (!actor.hasPermission(PermissionCode.CUSTOMER_360_READ)) FoundationAccess.denyPermission();
         var scope=work.subjectScope(actor,PermissionCode.CUSTOMER_360_READ,false,"v","v.id","CAST(NULL AS UUID)");

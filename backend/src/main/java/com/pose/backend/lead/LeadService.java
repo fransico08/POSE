@@ -33,7 +33,7 @@ public class LeadService {
         if(ownerId!=null) { requireOwnerFilter(actor); w.append(" AND l.owner_user_id=?"); args.add(ownerId); }
         return new PageResponse<>(leads.list(w.toString(),args,page,size),page,size,leads.count(w.toString(),args));
     }
-    @Transactional(readOnly=true) public LeadResponse get(ActorContext actor,UUID id) { return find(actor,id,false); }
+    @Transactional(readOnly=true, noRollbackFor={AuthorizationDeniedException.class, ApiRequestException.class}) public LeadResponse get(ActorContext actor,UUID id) { return find(actor,id,false); }
     @Transactional(readOnly=true) public List<SalesAssignmentCandidateResponse> candidates(ActorContext actor,UUID offering) { return scope.candidates(actor,offering,true); }
     @Transactional(readOnly=true) public List<SalesAssignmentCandidateResponse> owners(ActorContext actor) { return db.owners(actor,scope,true); }
     @Transactional public LeadResponse create(ActorContext incoming,JsonNode body) {

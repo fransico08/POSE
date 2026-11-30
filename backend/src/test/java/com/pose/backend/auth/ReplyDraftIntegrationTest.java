@@ -146,6 +146,18 @@ class ReplyDraftIntegrationTest extends FoundationTestSupport {
         assertThat(mock.lastInput()).doesNotContain("Private profile","private@example.test");
     }
 
+    @Test void suggestionListAndReviewWorkWhenLinkedProfileIsNotVisible() throws Exception {
+        // Regression: a swallowed denial from the linked-profile lookup must not leave the outer transaction rollback-only.
+        jdbc.update("INSERT INTO customers(id,organization_id,owner_user_id,display_name,email,normalized_email,status,created_at,updated_at) VALUES (?,?,?,'Private profile','private2@example.test','private2@example.test','ACTIVE',?,?)",id(3412),ORG_ONE,USER_THREE,time(),time());
+        jdbc.update("UPDATE conversations SET customer_id=?,assigned_user_id=? WHERE id=?",id(3412),OTHER,CONVERSATION);
+        JsonNode sales=response(login("one","draft-other@example.test",PASSWORD_ONE),200);
+        String suggestion=invoke(sales,true).path("suggestion").path("id").asText();
+        JsonNode list=response(mvc.perform(get("/api/v1/ai/suggestions?subjectType=CONVERSATION&subjectId="+CONVERSATION).header("Authorization",bearer(sales))),200);
+        assertThat(list.toString()).contains(suggestion);
+        JsonNode accepted=response(jsonRequest(post("/api/v1/ai/suggestions/"+suggestion+"/accept"),sales,Map.of()),200);
+        assertThat(accepted.path("status").asText()).isEqualTo("ACCEPTED");
+    }
+
     @Test void managerOfAnotherTeamCannotDraftEvenWhenConversationExists() throws Exception {
         jdbc.update("UPDATE channel_accounts SET team_id=? WHERE id=?",TEAM_MEMBER_ONLY,ACCOUNT);
         jdbc.update("UPDATE conversations SET assigned_user_id=? WHERE id=?",OTHER,CONVERSATION);
