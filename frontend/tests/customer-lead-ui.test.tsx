@@ -28,6 +28,8 @@ vi.mock("@/lib/api", () => ({ api: { request: vi.fn((path: string, init?: Reques
     if (state.page === "forbidden") return Promise.reject(new ApiError(403, "FORBIDDEN_SCOPE", "scope"));
     return Promise.resolve({ items: state.page === "empty" ? [] : [record], page: 0, size: 20, totalItems: state.page === "empty" ? 0 : 1, totalPages: 1 });
   }
+  if (state.page === "loading") return new Promise(() => {});
+  if (state.page === "error") return Promise.reject(new ApiError(503, "NETWORK_ERROR", "network"));
   return Promise.resolve(record);
 }) } }));
 function show(element: React.ReactNode, client = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } })) { return render(<QueryClientProvider client={client}>{element}</QueryClientProvider>); }
@@ -213,6 +215,34 @@ describe("Lead and customer details", () => {
     state.reject = new ApiError(400, "VALIDATION_ERROR", "invalid", [{ field: "reason", message: "Lý do không hợp lệ." }]); show(<CrmDetail kind="lead" />);
     fireEvent.click(await screen.findByRole("button", { name: "Không đủ điều kiện" })); fireEvent.change(screen.getByLabelText("Lý do *"), { target: { value: "Không phù hợp" } }); fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Xác nhận" }));
     expect(await within(screen.getByRole("dialog")).findByText("Lý do không hợp lệ.")).toBeVisible(); expect(screen.getByLabelText("Lý do *")).toHaveAttribute("aria-describedby", "crm-reason-error");
+  });
+  it("renders a single h1 in closed, loading and error states of CrmForm and CrmDetail", async () => {
+    state.status = "CONVERTED";
+    const closedForm = show(<CrmForm kind="lead" id="record-1" />);
+    expect(await screen.findByText("Lead đã đóng và không thể chỉnh sửa.")).toBeVisible();
+    expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Chỉnh sửa Lead");
+    closedForm.unmount();
+
+    state.page = "loading";
+    const loadingForm = show(<CrmForm kind="lead" id="record-1" />);
+    expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
+    loadingForm.unmount();
+
+    const loadingDetail = show(<CrmDetail kind="customer" />);
+    expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
+    loadingDetail.unmount();
+
+    state.page = "error";
+    const errorForm = show(<CrmForm kind="lead" id="record-1" />);
+    expect(await screen.findByRole("button", { name: "Thử lại" })).toBeVisible();
+    expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
+    errorForm.unmount();
+
+    const errorDetail = show(<CrmDetail kind="lead" />);
+    expect(await screen.findByRole("button", { name: "Thử lại" })).toBeVisible();
+    expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
+    errorDetail.unmount();
   });
 });
 

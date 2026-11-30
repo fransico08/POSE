@@ -75,10 +75,11 @@ export function CrmForm({ kind, id }: { kind: CrmKind; id: string | null }) {
     if (result.data) { const next = fromRecord(result.data); initialized.current = true; setValues(next); setInitial(next); setErrors({}); setFailure(null); }
     else if (result.error) setFailure(result.error);
   }
+  const headingTitle = `${id ? "Chỉnh sửa" : "Thêm"} ${kind === "lead" ? "Lead" : "khách hàng"}`;
   if (!allowed) return <section className="offering-section"><EmptyState headingLevel="h1" title="Bạn không có quyền thực hiện thao tác này">Liên hệ quản trị viên để được cấp quyền phù hợp.</EmptyState></section>;
-  if (id && detail.isPending) return <section className="offering-section" aria-busy="true"><p role="status">Đang tải hồ sơ…</p><div className="offering-skeleton" /></section>;
-  if (id && detail.isError) return <section className="offering-section"><Alert>{crmErrorMessage(detail.error)}</Alert><Button onClick={() => void detail.refetch()}>Thử lại</Button></section>;
-  if (id && kind === "lead" && ["CONVERTED", "DISQUALIFIED"].includes(detail.data?.status ?? "")) return <section className="offering-section"><Alert>Lead đã đóng và không thể chỉnh sửa.</Alert><Link href={`${crmBase(kind)}/${id}`}>Về hồ sơ</Link></section>;
+  if (id && detail.isPending) return <section className="offering-section" aria-busy="true"><h1 className="sr-only">{headingTitle}</h1><p role="status">Đang tải hồ sơ…</p><div className="offering-skeleton" /></section>;
+  if (id && detail.isError) return <section className="offering-section"><h1 className="sr-only">{headingTitle}</h1><Alert>{crmErrorMessage(detail.error)}</Alert><Button onClick={() => void detail.refetch()}>Thử lại</Button></section>;
+  if (id && kind === "lead" && ["CONVERTED", "DISQUALIFIED"].includes(detail.data?.status ?? "")) return <section className="offering-section"><h1>{headingTitle}</h1><Alert>Lead đã đóng và không thể chỉnh sửa.</Alert><Link href={`${crmBase(kind)}/${id}`}>Về hồ sơ</Link></section>;
   const duplicate = failure instanceof ApiError && ["LEAD_DUPLICATE", "CUSTOMER_DUPLICATE"].includes(failure.code) ? failure.details?.duplicateId : undefined;
   const changed = failure instanceof ApiError && ["LEAD_CHANGED", "CUSTOMER_CHANGED"].includes(failure.code);
   const error = (field: string) => errors[field] ? <p className="offering-field-error" id={`crm-${field}-error`}>{errors[field]}</p> : null;
