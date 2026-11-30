@@ -458,3 +458,14 @@ Tài chọn `LOW`, `MEDIUM`, `HIGH`, `URGENT`; mặc định `MEDIUM`, không d�
 - **Quyết định (phương án A):** không đổi phân quyền và không sửa dữ liệu trước mốc đóng băng 04/12 (DEC-34). Tín hiệu gắn Lead được duyệt bằng Manager của team sở hữu kênh, hoặc Sales sở hữu Lead và được giao hội thoại. Tín hiệu gắn Customer vẫn duyệt được bằng Care được giao.
 - **Không chọn:** cho Care duyệt tín hiệu Lead chỉ dựa vào quyền xem hội thoại (nới phân quyền sát đóng băng); giao lại hội thoại AI-05 cho Sales (đụng dữ liệu đã khóa hash).
 - **Giới hạn đã biết, ghi trong báo cáo:** người được giao hội thoại có Lead nhưng không có quyền đọc Lead sẽ không duyệt hay trích được tín hiệu của hội thoại đó. Xem lại ở KLTN cùng với quy tắc giao hội thoại theo loại hồ sơ.
+
+## DEC-43 — Chuyển provider AI chính sang Claude API
+
+**Ngày: 30/11/2026. Owner: Huỳnh Minh Tài. Trạng thái: Tài đã chốt, cả nhóm đã đồng ý.**
+
+- **Bối cảnh:** theo DEC-22, Gemini (gói miễn phí) là provider chính, Claude dự phòng. Thực tế `gemini-3.6-flash` hay quá tải, `gemini-3.5-flash-lite` bị loại đầu ra 7/7 lần (`docs/testing/telegram-real-e2e-2026-11-20.md` mục 4), và số liệu AI-07 của W15 trộn hai model Gemini nên không dùng được cho AI-10.
+- **Quyết định:** dùng Claude API làm provider chính cho demo và đánh giá AI-10, với 5 USD credit nạp trước do Tài giữ khóa. Chọn bằng biến `POSE_AI_PROVIDER=claude` và khóa `POSE_AI_API_KEY`; không đổi code, không thêm migration.
+- **Model giữ theo mặc định:** `claude-haiku-5-5` (effort `low`) cho trích tín hiệu; `claude-sonnet-5-5` (effort `medium`) cho tóm tắt Customer 360, hồ sơ bàn giao và bản nháp trả lời. Sonnet 5.5 bật fallback phía server khi bị từ chối; Haiku 5.5 trả `REFUSAL` và hiện "Chưa có gợi ý.".
+- **Chi phí:** 5 USD credit là trần cứng. `POSE_AI_MONTHLY_BUDGET_USD` (mặc định 5) là hạn mức mềm theo từng tổ chức, nên tổng sáu tổ chức có thể vượt; người giữ khóa đặt giới hạn chi tiêu trong Anthropic Console và chỉ bật AI cho tổ chức dùng khi demo.
+- **Gemini:** giữ làm dự phòng, chuyển lại bằng `POSE_AI_PROVIDER=gemini`. Chạy AI-10 chính thức bằng một model cố định (`claude-haiku-5-5`) trên một commit; kết quả ghi rõ provider, model và prompt version trong `run.json`.
+- **Giữ nguyên:** AI tắt mặc định, che dữ liệu định danh, chỉ dữ liệu demo tổng hợp, không gọi provider thật trong CI, khóa không ghi Git, log, chat hay evidence.

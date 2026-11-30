@@ -435,7 +435,7 @@ try { $env:POSE_AI_API_KEY = [Runtime.InteropServices.Marshal]::PtrToStringBSTR(
 finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($poseAiBstr) }
 ```
 
-Cách nhanh nhất để thử AI thật: `powershell.exe -NoProfile -File .\scripts\dev.ps1 -AiProvider gemini` (hoặc `claude`); script hỏi khóa kín, khóa chỉ tồn tại trong tiến trình backend. Gemini chỉ dùng với dữ liệu demo giả (DEC-22 D3).
+Cách nhanh nhất để thử AI thật: `powershell.exe -NoProfile -File .\scripts\dev.ps1 -AiProvider gemini` (hoặc `claude`); script hỏi khóa kín, khóa chỉ tồn tại trong tiến trình backend. Gemini chỉ dùng với dữ liệu demo giả (DEC-22 D3). Từ 30/11/2026, Claude là provider chính (DEC-43, 5 USD credit): dùng `-AiProvider claude`; Gemini giữ làm dự phòng.
 
 Đóng process hoặc xóa biến môi trường sau khi dùng. Khóa thiếu khi chọn `claude` không ngăn app khởi động: gateway trả `DISABLED`.
 
