@@ -1,4 +1,3 @@
-"use client";
-import { useParams } from "next/navigation";
 import { CrmForm } from "@/components/crm/CrmForm";
-export default function EditLeadPage() { const params = useParams<{ id: string }>(); return params?.id ? <CrmForm kind="lead" id={params.id} /> : null; }
+export const metadata = { title: "Chỉnh sửa Lead" };
+export default async function EditLeadPage({ params }: { params: Promise<{ id: string }> }) { const { id } = await params; return <CrmForm kind="lead" id={id} />; }
