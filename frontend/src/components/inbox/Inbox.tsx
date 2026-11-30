@@ -9,6 +9,7 @@ import { CreateLeadDialog } from "@/components/inbox/CreateLeadDialog";
 import { StatusPill, statusTone } from "@/components/ui/StatusPill";
 import { Alert } from "@/components/ui/Alert";
 import { Button } from "@/components/ui/Button";
+import { PageHeader } from "@/components/ui/PageHeader";
 import { api } from "@/lib/api";
 import { ApiError } from "@/lib/api/client";
 import { useDebouncedValue } from "@/lib/use-debounced-value";
@@ -67,7 +68,7 @@ export function Inbox() {
   useEffect(()=>{if(!focusCreatedProfile||createLeadOpen||!linkedId)return;const frame=requestAnimationFrame(()=>{profileHeading.current?.focus();setFocusCreatedProfile(false);});return()=>cancelAnimationFrame(frame);},[focusCreatedProfile,createLeadOpen,linkedId]);
   if(!allowed)return <div className="offering-page"><h1>Hội thoại</h1><Alert>Bạn không có quyền xem hội thoại.</Alert></div>;
   const allMessages=Array.from(new Map(messages.data?.pages.flatMap(item=>item.items).map(item=>[item.id,item])??[]).values()).sort((a,b)=>Date.parse(a.occurredAt)-Date.parse(b.occurredAt)||(a.id<b.id?-1:a.id>b.id?1:0));
-  return <div className="inbox-page"><header><h1>Hội thoại</h1><p>Tiếp nhận và theo dõi trao đổi với khách hàng.</p></header>
+  return <div className="inbox-page"><PageHeader eyebrow="Chăm sóc" title="Hội thoại" description="Tiếp nhận và theo dõi trao đổi với khách hàng." />
     <div className={`inbox-layout ${selected?"inbox-has-selection":""}`}>
       <section className="inbox-list offering-section" aria-labelledby="inbox-list-heading"><h2 id="inbox-list-heading" ref={listHeading} tabIndex={-1}>Danh sách hội thoại</h2>
         <div className="field"><label htmlFor="inbox-status">Trạng thái</label><select className="input" id="inbox-status" value={filter} onChange={e=>{setFilter(e.target.value);setPage(0);}}><option value="">Tất cả</option><option value="OPEN">Đang mở</option><option value="PENDING">Đang chờ</option><option value="CLOSED">Đã đóng</option></select></div>

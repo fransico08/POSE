@@ -7,6 +7,7 @@ import { Alert } from "@/components/ui/Alert";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
+import { PageHeader } from "@/components/ui/PageHeader";
 import { customerStatuses, customerTypes } from "@/lib/crm";
 import { getCustomers } from "@/lib/customers";
 import { canReadCustomer360, canReconcileCustomer360, customer360Error, customer360Key, getReconciliation, reconciliationColumns } from "@/lib/customer360";
@@ -33,7 +34,7 @@ export function Customer360Hub() {
   if (!allowed) return <section className="offering-section"><EmptyState headingLevel="h1" title="Bạn không có quyền truy cập">Liên hệ quản trị viên để được cấp quyền phù hợp.</EmptyState></section>;
   const formatCols = (cols: string[]) => cols.map(c => reconciliationColumns[c] ? `${reconciliationColumns[c]} (${c})` : c).join(", ");
   return <div className="offering-page">
-    <header className="offering-detail-heading"><div><h1 ref={headingRef} tabIndex={-1}>Hồ sơ khách hàng 360</h1><p>Tra cứu tổng hợp hồ sơ khách hàng và đối soát toàn vẹn dữ liệu theo quyền.</p></div></header>
+    <PageHeader eyebrow="Chăm sóc" title="Hồ sơ khách hàng 360" description="Tra cứu tổng hợp hồ sơ khách hàng và đối soát toàn vẹn dữ liệu theo quyền." headingRef={headingRef} />
     {isDataStaff && <Alert tone="info">Vai trò Nhân viên dữ liệu dùng trang này để đối soát. Hồ sơ 360 mở được từ danh sách khách hàng lệch.</Alert>}
     {canSearch && <section className="offering-section" aria-labelledby="c360-search-title">
       <h2 id="c360-search-title">Tra cứu khách hàng trong phạm vi</h2>
