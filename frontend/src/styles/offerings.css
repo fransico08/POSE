@@ -29,9 +29,10 @@
 .list-status-filter .pose-segments button { white-space: nowrap; }
 .offering-table tbody th { font-weight: 500; min-width: 12rem; }
 .crm-list-table th, .crm-list-table td { padding-inline: var(--space-2); }
-.crm-list-table tbody th { min-width: 8.5rem; }
-.crm-list-table td:nth-child(2) { overflow-wrap: anywhere; }
-.crm-list-table td:nth-child(3) { max-width: 6.5rem; }
+.crm-list-table tbody th { min-width: 8rem; }
+.crm-contact-email { display: block; overflow-wrap: normal; word-break: normal; }
+.crm-contact-phone { display: block; color: var(--pose-text-muted); font-size: var(--font-small); white-space: nowrap; }
+.crm-list-table td:nth-child(3) { min-width: 6.5rem; }
 .crm-list-table td:nth-child(6), .crm-list-table td:nth-child(7) { white-space: nowrap; }
 .offering-table tbody tr:last-child > * { border-bottom: 0; }
 .offering-name { display: inline-block; color: var(--pose-text); font-weight: 600; text-decoration-thickness: 1px; text-underline-offset: 3px; overflow-wrap: anywhere; }
