@@ -151,11 +151,13 @@ test("scrolls inbox columns independently at 1440px and 1100px without scrolling
       const listBox=await page.locator(".inbox-list").boundingBox();expect(listBox).toBeTruthy();
       await page.mouse.move(listBox!.x+listBox!.width/2,listBox!.y+listBox!.height/2);
       await page.mouse.wheel(0,240);
+      await expect.poll(()=>page.evaluate(()=>document.querySelector(".inbox-list")!.scrollTop)).toBeGreaterThan(0);
       const afterList=await page.evaluate(()=>({winY:window.scrollY,listY:document.querySelector(".inbox-list")!.scrollTop,threadY:document.querySelector(".inbox-thread")!.scrollTop,profileY:document.querySelector(".inbox-profile")!.scrollTop}));
       expect(afterList.listY).toBeGreaterThan(0);expect(afterList.winY).toBe(0);expect(afterList.threadY).toBe(0);expect(afterList.profileY).toBe(0);
       const threadBox=await page.locator(".inbox-thread").boundingBox();expect(threadBox).toBeTruthy();
       await page.mouse.move(threadBox!.x+threadBox!.width/2,threadBox!.y+threadBox!.height/2);
       await page.mouse.wheel(0,240);
+      await expect.poll(()=>page.evaluate(()=>document.querySelector(".inbox-thread")!.scrollTop)).toBeGreaterThan(0);
       const afterThread=await page.evaluate(()=>({winY:window.scrollY,listY:document.querySelector(".inbox-list")!.scrollTop,threadY:document.querySelector(".inbox-thread")!.scrollTop,profileY:document.querySelector(".inbox-profile")!.scrollTop}));
       expect(afterThread.threadY).toBeGreaterThan(0);expect(afterThread.winY).toBe(0);expect(afterThread.listY).toBe(afterList.listY);expect(afterThread.profileY).toBe(0);
       const profileOverflow=await page.evaluate(()=>{const p=document.querySelector(".inbox-profile")!;return p.scrollHeight>p.clientHeight;});
@@ -163,6 +165,7 @@ test("scrolls inbox columns independently at 1440px and 1100px without scrolling
         const profileBox=await page.locator(".inbox-profile").boundingBox();expect(profileBox).toBeTruthy();
         await page.mouse.move(profileBox!.x+profileBox!.width/2,profileBox!.y+profileBox!.height/2);
         await page.mouse.wheel(0,240);
+        await expect.poll(()=>page.evaluate(()=>document.querySelector(".inbox-profile")!.scrollTop)).toBeGreaterThan(0);
         const afterProfile=await page.evaluate(()=>({winY:window.scrollY,profileY:document.querySelector(".inbox-profile")!.scrollTop}));
         expect(afterProfile.profileY).toBeGreaterThan(0);expect(afterProfile.winY).toBe(0);
       }

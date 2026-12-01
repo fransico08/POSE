@@ -23,10 +23,17 @@ const STATIC_ROUTES = [
 
 async function waitPageSettled(page: Page) {
   await page.waitForFunction(() => {
-    const busy = document.querySelector('[aria-busy="true"]');
-    const text = document.body.innerText;
-    return !busy && !text.includes("Đang tải") && !text.includes("Đang kiểm tra phiên");
-  }, { timeout: 15000 }).catch(() => {});
+    const busy = Array.from(document.querySelectorAll('[aria-busy="true"]')).some(el => !el.closest("dialog:not([open])"));
+    if (busy) return false;
+    const statuses = Array.from(document.querySelectorAll('[role="status"]'));
+    return !statuses.some(el => {
+      if (el.closest("dialog:not([open])")) return false;
+      const style = window.getComputedStyle(el);
+      if (style.display === "none" || style.visibility === "hidden") return false;
+      const text = el.textContent ?? "";
+      return text.includes("Đang tải") || text.includes("Đang kiểm tra");
+    });
+  }, undefined, { timeout: 5000 }).catch(() => {});
 }
 
 async function checkLayoutSanity(page: Page, contextLabel: string) {
