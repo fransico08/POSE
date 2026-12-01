@@ -120,3 +120,59 @@ test("keeps selected conversation layout within viewport from 1024px to 1280px",
     }
   } finally {await Promise.all([admin.dispose(),sales.dispose(),manager.dispose(),direct.dispose()]);}
 });
+
+test("scrolls inbox columns independently at 1440px and 1100px without scrolling the page",async({page},testInfo)=>{
+  const secret=process.env.POSE_E2E_ZALO_SECRET;if(!secret)throw new Error("Missing isolated webhook secret");
+  const admin=await roleApi("admin"),sales=await roleApi("s01"),manager=await roleApi("mgr");
+  const direct=await request.newContext({baseURL:"http://127.0.0.1:8081"});
+  try {
+    const salesUser=(await (await sales.get("/api/session/me")).json()).user;
+    const managerUser=(await (await manager.get("/api/session/me")).json()).user;
+    const teams=(await (await admin.get("/api/backend/teams?size=100")).json()).items as {id:string;managerUserId:string;members:{id:string}[]}[];
+    const team=teams.find(item=>item.managerUserId===managerUser.id&&item.members.some(member=>member.id===salesUser.id));expect(team).toBeTruthy();
+    const key=`E2E-SCR-${randomUUID()}`;
+    const account=await admin.post("/api/backend/channels/accounts",{headers:{Origin:"http://127.0.0.1:3011"},data:{channelType:"ZALO_SIM",displayName:key,externalAccountId:key,teamId:team!.id,defaultAssigneeUserId:salesUser.id,secretRef:"POSE_CHANNEL_ZALO_SIM_WEBHOOK_SECRET"}});expect(account.status()).toBe(201);
+    for(let i=0;i<10;i++){
+      const res=await direct.post("/api/v1/channels/zalo-sim/webhook",{headers:{"X-POSE-Webhook-Secret":secret},data:{event_name:"user_send_text",timestamp:new Date(Date.now()+i*1000).toISOString(),app_id:key,sender:{id:`sender-${key}-${i}`},recipient:{id:key},message:{msg_id:`msg-${key}-${i}`,text:`Hội thoại cuộn ${i} ${key}`}}});
+      expect(res.status(),await res.text()).toBe(200);
+    }
+    for(let m=1;m<=14;m++){
+      const res=await direct.post("/api/v1/channels/zalo-sim/webhook",{headers:{"X-POSE-Webhook-Secret":secret},data:{event_name:"user_send_text",timestamp:new Date(Date.now()+(20+m)*1000).toISOString(),app_id:key,sender:{id:`sender-${key}-0`},recipient:{id:key},message:{msg_id:`msg-${key}-0-${m}`,text:`Tin nhắn dài số ${m} để kiểm tra cuộn độc lập trong khung hội thoại ${key}`}}});
+      expect(res.status(),await res.text()).toBe(200);
+    }
+    for(const viewport of [{width:1440,height:900},{width:1100,height:800}]){
+      await page.setViewportSize(viewport);
+      await page.goto("/app/hoi-thoai");
+      await page.getByRole("button",{name:new RegExp(`Tin nhắn dài số 14.*${key}`)}).click();
+      await expect(page.getByRole("list",{name:"Tin nhắn"})).toBeVisible();
+      if(viewport.width===1440) await page.screenshot({path:testInfo.outputPath("inbox-independent-scroll-1440.png")});
+      expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth)).toBe(true);
+      await page.evaluate(()=>{window.scrollTo(0,0);document.querySelectorAll(".inbox-list,.inbox-thread,.inbox-profile").forEach(el=>el.scrollTo(0,0));});
+      const listBox=await page.locator(".inbox-list").boundingBox();expect(listBox).toBeTruthy();
+      await page.mouse.move(listBox!.x+listBox!.width/2,listBox!.y+listBox!.height/2);
+      await page.mouse.wheel(0,240);
+      const afterList=await page.evaluate(()=>({winY:window.scrollY,listY:document.querySelector(".inbox-list")!.scrollTop,threadY:document.querySelector(".inbox-thread")!.scrollTop,profileY:document.querySelector(".inbox-profile")!.scrollTop}));
+      expect(afterList.listY).toBeGreaterThan(0);expect(afterList.winY).toBe(0);expect(afterList.threadY).toBe(0);expect(afterList.profileY).toBe(0);
+      const threadBox=await page.locator(".inbox-thread").boundingBox();expect(threadBox).toBeTruthy();
+      await page.mouse.move(threadBox!.x+threadBox!.width/2,threadBox!.y+threadBox!.height/2);
+      await page.mouse.wheel(0,240);
+      const afterThread=await page.evaluate(()=>({winY:window.scrollY,listY:document.querySelector(".inbox-list")!.scrollTop,threadY:document.querySelector(".inbox-thread")!.scrollTop,profileY:document.querySelector(".inbox-profile")!.scrollTop}));
+      expect(afterThread.threadY).toBeGreaterThan(0);expect(afterThread.winY).toBe(0);expect(afterThread.listY).toBe(afterList.listY);expect(afterThread.profileY).toBe(0);
+      const profileOverflow=await page.evaluate(()=>{const p=document.querySelector(".inbox-profile")!;return p.scrollHeight>p.clientHeight;});
+      if(profileOverflow){
+        const profileBox=await page.locator(".inbox-profile").boundingBox();expect(profileBox).toBeTruthy();
+        await page.mouse.move(profileBox!.x+profileBox!.width/2,profileBox!.y+profileBox!.height/2);
+        await page.mouse.wheel(0,240);
+        const afterProfile=await page.evaluate(()=>({winY:window.scrollY,profileY:document.querySelector(".inbox-profile")!.scrollTop}));
+        expect(afterProfile.profileY).toBeGreaterThan(0);expect(afterProfile.winY).toBe(0);
+      }
+    }
+    await page.setViewportSize({width:375,height:812});
+    await page.goto("/app/hoi-thoai");
+    await page.getByRole("button",{name:new RegExp(`Tin nhắn dài số 14.*${key}`)}).click();
+    await expect(page.getByRole("list",{name:"Tin nhắn"})).toBeVisible();
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth)).toBe(true);
+    await page.evaluate(()=>window.scrollTo(0,200));
+    expect(await page.evaluate(()=>window.scrollY)).toBeGreaterThan(0);
+  } finally {await Promise.all([admin.dispose(),sales.dispose(),manager.dispose(),direct.dispose()]);}
+});
