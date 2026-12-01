@@ -1,6 +1,6 @@
 import { expect, request, test } from "@playwright/test";
 import { randomUUID } from "node:crypto";
-import { authPath, roleApi } from "./helpers";
+import { authPath, checkLayoutSanity, roleApi } from "./helpers";
 
 test.use({storageState:authPath("s01")});
 test("receives a simulated message, replies and links a customer within scope",async({page},testInfo)=>{
@@ -199,5 +199,46 @@ test("scrolls inbox columns independently at 1440px and 1100px without scrolling
     expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth)).toBe(true);
     await page.evaluate(()=>window.scrollTo(0,200));
     expect(await page.evaluate(()=>window.scrollY)).toBeGreaterThan(0);
+  } finally {await Promise.all([admin.dispose(),sales.dispose(),manager.dispose(),direct.dispose()]);}
+});
+
+test("passes layout sanity with selected conversation, Copilot draft and linked customer signals",async({page})=>{
+  const secret=process.env.POSE_E2E_ZALO_SECRET;if(!secret)throw new Error("Missing isolated webhook secret");
+  const admin=await roleApi("admin"),sales=await roleApi("s01"),manager=await roleApi("mgr");
+  const direct=await request.newContext({baseURL:"http://127.0.0.1:8081"});
+  try {
+    const salesUser=(await (await sales.get("/api/session/me")).json()).user;
+    const managerUser=(await (await manager.get("/api/session/me")).json()).user;
+    const teams=(await (await admin.get("/api/backend/teams?size=100")).json()).items as {id:string;managerUserId:string;members:{id:string}[]}[];
+    const team=teams.find(item=>item.managerUserId===managerUser.id&&item.members.some(member=>member.id===salesUser.id));expect(team).toBeTruthy();
+    const customer=((await (await sales.get("/api/backend/customers?size=20")).json()).items as {id:string;displayName:string}[])[0];expect(customer).toBeTruthy();
+    const key=`E2E-SAN-${randomUUID()}`;
+    const account=await admin.post("/api/backend/channels/accounts",{headers:{Origin:"http://127.0.0.1:3011"},data:{channelType:"ZALO_SIM",displayName:key,externalAccountId:key,teamId:team!.id,defaultAssigneeUserId:salesUser.id,secretRef:"POSE_CHANNEL_ZALO_SIM_WEBHOOK_SECRET"}});expect(account.status()).toBe(201);
+    const incoming=await direct.post("/api/v1/channels/zalo-sim/webhook",{headers:{"X-POSE-Webhook-Secret":secret},data:{event_name:"user_send_text",timestamp:new Date().toISOString(),app_id:key,sender:{id:`sender-${key}`},recipient:{id:key},message:{msg_id:`msg-${key}`,text:`Cho mình hỏi học phí khóa này ${key}`}}});expect(incoming.status(),await incoming.text()).toBe(200);
+    const conversation=(await incoming.json()).conversationId as string;
+    const linked=await sales.post(`/api/backend/conversations/${conversation}/link`,{headers:{Origin:"http://127.0.0.1:3011"},data:{customerId:customer.id}});expect(linked.status()).toBe(200);
+
+    await page.setViewportSize({width:1440,height:900});
+    await page.goto("/app/hoi-thoai");
+    await page.getByRole("button",{name:new RegExp(`Cho mình hỏi học phí.*${key}`)}).click();
+    const copilot=page.getByRole("region",{name:"Copilot"});
+    await expect(copilot).toBeVisible();
+    await copilot.getByRole("button",{name:"Soạn bản nháp"}).click();
+    await expect(copilot.getByRole("button",{name:"Dùng bản nháp"})).toBeVisible();
+    const signals=page.getByRole("region",{name:"Tín hiệu khách hàng"});
+    await expect(signals).toBeVisible();
+    await signals.getByRole("button",{name:"Trích tín hiệu"}).click();
+    await expect(signals.getByText("Đã trích tín hiệu từ tin nhắn.")).toBeVisible();
+
+    for(const viewport of [{width:1440,height:900},{width:1100,height:800},{width:375,height:812}]){
+      await page.setViewportSize(viewport);
+      await checkLayoutSanity(page,`inbox active+copilot+signals ${viewport.width}x${viewport.height}`);
+      if(viewport.width===1440||viewport.width===375){
+        const chipBox=await copilot.locator(".copilot-chip").first().boundingBox();
+        const useBtnBox=await copilot.getByRole("button",{name:"Dùng bản nháp"}).boundingBox();
+        expect(chipBox).toBeTruthy();expect(useBtnBox).toBeTruthy();
+        expect(useBtnBox!.y-(chipBox!.y+chipBox!.height),`Copilot source-to-button gap at ${viewport.width}px`).toBeGreaterThanOrEqual(8);
+      }
+    }
   } finally {await Promise.all([admin.dispose(),sales.dispose(),manager.dispose(),direct.dispose()]);}
 });

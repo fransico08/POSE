@@ -31,3 +31,48 @@ export async function customers(api: APIRequestContext): Promise<{ id: string; d
   expect(response.status()).toBe(200);
   return (await response.json() as { items: { id: string; displayName: string }[] }).items;
 }
+
+export async function checkLayoutSanity(page: Page, contextLabel: string) {
+  const result = await page.evaluate(() => {
+    const pageScrollWidth = document.documentElement.scrollWidth;
+    const innerWidth = window.innerWidth;
+    const main = document.querySelector("main") ?? document.body;
+    const controls = Array.from(main.querySelectorAll<HTMLElement>("button, a.button")).filter(el => {
+      if (el.closest("dialog:not([open])")) return false;
+      const style = window.getComputedStyle(el);
+      if (style.display === "none" || style.visibility === "hidden" || Number(style.opacity) === 0) return false;
+      const rect = el.getBoundingClientRect();
+      return rect.width > 1 && rect.height > 1;
+    });
+
+    const collisions: string[] = [];
+    for (let i = 0; i < controls.length; i += 1) {
+      for (let j = i + 1; j < controls.length; j += 1) {
+        const a = controls[i], b = controls[j];
+        // SegmentedTabs intentionally groups related filter tabs tightly together inside .pose-segments.
+        const segA = a.closest(".pose-segments"), segB = b.closest(".pose-segments");
+        if (segA && segA === segB) continue;
+        if (a.contains(b) || b.contains(a)) continue;
+
+        const ra = a.getBoundingClientRect(), rb = b.getBoundingClientRect();
+        const verticalOverlap = Math.min(ra.bottom, rb.bottom) - Math.max(ra.top, rb.top);
+        const horizontalOverlap = Math.min(ra.right, rb.right) - Math.max(ra.left, rb.left);
+        const horizontalGap = Math.max(rb.left - ra.right, ra.left - rb.right);
+        const verticalGap = Math.max(rb.top - ra.bottom, ra.top - rb.bottom);
+
+        const labelA = (a.getAttribute("aria-label") || a.textContent || a.tagName).trim().slice(0, 32);
+        const labelB = (b.getAttribute("aria-label") || b.textContent || b.tagName).trim().slice(0, 32);
+
+        if (verticalOverlap > 4 && horizontalGap < 3.5) {
+          collisions.push(`row gap ${horizontalGap.toFixed(1)}px between "${labelA}" and "${labelB}"`);
+        } else if (horizontalOverlap > 4 && verticalGap < 3.5) {
+          collisions.push(`col gap ${verticalGap.toFixed(1)}px between "${labelA}" and "${labelB}"`);
+        }
+      }
+    }
+    return { pageScrollWidth, innerWidth, collisions };
+  });
+
+  expect(result.pageScrollWidth, `${contextLabel}: horizontal overflow (${result.pageScrollWidth} > ${result.innerWidth})`).toBeLessThanOrEqual(result.innerWidth);
+  expect(result.collisions, `${contextLabel}: cramped buttons/links`).toEqual([]);
+}
