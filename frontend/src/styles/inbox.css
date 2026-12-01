@@ -26,6 +26,10 @@
 .inbox-messages li p:first-child { color: var(--pose-text-muted); font-size: var(--font-small); }
 .inbox-message-text { white-space: pre-wrap; }
 .inbox-copilot { min-width: 0; overflow-wrap: anywhere; margin-block: var(--space-4); }
+.inbox-copilot-card { display: grid; gap: var(--space-3); margin-top: var(--space-3); }
+.inbox-copilot-card > p { margin: 0; }
+.inbox-copilot-sources { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+.inbox-copilot-sources .copilot-chips { margin-left: 0; }
 .inbox-copilot-draft { white-space: pre-wrap; }
 .inbox-profile .field, .inbox-assign { margin-top: var(--space-4); }
 .inbox-profile .button, .inbox-thread form .button { margin-top: var(--space-3); }

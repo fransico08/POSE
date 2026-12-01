@@ -98,10 +98,10 @@ export function InboxCopilot({ conversationId, currentReply, onUse }: Props) {
     {suggestions.isError && <Alert>{copilotErrorMessage(suggestions.error)}</Alert>}
     {failure && !invoke.isPending && <div className="offering-inline-error"><p role="status">Chưa có gợi ý. {failure}</p><Button variant="secondary" onClick={() => invoke.mutate()}>Thử lại</Button></div>}
     {notice && <p role="status">{notice}</p>}
-    {draft && suggestion && <div>
+    {draft && suggestion && <div className="inbox-copilot-card">
       <p>Do AI tạo — cần kiểm tra</p>
       {editing ? <div className="field"><label htmlFor="inbox-copilot-edit">Chỉnh sửa bản nháp</label><textarea className="input" id="inbox-copilot-edit" maxLength={4000} value={text} onChange={event => setText(event.target.value)} /></div> : <p className="inbox-copilot-draft">{draft.draft}</p>}
-      <p>Nguồn: <span className="copilot-chips">{draft.sources.map(source => {
+      <p className="inbox-copilot-sources">Nguồn: <span className="copilot-chips">{draft.sources.map(source => {
         const [type, id] = source.split(":");
         if (type === "MESSAGE") return <button key={source} type="button" className="copilot-chip" onClick={() => { const target = document.getElementById(`inbox-message-${id}`); target?.scrollIntoView({ block: "center" }); target?.focus(); if (!target) setNotice("Tin nhắn nguồn chưa được tải trong danh sách."); }}>Tin nhắn</button>;
         if (type === "INTERACTION" || type === "OPPORTUNITY") return <Link key={source} href={`/app/${type === "INTERACTION" ? "tuong-tac" : "co-hoi"}/${encodeURIComponent(id)}`}>{type === "INTERACTION" ? "Tương tác" : "Cơ hội"}</Link>;
