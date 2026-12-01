@@ -26,6 +26,7 @@
 .inbox-copilot-draft { white-space: pre-wrap; }
 .inbox-profile .field, .inbox-assign { margin-top: var(--space-4); }
 .inbox-profile .button, .inbox-thread form .button { margin-top: var(--space-3); }
+.inbox-profile .signals-actions .button { margin-top: 0; }
 .inbox-back { display: none; }
 @media (min-width: 701px) and (max-width: 1200px) {
   .inbox-layout, .inbox-layout.inbox-has-selection { grid-template-columns: minmax(16rem, 1fr) minmax(0, 1.8fr); }
