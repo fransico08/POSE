@@ -2,7 +2,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { beforeEach, expect, it, vi } from "vitest";
 import { ApiError } from "@/lib/api/client";
-import { Inbox, inboxChannelLabel, inboxPollingInterval } from "@/components/inbox/Inbox";
+import { formatInboxPreview, Inbox, inboxChannelLabel, inboxPollingInterval } from "@/components/inbox/Inbox";
 import { implementedNavigation } from "@/config/navigation";
 
 const state=vi.hoisted(()=>({roles:["MANAGER"],permissions:["conversation.read","conversation.reply","conversation.assign","customer.read","lead.read"],empty:false,fail:"",holdList:false,holdReply:false,overlap:false,linked:false,lead:false,channelType:"ZALO_SIM",aiEnabled:true,aiFailureCode:"",calls:[] as Array<[string,RequestInit|undefined]>}));
@@ -121,9 +121,16 @@ it("maps channel_type labels including Messenger in list and thread",async()=>{
   expect(inboxChannelLabel("ZALO_SIM")).toBe("Zalo mô phỏng");
   expect(inboxChannelLabel("OTHER")).toBe("OTHER");
   state.channelType="MESSENGER";show();
-  const button=await screen.findByRole("button",{name:/Xin hỗ trợ.*Messenger · Kênh thử/});
+  const button=await screen.findByRole("button",{name:/Xin hỗ trợ.*Messenger.*Kênh thử/});
   fireEvent.click(button);
   await waitFor(() => expect(screen.getByRole("heading", {name:"Kênh thử"}).parentElement).toHaveTextContent("Messenger · Đang mở"));
+});
+it("adds ellipsis to 80-code-point previews without altering shorter text",()=>{
+  expect(formatInboxPreview(null)).toBe("Chưa có tin nhắn");
+  expect(formatInboxPreview("a".repeat(79))).toBe("a".repeat(79));
+  expect(formatInboxPreview("a".repeat(80))).toBe(`${"a".repeat(80)}…`);
+  expect(formatInboxPreview(`${"😀".repeat(79)}a`)).toBe(`${"😀".repeat(79)}a…`);
+  expect(formatInboxPreview(`${"a".repeat(80)}…`)).toBe(`${"a".repeat(80)}…`);
 });
 it("skips lead profile API request when user lacks lead.read permission",async()=>{
   state.roles=["CUSTOMER_CARE"];state.permissions=["conversation.read"];state.linked=true;state.lead=true;

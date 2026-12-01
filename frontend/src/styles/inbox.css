@@ -14,6 +14,7 @@
 .inbox-conversation:focus-visible, .inbox-thread h2:focus-visible, .inbox-list h2:focus-visible, .inbox-profile h2:focus-visible { outline: 2px solid var(--pose-primary); outline-offset: 2px; }
 .inbox-thread h2:focus:not(:focus-visible), .inbox-list h2:focus:not(:focus-visible), .inbox-profile h2:focus:not(:focus-visible) { outline: none; }
 .inbox-conversation span, .inbox-conversation time { color: var(--pose-text-muted); font-size: var(--font-small); }
+.inbox-conversation-meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); }
 .inbox-conversation .pose-status-success { color: var(--pose-success); }
 .inbox-conversation .pose-status-danger { color: var(--pose-danger); }
 .inbox-conversation .pose-status-accent { color: var(--pose-accent); }
