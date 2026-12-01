@@ -62,21 +62,44 @@ Nhận xét:
 - Bộ lọc nguồn đã làm đúng việc: kết quả không đủ nguồn hợp lệ không đến tay người dùng; người dùng thấy "Chưa có gợi ý" kèm nút "Thử lại" (DEC-37) và CRM không bị chặn.
 - Tóm tắt và hồ sơ bàn giao bị loại có đầu ra rất ngắn (khoảng 45 token), gợi ý mô hình trả về một khung kết quả hầu như rỗng hoặc chỉ gồm ý không có mã nguồn hợp lệ, dù cùng loại dữ liệu với các khách hàng thành công. Bản nháp bị loại có độ dài bình thường nhưng danh sách nguồn không còn mã hợp lệ.
 - Không thể xác định nguyên nhân từ dữ liệu hiện có vì hệ thống chủ ý không lưu nội dung thô của mô hình (DEC-35). Lỗi không phụ thuộc loại hồ sơ gắn với hội thoại (cả Lead và chưa gắn hồ sơ đều có thành công lẫn thất bại) và không phụ thuộc lượng dữ liệu (khách có 1 tương tác vẫn thành công).
-- Đề xuất đo thêm: chạy lại đúng 8 khách hàng và 8 hội thoại này thêm một hoặc hai lượt để biết lỗi mang tính ngẫu nhiên hay gắn với từng đối tượng. Nếu ngẫu nhiên, hai hướng cân nhắc là một lần thử lại tự động ở Gateway khi gặp `NO_VALID_SOURCE` (chi phí tăng khoảng 30%) hoặc giữ nguyên và ghi nhận làm giới hạn.
+- Lượt chạy lại ở mục 4.1 cho thấy lỗi **không hoàn toàn ngẫu nhiên**.
 
-## 5. Chi phí và độ trễ (22 lần gọi, từ bảng `ai_invocations`)
+### 4.1. Lượt chạy lại (10:25–10:28, cùng 8 khách hàng và 8 hội thoại)
+
+Lượt hai cũng thành công 15/24 lần gọi (15/22 hợp lệ, 2 hội thoại đã đóng). So sánh từng đối tượng giữa hai lượt:
+
+| Đối tượng | Tóm tắt | Hồ sơ bàn giao | Bản nháp trả lời |
+|---|---|---|---|
+| Khách/hội thoại 1 | đạt / đạt | đạt / đạt | đạt / đạt |
+| 2 | đạt / **loại** | đạt / đạt | **loại / loại** |
+| 3 | đạt / đạt | đạt / **loại** | đạt / đạt |
+| 4 | đạt / đạt | đạt / đạt | (đã đóng) |
+| 5 | **loại / loại** | **loại / loại** | đạt / đạt |
+| 6 | **loại** / đạt | đạt / đạt | **loại** / đạt |
+| 7 | **loại / loại** | đạt / đạt | **loại / loại** |
+| 8 | đạt / đạt | đạt / đạt | (đã đóng) |
+
+(Mỗi ô: lượt 1 / lượt 2. Tóm tắt, hồ sơ bàn giao dùng khách hàng 1–8; bản nháp dùng hội thoại 1–8.)
+
+- Tổng hai lượt: 14 trên 44 lần gọi hợp lệ bị loại (31,8%), tỷ lệ gần như không đổi giữa hai lượt (7 và 7).
+- **5 trong 7 lần bị loại ở lượt 1 bị loại lại ở lượt 2** (71%); trong 15 lần thành công ở lượt 1 chỉ 2 lần bị loại ở lượt 2 (13%). Vì vậy lỗi **gắn nhiều với từng đối tượng** (khách hàng 5 cả hai tính năng, khách hàng 7 tóm tắt, hội thoại 2 và 7) nhưng cũng có phần ngẫu nhiên (khách 2, khách 3, khách 6, hội thoại 6 đổi kết quả giữa hai lượt).
+- Cả 14 lần bị loại đều có mã `NO_VALID_SOURCE`; token đầu ra của tóm tắt và bàn giao bị loại luôn rất nhỏ (42–51 token), của bản nháp bị loại là 189–318 token.
+
+**Cách đọc.** Hệ thống không lưu nội dung thô nên nguyên nhân chưa được xác nhận. Giả thuyết hợp lý nhất, chưa kiểm chứng: prompt tóm tắt và hồ sơ bàn giao có câu "không tạo ý nếu thiếu nguồn hợp lệ"; với một số đầu vào mô hình thận trọng quá mức, trả về khung gần rỗng (khoảng 45 token) hoặc danh sách nguồn rỗng, nên bộ lọc loại hết. Các hướng xử lý, cần Tài quyết định vì sát đóng băng 04/12: (a) ghi nhận làm giới hạn đã đo, dựa vào nút "Thử lại" của giao diện (kết quả mục 4 của DEC-37); (b) một lần thử lại tự động ở Gateway khi gặp `NO_VALID_SOURCE`, chi phí tăng khoảng 30%; (c) chỉnh prompt (tăng phiên bản) yêu cầu luôn có ít nhất một ý từ `PROFILE` hoặc nguồn tin nhắn gần nhất, rồi đo lại bằng đúng bộ mẫu này.
+
+## 5. Chi phí và độ trễ (lượt 1, 22 lần gọi, từ bảng `ai_invocations`)
 
 | Chỉ số | Giá trị |
 |---|---:|
 | Token vào / ra | 43.262 / 15.079 |
-| Chi phí ước tính | 0,2373 USD (khoảng 0,011 USD mỗi lần gọi) |
+| Chi phí ước tính | 0,2373 USD cho lượt 1 (khoảng 0,011 USD mỗi lần gọi); lượt chạy lại tốn thêm khoảng 0,24 USD |
 | Độ trễ p50 / p95 các lần thành công | 5,3 giây / 17,9 giây |
 
 Hồ sơ bàn giao của khách có nhiều dữ liệu là lần chậm nhất (17,9 giây); các lần thông thường 3–7 giây.
 
 ## 6. Giới hạn
 
-- 8 khách hàng và 8 hội thoại lấy theo thứ tự đầu danh sách của một tổ chức (EDU), một lần chạy, một model, một phiên bản prompt; không suy ra cho dữ liệu thật hoặc các ngành khác.
+- 8 khách hàng và 8 hội thoại lấy theo thứ tự đầu danh sách của một tổ chức (EDU), hai lượt chạy, một model, một phiên bản prompt; không suy ra cho dữ liệu thật hoặc các ngành khác. Chấm độ trung thực chỉ thực hiện trên lượt 1; lượt 2 chỉ dùng để đo tính ổn định.
 - Dữ liệu tương tác của mẫu là nội dung mẫu tổng hợp, ngắn và lặp lại ("Ghi nhận tương tác CRM đa ngành #N"), nên khó phát hiện lỗi bịa chi tiết; độ trung thực trên dữ liệu thật phong phú hơn có thể khác.
 - Người chấm là một công cụ AI (kèm đối chiếu tự động ngày và số tiền), không phải người; kết quả nên được một thành viên nhóm kiểm lại một mẫu nhỏ trước khi đưa vào báo cáo chính thức.
 - Các ý bị bộ lọc loại không được chấm.
