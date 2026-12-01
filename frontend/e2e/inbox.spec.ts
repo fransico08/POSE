@@ -140,36 +140,58 @@ test("scrolls inbox columns independently at 1440px and 1100px without scrolling
       const res=await direct.post("/api/v1/channels/zalo-sim/webhook",{headers:{"X-POSE-Webhook-Secret":secret},data:{event_name:"user_send_text",timestamp:new Date(Date.now()+(20+m)*1000).toISOString(),app_id:key,sender:{id:`sender-${key}-0`},recipient:{id:key},message:{msg_id:`msg-${key}-0-${m}`,text:`Tin nhắn dài số ${m} để kiểm tra cuộn độc lập trong khung hội thoại ${key}`}}});
       expect(res.status(),await res.text()).toBe(200);
     }
-    for(const viewport of [{width:1440,height:900},{width:1100,height:800}]){
+    // 3-column layout at 1440x900: each column scrolls independently
+    await page.setViewportSize({width:1440,height:900});
+    await page.goto("/app/hoi-thoai");
+    await page.getByRole("button",{name:new RegExp(`Tin nhắn dài số 14.*${key}`)}).click();
+    await expect(page.getByRole("list",{name:"Tin nhắn"})).toBeVisible();
+    await page.screenshot({path:testInfo.outputPath("inbox-independent-scroll-1440.png")});
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth)).toBe(true);
+    await page.evaluate(()=>{window.scrollTo(0,0);document.querySelectorAll(".inbox-list,.inbox-thread,.inbox-profile").forEach(el=>el.scrollTo(0,0));});
+    const listBox1440=await page.locator(".inbox-list").boundingBox();expect(listBox1440).toBeTruthy();
+    await page.mouse.move(listBox1440!.x+listBox1440!.width/2,listBox1440!.y+listBox1440!.height/2);
+    await page.mouse.wheel(0,240);
+    await expect.poll(()=>page.evaluate(()=>document.querySelector(".inbox-list")!.scrollTop)).toBeGreaterThan(0);
+    const afterList1440=await page.evaluate(()=>({winY:window.scrollY,listY:document.querySelector(".inbox-list")!.scrollTop,threadY:document.querySelector(".inbox-thread")!.scrollTop,profileY:document.querySelector(".inbox-profile")!.scrollTop}));
+    expect(afterList1440.listY).toBeGreaterThan(0);expect(afterList1440.winY).toBe(0);expect(afterList1440.threadY).toBe(0);expect(afterList1440.profileY).toBe(0);
+    const threadBox1440=await page.locator(".inbox-thread").boundingBox();expect(threadBox1440).toBeTruthy();
+    await page.mouse.move(threadBox1440!.x+threadBox1440!.width/2,threadBox1440!.y+threadBox1440!.height/2);
+    await page.mouse.wheel(0,240);
+    await expect.poll(()=>page.evaluate(()=>document.querySelector(".inbox-thread")!.scrollTop)).toBeGreaterThan(0);
+    const afterThread1440=await page.evaluate(()=>({winY:window.scrollY,listY:document.querySelector(".inbox-list")!.scrollTop,threadY:document.querySelector(".inbox-thread")!.scrollTop,profileY:document.querySelector(".inbox-profile")!.scrollTop}));
+    expect(afterThread1440.threadY).toBeGreaterThan(0);expect(afterThread1440.winY).toBe(0);expect(afterThread1440.listY).toBe(afterList1440.listY);expect(afterThread1440.profileY).toBe(0);
+
+    // 2-column layout at 1100x800 and 1024x768: left list and right single detail scroll container (>= 400px tall)
+    for(const viewport of [{width:1100,height:800},{width:1024,height:768}]){
       await page.setViewportSize(viewport);
       await page.goto("/app/hoi-thoai");
       await page.getByRole("button",{name:new RegExp(`Tin nhắn dài số 14.*${key}`)}).click();
       await expect(page.getByRole("list",{name:"Tin nhắn"})).toBeVisible();
-      if(viewport.width===1440) await page.screenshot({path:testInfo.outputPath("inbox-independent-scroll-1440.png")});
+      if(viewport.width===1024) await page.screenshot({path:testInfo.outputPath("inbox-2col-1024.png")});
       expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth)).toBe(true);
-      await page.evaluate(()=>{window.scrollTo(0,0);document.querySelectorAll(".inbox-list,.inbox-thread,.inbox-profile").forEach(el=>el.scrollTo(0,0));});
+      await page.evaluate(()=>{window.scrollTo(0,0);document.querySelectorAll(".inbox-list,.inbox-detail").forEach(el=>el.scrollTo(0,0));});
+      const detailBox=await page.locator(".inbox-detail").boundingBox();expect(detailBox).toBeTruthy();
+      expect(detailBox!.height,`Right detail pane height at ${viewport.width}x${viewport.height}`).toBeGreaterThanOrEqual(400);
       const listBox=await page.locator(".inbox-list").boundingBox();expect(listBox).toBeTruthy();
       await page.mouse.move(listBox!.x+listBox!.width/2,listBox!.y+listBox!.height/2);
       await page.mouse.wheel(0,240);
       await expect.poll(()=>page.evaluate(()=>document.querySelector(".inbox-list")!.scrollTop)).toBeGreaterThan(0);
-      const afterList=await page.evaluate(()=>({winY:window.scrollY,listY:document.querySelector(".inbox-list")!.scrollTop,threadY:document.querySelector(".inbox-thread")!.scrollTop,profileY:document.querySelector(".inbox-profile")!.scrollTop}));
-      expect(afterList.listY).toBeGreaterThan(0);expect(afterList.winY).toBe(0);expect(afterList.threadY).toBe(0);expect(afterList.profileY).toBe(0);
-      const threadBox=await page.locator(".inbox-thread").boundingBox();expect(threadBox).toBeTruthy();
-      await page.mouse.move(threadBox!.x+threadBox!.width/2,threadBox!.y+threadBox!.height/2);
+      const afterList=await page.evaluate(()=>({winY:window.scrollY,listY:document.querySelector(".inbox-list")!.scrollTop,detailY:document.querySelector(".inbox-detail")!.scrollTop}));
+      expect(afterList.listY).toBeGreaterThan(0);expect(afterList.winY).toBe(0);expect(afterList.detailY).toBe(0);
+      await page.mouse.move(detailBox!.x+detailBox!.width/2,detailBox!.y+detailBox!.height/2);
       await page.mouse.wheel(0,240);
-      await expect.poll(()=>page.evaluate(()=>document.querySelector(".inbox-thread")!.scrollTop)).toBeGreaterThan(0);
-      const afterThread=await page.evaluate(()=>({winY:window.scrollY,listY:document.querySelector(".inbox-list")!.scrollTop,threadY:document.querySelector(".inbox-thread")!.scrollTop,profileY:document.querySelector(".inbox-profile")!.scrollTop}));
-      expect(afterThread.threadY).toBeGreaterThan(0);expect(afterThread.winY).toBe(0);expect(afterThread.listY).toBe(afterList.listY);expect(afterThread.profileY).toBe(0);
-      const profileOverflow=await page.evaluate(()=>{const p=document.querySelector(".inbox-profile")!;return p.scrollHeight>p.clientHeight;});
-      if(profileOverflow){
-        const profileBox=await page.locator(".inbox-profile").boundingBox();expect(profileBox).toBeTruthy();
-        await page.mouse.move(profileBox!.x+profileBox!.width/2,profileBox!.y+profileBox!.height/2);
-        await page.mouse.wheel(0,240);
-        await expect.poll(()=>page.evaluate(()=>document.querySelector(".inbox-profile")!.scrollTop)).toBeGreaterThan(0);
-        const afterProfile=await page.evaluate(()=>({winY:window.scrollY,profileY:document.querySelector(".inbox-profile")!.scrollTop}));
-        expect(afterProfile.profileY).toBeGreaterThan(0);expect(afterProfile.winY).toBe(0);
-      }
+      await expect.poll(()=>page.evaluate(()=>document.querySelector(".inbox-detail")!.scrollTop)).toBeGreaterThan(0);
+      const afterDetail=await page.evaluate(()=>({winY:window.scrollY,listY:document.querySelector(".inbox-list")!.scrollTop,detailY:document.querySelector(".inbox-detail")!.scrollTop}));
+      expect(afterDetail.detailY).toBeGreaterThan(0);expect(afterDetail.winY).toBe(0);expect(afterDetail.listY).toBe(afterList.listY);
     }
+
+    // 720x450 (200% zoom of 1440x900): no horizontal overflow and reply box reachable
+    await page.setViewportSize({width:720,height:450});
+    await page.goto("/app/hoi-thoai");
+    await page.getByRole("button",{name:new RegExp(`Tin nhắn dài số 14.*${key}`)}).click();
+    await expect(page.getByLabel("Trả lời")).toBeVisible();
+    await page.getByLabel("Trả lời").scrollIntoViewIfNeeded();
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth)).toBe(true);
     await page.setViewportSize({width:375,height:812});
     await page.goto("/app/hoi-thoai");
     await page.getByRole("button",{name:new RegExp(`Tin nhắn dài số 14.*${key}`)}).click();
