@@ -393,7 +393,7 @@ Tài chọn `LOW`, `MEDIUM`, `HIGH`, `URGENT`; mặc định `MEDIUM`, không d�
 - Mọi kết quả `FAILED/INVALID_OUTPUT` ghi mã lý do vào `ai_invocations.error_detail`: ngoài `SYSTEM_PROMPT_LEAK`, `UNKNOWN_URL`, `UNKNOWN_UUID`, `CONTACT_INFO` (DEC-27) thêm `EMPTY_OUTPUT`, `NOT_JSON`, `SCHEMA_MISMATCH`, `NO_VALID_SOURCE`, `MASK_TOKEN`, `TOO_LONG`, `SIGNAL_REJECTED`. Thay quy tắc "sai schema giữ chi tiết null" của DEC-27.
 - Chỉ lưu mã, không lưu nội dung mô hình hay prompt; API công khai không trả trường này. Migration `V18__ai_invocation_error_detail_reasons.sql` mở rộng CHECK; không sửa V17.
 - Mục đích: chẩn đoán khi thử mô hình thật (Gemini 3.5-flash-lite bị loại 7/7 lần ngày 20/11 chưa rõ lý do) và cung cấp phân bố lỗi cho báo cáo đánh giá AI-10.
-- Supabase dùng chung cần áp V18 bằng quy trình của người giữ credential trước khi chạy bản backend mới.
+- Supabase dùng chung cần áp V18 bằng quy trình của người giữ credential trước khi chạy bản backend mới. **Đã áp ngày 01/12/2026** (Tài chạy backend một lần với AI tắt qua session pooler): Flyway áp 7 migration V12–V18, từ V11 lên V18, không lỗi.
 
 ## DEC-36 — Chuyển tồn đọng phân trang sang KLTN
 
