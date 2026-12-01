@@ -63,7 +63,7 @@ it("shows menu by permission and excludes Data Staff even with another role",()=
 it("does not show or request signals for Data Staff even when other permissions are granted",()=>{state.roles=["DATA_STAFF","MANAGER"];state.linked=true;state.permissions.push("customer_360.read","ai.assist.use","ai.signal.review");show();expect(screen.getByText("Bạn không có quyền xem hội thoại.")).toBeVisible();expect(screen.queryByRole("region",{name:"Tín hiệu khách hàng"})).toBeNull();expect(state.calls.filter(([url])=>url.includes("/ai/signals"))).toHaveLength(0);expect(state.calls).toHaveLength(0);});
 it("shows empty and network error states",async()=>{state.empty=true;const first=show();expect(await screen.findByText("Chưa có hội thoại phù hợp.")).toBeVisible();first.unmount();state.empty=false;state.fail="conversations:NETWORK_ERROR";show();expect(await screen.findByRole("alert")).toBeVisible();});
 it("filters and sends a nonempty reply",async()=>{
-  show();fireEvent.change(screen.getByLabelText("Trạng thái"),{target:{value:"PENDING"}});fireEvent.click(screen.getByLabelText("Được giao cho tôi"));
+  show();fireEvent.click(within(screen.getByRole("group",{name:"Trạng thái"})).getByRole("button",{name:"Đang chờ"}));fireEvent.click(screen.getByLabelText("Được giao cho tôi"));
   await waitFor(()=>expect(state.calls.some(([url])=>url.includes("status=PENDING")&&url.includes("assignedToMe=true"))).toBe(true));
   fireEvent.click(await screen.findByRole("button",{name:/Kênh thử/}));expect(await screen.findByText("Tin thử")).toBeVisible();expect(screen.getByRole("button",{name:"Gửi trả lời"})).toBeDisabled();
   fireEvent.change(screen.getByLabelText("Trả lời"),{target:{value:"  Xin chào  "}});fireEvent.click(screen.getByRole("button",{name:"Gửi trả lời"}));

@@ -10,6 +10,7 @@ import { StatusPill, statusTone } from "@/components/ui/StatusPill";
 import { Alert } from "@/components/ui/Alert";
 import { Button } from "@/components/ui/Button";
 import { PageHeader } from "@/components/ui/PageHeader";
+import { SegmentedTabs } from "@/components/ui/SegmentedTabs";
 import { api } from "@/lib/api";
 import { ApiError } from "@/lib/api/client";
 import { canReadCrm } from "@/lib/crm";
@@ -73,7 +74,7 @@ export function Inbox() {
   return <div className="inbox-page"><PageHeader eyebrow="Chăm sóc" title="Hội thoại" description="Tiếp nhận và theo dõi trao đổi với khách hàng." />
     <div className={`inbox-layout ${selected?"inbox-has-selection":""}`}>
       <section className="inbox-list offering-section" aria-labelledby="inbox-list-heading"><h2 id="inbox-list-heading" ref={listHeading} tabIndex={-1}>Danh sách hội thoại</h2>
-        <div className="field"><label htmlFor="inbox-status">Trạng thái</label><select className="input" id="inbox-status" value={filter} onChange={e=>{setFilter(e.target.value);setPage(0);}}><option value="">Tất cả</option><option value="OPEN">Đang mở</option><option value="PENDING">Đang chờ</option><option value="CLOSED">Đã đóng</option></select></div>
+        <div className="field list-status-filter"><span>Trạng thái</span><SegmentedTabs label="Trạng thái" value={filter} onChange={value=>{setFilter(value);setPage(0);}} options={[{value:"",label:"Tất cả"},{value:"OPEN",label:"Đang mở"},{value:"PENDING",label:"Đang chờ"},{value:"CLOSED",label:"Đã đóng"}]} /></div>
         <label className="inbox-mine"><input type="checkbox" checked={mine} onChange={e=>{setMine(e.target.checked);setPage(0);}}/> Được giao cho tôi</label>
         {list.isPending?<p role="status">Đang tải hội thoại…</p>:list.isError?<Alert>{errorMessage(list.error)}</Alert>:list.data.items.length===0?<p>Chưa có hội thoại phù hợp.</p>:<ul className="inbox-conversations">{list.data.items.map(item=><li key={item.id}><button type="button" className="inbox-conversation" aria-pressed={selectedId===item.id} onClick={()=>{setSelectedId(item.id);setLastSelected(item);setContent("");setProfileId("");}}><strong>{item.lastMessagePreview??"Chưa có tin nhắn"}</strong><span><StatusPill>{channel(item.channelType)}</StatusPill> · {item.channelName} · <StatusPill tone={statusTone(item.status)}>{statusLabel(item.status)}</StatusPill></span>{item.lastMessageDirection==="INBOUND"&&<span>Chờ phản hồi</span>}<span>{!item.customerId&&!item.leadId?"Chưa gắn hồ sơ":"Đã gắn hồ sơ"}</span><time>{date(item.lastMessageAt)}</time></button></li>)}</ul>}
         {list.data&&<div className="inbox-pagination"><Button variant="secondary" disabled={page===0} onClick={()=>setPage(page-1)}>Trước</Button><span>Trang {page+1} / {Math.max(1,list.data.totalPages)}</span><Button variant="secondary" disabled={page+1>=list.data.totalPages} onClick={()=>setPage(page+1)}>Sau</Button></div>}
