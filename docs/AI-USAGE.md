@@ -332,3 +332,5 @@ Các nguồn lịch sử không nêu riêng công cụ/model AI hoặc phân đ�
 | 02/12/2026 | UI-02 — kế hoạch và DEC-44 | Codex; ui-ux-pro-max; frontend-ui-engineering | Lập wireframe, nguồn dữ liệu và phạm vi hiển thị | Quyết định của Tài ngày 02/12 | Tài đã chốt | `docs/design/ui-02-ke-hoach-giao-dien.md`; `docs/meetings/decision-log.md` | Đối chiếu contract KPI và scope | Chưa triển khai giao diện |
 
 | 02/12/2026 | UI-02 — hàm ảnh ngành và so sánh E04 | Codex | Tạo ánh xạ ảnh và phép so sánh cùng kênh theo DEC-44 | Tài đã chốt ngày 02/12 | Chờ Tài duyệt | `frontend/src/config/industry-visuals.ts`; `frontend/src/components/overview/compare-first-response.ts`; `frontend/tests/overview-ui02-utils.test.ts` | Vitest 8/8 | Chưa nối giao diện |
+
+| 02/12/2026 | UI-02 — dải chào và kỳ E04 | Codex | Nối ảnh ngành, chọn kỳ và so sánh E04 theo DEC-44 | Tài đã chốt | Chờ Tài duyệt | `frontend/src/components/overview/Overview.tsx`; `frontend/src/styles/pages.css`; `frontend/src/styles/tokens.css`; `frontend/tests/overview-ui01.test.tsx` | Typecheck, lint, Vitest liên quan 20/20 | Ưu tiên 1 còn đang triển khai |

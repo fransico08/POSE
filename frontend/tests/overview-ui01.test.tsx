@@ -13,3 +13,15 @@ it("does not fetch restricted sections without permission",async()=>{state.permi
 it("does not request conversations for Data Staff",async()=>{state.roles=["DATA_STAFF"];view();await screen.findByText("Hôm nay chưa có việc cần ưu tiên");expect(state.calls.some(url=>url.includes("/conversations"))).toBe(false);});
 it("hides Lead in quick actions for Data Staff despite lead.read",()=>{state.roles=["DATA_STAFF"];state.permissions=["lead.read"];view();expect(screen.queryByRole("link",{name:"Lead"})).not.toBeInTheDocument();});
 it("reports a KPI error and offers retry",async()=>{state.error=true;view();expect(await screen.findByRole("alert")).toHaveTextContent("Không thể tải chỉ số");expect(screen.getByRole("button",{name:"Thử lại"})).toBeInTheDocument();});
+
+it("requests previous-period comparisons only for E04 and labels snapshots as current",async()=>{
+  state.metrics=[metric("A01_TOTAL_LEADS",5),metric("B02_OVERDUE_OPEN_TASKS",3),metric("E01_OVERDUE_LEAD_RESPONSE",2),metric("E02_UNATTENDED_OPPORTUNITY_VALUE",100,"AVAILABLE_SNAPSHOT",{currency:"VND"})];
+  view();
+  expect(await screen.findByText("Tổng Lead")).toBeInTheDocument();
+  expect(screen.getAllByText("Hiện tại")).toHaveLength(4);
+  expect(screen.queryByText(/so với kỳ trước/)).not.toBeInTheDocument();
+  const requests=state.calls.filter(url=>url.includes("/kpis"));
+  expect(requests).toHaveLength(2);
+  const previous=new URLSearchParams(requests[1].split("?")[1]);
+  expect(previous.get("metricIds")).toBe("E04_FIRST_MESSAGE_RESPONSE_TIME");
+});

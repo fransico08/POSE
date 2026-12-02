@@ -25,6 +25,7 @@
   --pose-danger-subtle: #fef2f2;
   --pose-info: #0369a1;
   --pose-info-subtle: #f0f9ff;
+  --pose-banner-overlay: rgb(15 23 42 / .88);
   --pose-overlay: rgb(15 23 42 / 0.48);
   --pose-shadow: 0 4px 12px rgb(15 23 42 / 0.08);
   --pose-accent: #b45309;

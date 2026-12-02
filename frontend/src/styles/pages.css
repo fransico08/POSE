@@ -104,3 +104,11 @@
   .shortcut-list { grid-template-columns: minmax(0, 1fr); }
   .session-summary { padding: var(--space-4); gap: var(--space-5); flex-direction: column; }
 }
+
+.overview-hero { position: relative; isolation: isolate; overflow: hidden; background: var(--pose-sidebar-bg); color: var(--pose-on-primary); }
+.overview-hero::before { content: ""; position: absolute; inset: 0; background: var(--pose-banner-overlay); z-index: -1; }
+.overview-hero-image { z-index: -2; object-fit: cover; object-position: center; }
+.overview-hero .eyebrow { color: var(--pose-sidebar-text); }
+.overview-period { display: grid; gap: var(--space-2); max-width: var(--measure-form); }
+.overview-period select { color: var(--pose-text); background: var(--pose-surface); border: 1px solid var(--pose-control-border); border-radius: var(--radius-control); padding: var(--space-2); }
+.overview-period small { color: var(--pose-sidebar-text); }
