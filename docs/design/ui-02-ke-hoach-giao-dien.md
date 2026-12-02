@@ -93,6 +93,12 @@ Mở rộng StatCard, PageHeader, StatusPill, SegmentedTabs, Avatar và TodayWor
 
 ## Tiến độ
 
-Ngày 02/12/2026, nhánh Tài. Đã có commit `216743a` cho ánh xạ ngành và hàm so sánh E04, `de6d734` nối ảnh năm ngành, chọn kỳ và so sánh E04 vào Tổng quan. A01/B02/E01/E02 hiển thị «Hiện tại»; request kỳ trước chỉ yêu cầu E04. Typecheck và lint đạt, 20 test Tổng quan liên quan đạt.
+Ngày 02/12/2026, nhánh Tài.
 
-Ưu tiên 1 chưa hoàn tất: bổ sung minh họa RET và gradient fallback theo thiết kế, làm nổi bật E02 đúng màu/tương phản, biểu thị tăng E04 là xấu, các khung phễu Lead, tương tác theo kênh, cơ hội mở, cấu trúc lưới, icon Việc hôm nay, skeleton và trạng thái rỗng. Kiểm thêm đầy đủ phép tính kỳ, so sánh đa kênh, quyền và ảnh. Sau đó chạy lại typecheck, lint, Vitest liên quan trước khi chuyển Ưu tiên 2. Ưu tiên 2–4, Vitest toàn bộ, E2E, ảnh trước/sau và evidence chưa thực hiện.
+Ưu tiên 1 (Tổng quan) đã xong về mã: ảnh ngành năm tổ chức, minh họa bán lẻ RET dùng chung `RetailArt`, nền gradient navy-amber cho mã khác, thẻ E02 nổi bật chỉ khi có dữ liệu, so sánh E04 theo kênh (tăng là xấu, có biểu tượng và chữ), khung Phễu Lead, Tương tác theo kênh, Việc hôm nay có icon, Cơ hội mở cập nhật gần đây, Hội thoại mới nhất dùng chung thẻ với Hộp thư, skeleton đúng hình khung và trạng thái rỗng. Khung cơ hội đặt tên «cập nhật gần đây» vì API sắp theo `updated_at` giảm dần, không sắp theo giá trị.
+
+Ưu tiên 2 (Hộp thư) đã xong về mã: thẻ hội thoại có Avatar, chip kênh, xem trước tối đa hai dòng, thời gian tương đối kèm `title`, nhãn «Chờ phản hồi» nổi bật, viền trái cho thẻ đang chọn; bong bóng tin nhắn khách/nhân viên với dấu phân cách ngày; khối Copilot có nhãn AI; thẻ hồ sơ liên quan. Danh sách hội thoại chưa có tên hồ sơ nên Avatar lấy chữ cái của tên kênh.
+
+Ưu tiên 3–4 làm ở mức tinh chỉnh: thẻ đầu Hồ sơ 360 có Avatar, icon cho tiêu đề mục, nhấn amber cho khối Copilot; bảng danh sách có tiêu đề cột nền nhạt và tên in đậm. Menu trái giữ nguyên vì đã có vạch amber và nền chọn từ trước; không làm ô «Tổ chức» tùy chọn. Chưa thêm Avatar người phụ trách vào từng bảng danh sách và chưa đổi vị trí nút «Thêm …».
+
+Kiểm thử và ảnh trước/sau xem `docs/testing/ui-02-2026-12-02.md`.

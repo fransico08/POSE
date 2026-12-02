@@ -1,4 +1,4 @@
-import { test, type Page } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import { authPath, checkLayoutSanity, customers, roleApi } from "./helpers";
 
 const ROLES = ["mgr", "s01", "care", "data"] as const;
@@ -78,3 +78,40 @@ for (const role of ROLES) {
     });
   });
 }
+
+const OVERVIEW_VIEWPORTS = [
+  { name: "desktop-1440", width: 1440, height: 900 },
+  { name: "tablet-1100", width: 1100, height: 800 },
+  { name: "mobile-375", width: 375, height: 812 },
+] as const;
+
+test.describe("layout sanity: redesigned overview", () => {
+  test.use({ storageState: authPath("mgr") });
+  test("overview banner keeps text contrast and the grid never overflows", async ({ page }) => {
+    for (const viewport of OVERVIEW_VIEWPORTS) {
+      await page.setViewportSize({ width: viewport.width, height: viewport.height });
+      await page.goto("/app", { waitUntil: "domcontentloaded" });
+      await waitPageSettled(page);
+      await checkLayoutSanity(page, `mgr ${viewport.name} /app (redesign)`);
+      const result = await page.evaluate(() => {
+        const parse = (value: string) => (value.match(/[\d.]+/g) ?? []).map(Number);
+        const channel = (value: number) => { const v = value / 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; };
+        const luminance = ([r, g, b]: number[]) => 0.2126 * channel(r) + 0.7152 * channel(g) + 0.0722 * channel(b);
+        const hero = document.querySelector<HTMLElement>(".overview-hero")!;
+        const [or, og, ob, oa = 1] = parse(getComputedStyle(hero, "::before").backgroundColor);
+        // Worst case: the brightest possible picture pixel (white) under the overlay.
+        const under = [or, og, ob].map(part => part * oa + 255 * (1 - oa));
+        const ratios = Array.from(hero.querySelectorAll<HTMLElement>("h1, p, label, small")).map(el => {
+          const [r, g, b] = parse(getComputedStyle(el).color);
+          const [light, dark] = [luminance([r, g, b]), luminance(under)].sort((a, b) => b - a);
+          return { text: (el.textContent ?? "").slice(0, 24), ratio: (light + 0.05) / (dark + 0.05) };
+        });
+        const stat = document.querySelector<HTMLElement>(".pose-stat-featured");
+        return { ratios, featuredCount: document.querySelectorAll(".pose-stat-featured").length, h1: document.querySelectorAll("h1").length, hasStat: !!stat };
+      });
+      for (const entry of result.ratios) expect(entry.ratio, `${viewport.name}: contrast of "${entry.text}"`).toBeGreaterThanOrEqual(4.5);
+      expect(result.h1, `${viewport.name}: exactly one h1`).toBe(1);
+      expect(result.featuredCount).toBeLessThanOrEqual(1);
+    }
+  });
+});

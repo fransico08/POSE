@@ -10,10 +10,10 @@ test.describe("value and leakage for manager", () => {
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
     await page.goto("/app");
     const region = page.getByRole("region", { name: "Việc hôm nay" });
-    const first = region.getByRole("link").first();
+    const first = region.locator(".today-work-title").first();
     await expect(first).toBeVisible();
     const href = await first.getAttribute("href");
-    await expect(first.locator("..")).toContainText(/quá hạn|chưa|chăm sóc|Đến hạn/i);
+    await expect(first.locator("xpath=ancestor::li")).toContainText(/quá hạn|chưa|chăm sóc|Đến hạn/i);
     await first.focus(); await page.keyboard.press("Shift+Tab"); await page.keyboard.press("Tab");
     await expect(first).toBeFocused();
     expect(await first.evaluate(element => getComputedStyle(element).outlineStyle)).not.toBe("none");

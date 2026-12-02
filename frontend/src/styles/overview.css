@@ -17,7 +17,7 @@
 .overview-period small { color: var(--pose-sidebar-text); }
 
 /* Stat cards: round icon, optional featured (dark) variant, comparison line */
-.overview-metrics { align-items: stretch; }
+.overview-metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); gap: var(--space-4); margin-bottom: var(--space-6); align-items: stretch; }
 .pose-stat-icon { display: inline-flex; align-items: center; justify-content: center; width: var(--space-10); height: var(--space-10); border-radius: 50%; background: var(--pose-icon-bg); color: var(--pose-primary); }
 .pose-stat-icon svg { width: var(--space-5); height: var(--space-5); }
 .pose-stat-accent .pose-stat-icon { background: var(--pose-accent-subtle); color: var(--pose-accent); }
@@ -32,6 +32,7 @@
 .stat-compare-bad { color: var(--pose-danger); }
 .stat-compare-good { color: var(--pose-success); }
 .overview-metrics-loading { display: contents; }
+.overview-metrics > [role="alert"] { grid-column: 1 / -1; }
 .skeleton-stat { height: 8rem; margin-top: 0; border-radius: var(--radius-panel); }
 
 /* Dashboard grid and shared panel */
