@@ -27,7 +27,7 @@
 .list-owner-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .list-status-filter { grid-column: 1 / -1; min-width: 0; margin-bottom: var(--space-3); }
 .list-status-filter .pose-segments button { white-space: nowrap; }
-.offering-table tbody th { font-weight: 500; min-width: 12rem; }
+.offering-table tbody th { font-weight: 700; min-width: 12rem; }
 .crm-list-table th, .crm-list-table td { padding-inline: var(--space-2); }
 .crm-list-table tbody th { min-width: 8rem; }
 .crm-contact-email { display: block; overflow-wrap: normal; word-break: normal; }

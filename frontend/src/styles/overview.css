@@ -121,3 +121,16 @@
 @media (prefers-reduced-motion: no-preference) {
   .overview-conversations a, .overview-shortcuts a, .panel-table tbody tr { transition: background-color var(--duration-fast); }
 }
+
+/* Customer 360 */
+.c360-hero { align-items: center; padding: var(--space-5); border: 1px solid var(--pose-border); border-left: var(--space-1) solid var(--pose-accent); border-radius: var(--radius-panel); background: var(--pose-surface); box-shadow: var(--pose-shadow-sm); justify-content: flex-start; flex-wrap: wrap; }
+.c360-hero > div:first-of-type { flex: 1 1 14rem; min-width: 0; }
+.c360-hero .avatar { width: var(--space-14); height: var(--space-14); font-size: var(--font-section); }
+.c360-hero .offering-detail-actions { margin-left: auto; }
+.c360-icon { display: inline-block; vertical-align: -0.2em; width: var(--space-5); height: var(--space-5); margin-right: var(--space-2); color: var(--pose-primary); }
+[aria-labelledby="c360-copilot-title"] { border-left: var(--space-1) solid var(--pose-accent); background: var(--pose-accent-subtle); }
+
+/* Lists and detail pages: calmer header row, stronger name links */
+.offering-table thead th { background: var(--pose-canvas); }
+.offering-table tbody th a, .offering-table tbody th .offering-name { font-weight: 700; }
+.dashboard-kpis .pose-stat { box-shadow: var(--pose-shadow-sm); }
