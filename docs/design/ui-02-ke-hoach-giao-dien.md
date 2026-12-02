@@ -89,3 +89,10 @@ Quyền thực tế trong phiên và availability từ API quyết định hiể
 ## Thành phần và rủi ro
 
 Mở rộng StatCard, PageHeader, StatusPill, SegmentedTabs, Avatar và TodayWork. Dự kiến dùng chung PanelCard, ChannelChip, MessageBubble, IndustryBanner và bảng ánh xạ ngành. Giữ cuộn độc lập hộp thư theo QA-14/20, nhãn truy cập và nút cách nhau tối thiểu 8 px. Rủi ro gồm ảnh có vùng sáng, bucket KPI đa tiền tệ hoặc đa kênh, dữ liệu thiếu, lỗi mạng, focus khi chuyển hội thoại và thay đổi chiều cao tại 200% zoom. Ảnh cần kiểm thực tế trên dữ liệu demo; không coi kiểm tự động là chứng nhận WCAG.
+
+
+## Tiến độ
+
+Ngày 02/12/2026, nhánh Tài. Đã có commit `216743a` cho ánh xạ ngành và hàm so sánh E04, `de6d734` nối ảnh năm ngành, chọn kỳ và so sánh E04 vào Tổng quan. A01/B02/E01/E02 hiển thị «Hiện tại»; request kỳ trước chỉ yêu cầu E04. Typecheck và lint đạt, 20 test Tổng quan liên quan đạt.
+
+Ưu tiên 1 chưa hoàn tất: bổ sung minh họa RET và gradient fallback theo thiết kế, làm nổi bật E02 đúng màu/tương phản, biểu thị tăng E04 là xấu, các khung phễu Lead, tương tác theo kênh, cơ hội mở, cấu trúc lưới, icon Việc hôm nay, skeleton và trạng thái rỗng. Kiểm thêm đầy đủ phép tính kỳ, so sánh đa kênh, quyền và ảnh. Sau đó chạy lại typecheck, lint, Vitest liên quan trước khi chuyển Ưu tiên 2. Ưu tiên 2–4, Vitest toàn bộ, E2E, ảnh trước/sau và evidence chưa thực hiện.
