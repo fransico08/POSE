@@ -35,6 +35,18 @@
   --pose-sidebar-indicator: #f59e0b;
   --pose-hero-grid: rgb(180 83 9 / .10);
   --pose-hero-glow: rgb(245 158 11 / .12);
+  --pose-hero-fallback: linear-gradient(135deg, var(--pose-sidebar-bg), #78350f);
+  --pose-feature-bg: var(--pose-sidebar-bg);
+  --pose-feature-text: #f8fafc;
+  --pose-feature-value: #fbbf24;
+  --pose-feature-muted: #cbd5e1;
+  --pose-icon-bg: var(--pose-primary-subtle);
+  --pose-chart-1: var(--pose-primary);
+  --pose-chart-2: var(--pose-accent);
+  --pose-chart-3: var(--pose-success);
+  --pose-chart-4: var(--pose-info);
+  --pose-chart-5: var(--pose-danger);
+  --pose-chart-6: var(--pose-control-border);
   --pose-shadow-sm: 0 1px 2px rgb(15 23 42 / .06);
   --pose-shadow-md: 0 8px 24px rgb(15 23 42 / .08);
   --radius-panel: 1rem;

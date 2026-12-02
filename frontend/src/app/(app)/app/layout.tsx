@@ -1,5 +1,6 @@
 import "@/styles/components.css";
 import "@/styles/pages.css";
+import "@/styles/overview.css";
 import "@/styles/offerings.css";
 import "@/styles/sales-assignments.css";
 import "@/styles/opportunities.css";
