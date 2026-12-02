@@ -53,7 +53,7 @@ it("refreshes the selected conversation and retains the last version when absent
 });
 it("deduplicates overlapping pages and orders messages chronologically",async()=>{
   state.overlap=true;show();fireEvent.click(await screen.findByRole("button",{name:/Xin hỗ trợ/}));fireEvent.click(await screen.findByRole("button",{name:"Tải tin cũ hơn"}));
-  const list=await screen.findByRole("list",{name:"Tin nhắn"});await within(list).findByText("Tin cũ");expect(within(list).getAllByText("Tin thử")).toHaveLength(1);const rows=within(list).getAllByRole("listitem");expect(rows[0]).toHaveTextContent("Tin cũ");expect(rows[1]).toHaveTextContent("Tin thử");expect(rows[2]).toHaveTextContent("Tin cùng giờ");
+  const list=await screen.findByRole("list",{name:"Tin nhắn"});await within(list).findByText("Tin cũ");expect(within(list).getAllByText("Tin thử")).toHaveLength(1);const rows=within(list).getAllByRole("listitem").filter(row=>row.id.startsWith("inbox-message-"));expect(rows[0]).toHaveTextContent("Tin cũ");expect(rows[1]).toHaveTextContent("Tin thử");expect(rows[2]).toHaveTextContent("Tin cùng giờ");
 });
 it("shows menu by permission and excludes Data Staff even with another role",()=>{
   expect(implementedNavigation(["conversation.read"],["SALES_REP"]).some(x=>x.label==="Hội thoại")).toBe(true);

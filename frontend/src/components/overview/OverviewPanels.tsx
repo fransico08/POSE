@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
 import { BriefcaseIcon, ChartBarIcon, ChatBubbleLeftRightIcon, FunnelIcon } from "@heroicons/react/24/outline";
 import { useSession } from "@/components/session/SessionGate";
-import { ChannelChip } from "@/components/ui/ChannelChip";
+import { ConversationSummary, type ConversationSummaryData } from "@/components/inbox/ConversationSummary";
 import { PanelCard, PanelSkeleton } from "@/components/ui/PanelCard";
 import { StatusPill, statusTone } from "@/components/ui/StatusPill";
 import { Button } from "@/components/ui/Button";
@@ -65,7 +65,7 @@ export function OpportunitiesPanel() {
   </PanelCard>;
 }
 
-type Conversation = { id: string; channelType: string; channelName: string; lastMessageAt: string | null; lastMessagePreview: string | null };
+type Conversation = ConversationSummaryData & { id: string };
 export function ConversationsPanel({ enabled }: { enabled: boolean }) {
   const { user } = useSession();
   const conversations = useQuery({ queryKey: ["overview-conversations", user.organization.id, user.id], queryFn: () => api.request<{ items: Conversation[] }>("/api/backend/conversations?size=5", undefined, { suppressForbiddenNavigation: true }), enabled, retry: false });
@@ -73,6 +73,6 @@ export function ConversationsPanel({ enabled }: { enabled: boolean }) {
   return <PanelCard id="recent-conversations-title" title="Hội thoại mới nhất" icon={ChatBubbleLeftRightIcon} href="/app/hoi-thoai" linkLabel="Mở hộp thư">
     {conversations.isPending && <PanelSkeleton label="Đang tải hội thoại…" />}
     {conversations.isError && <div role="alert" className="panel-empty">Không thể tải hội thoại. <Button variant="secondary" onClick={() => void conversations.refetch()}>Thử lại</Button></div>}
-    {conversations.data && (conversations.data.items.length ? <ul className="overview-conversations">{conversations.data.items.map(item => <li key={item.id}><Link href="/app/hoi-thoai"><strong>{item.lastMessagePreview ?? "Chưa có tin nhắn"}</strong><span className="overview-conversation-meta"><ChannelChip channel={item.channelType} /><span>{item.channelName}</span>{item.lastMessageAt && <time dateTime={item.lastMessageAt}>{new Intl.DateTimeFormat("vi-VN", { timeZone: "Asia/Ho_Chi_Minh", dateStyle: "short", timeStyle: "short" }).format(new Date(item.lastMessageAt))}</time>}</span></Link></li>)}</ul> : empty("Chưa có hội thoại."))}
+    {conversations.data && (conversations.data.items.length ? <ul className="overview-conversations">{conversations.data.items.map(item => <li key={item.id}><Link className="conversation-link" href="/app/hoi-thoai"><ConversationSummary item={item} /></Link></li>)}</ul> : empty("Chưa có hội thoại."))}
   </PanelCard>;
 }

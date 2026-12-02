@@ -21,10 +21,14 @@
 .inbox-conversation .pose-status-accent { color: var(--pose-accent); }
 .inbox-pagination { display: flex; flex-wrap: nowrap; align-items: center; justify-content: space-between; gap: var(--space-2); }
 .inbox-pagination span { white-space: nowrap; font-size: var(--font-small); color: var(--pose-text-muted); }
-.inbox-messages li { max-width: 90%; padding: var(--space-3); border: 1px solid var(--pose-border); border-radius: var(--radius-control); overflow-wrap: anywhere; }
-.inbox-message-out { margin-left: auto; background: var(--pose-primary-subtle); }
-.inbox-messages li p:first-child { color: var(--pose-text-muted); font-size: var(--font-small); }
-.inbox-message-text { white-space: pre-wrap; }
+.inbox-message-text { white-space: pre-wrap; margin: 0; }
+.inbox-bubble { max-width: 90%; padding: var(--space-3); border: 1px solid var(--pose-border); border-radius: var(--radius-card); overflow-wrap: anywhere; background: var(--pose-canvas); justify-self: start; border-top-left-radius: var(--space-1); }
+.inbox-message-out { justify-self: end; background: var(--pose-primary-subtle); border-color: var(--pose-primary); border-top-left-radius: var(--radius-card); border-top-right-radius: var(--space-1); }
+.inbox-bubble:focus-visible { outline: 2px solid var(--pose-primary); outline-offset: 2px; }
+.inbox-bubble-meta { margin: 0 0 var(--space-1); color: var(--pose-text-muted); font-size: var(--font-small); }
+.inbox-day { text-align: center; list-style: none; }
+.inbox-day span { display: inline-block; padding: var(--space-1) var(--space-3); border-radius: var(--radius-panel); background: var(--pose-border); color: var(--pose-text); font-size: var(--font-small); font-weight: 600; }
+.inbox-thread-meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); color: var(--pose-text-muted); font-size: var(--font-small); }
 .inbox-copilot { min-width: 0; overflow-wrap: anywhere; margin-block: var(--space-4); }
 .inbox-copilot-card { display: grid; gap: var(--space-3); margin-top: var(--space-3); }
 .inbox-copilot-card > p { margin: 0; }
@@ -43,3 +47,23 @@
 @media (max-width: 700px) { .inbox-layout, .inbox-layout.inbox-has-selection { grid-template-columns: minmax(0,1fr); height: auto; min-height: 0; } .inbox-pagination { flex-wrap: wrap; } .inbox-thread, .inbox-profile { display: none; } .inbox-has-selection .inbox-list { display: none; } .inbox-has-selection .inbox-thread, .inbox-has-selection .inbox-profile { display: block; grid-column: 1; } .inbox-back { display: inline-flex; margin-bottom: var(--space-3); } }
 .inbox-create-dialog { max-height: 90dvh; overflow-y: auto; overflow-wrap: anywhere; }
 .inbox-create-dialog .button { max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
+
+/* UI-02: conversation cards */
+.inbox-conversation-card { grid-template-columns: auto minmax(0, 1fr) auto; align-items: start; gap: var(--space-3); border-left: var(--space-1) solid transparent; }
+.inbox-conversation-card[aria-pressed="true"] { border-left-color: var(--pose-primary); }
+.inbox-conversation .conversation-waiting { color: var(--pose-accent); font-weight: 700; }
+.inbox-conversation .conversation-time { white-space: nowrap; }
+.inbox-conversation .conversation-linked { font-size: var(--font-small); }
+.inbox-conversation .avatar { width: var(--space-8); height: var(--space-8); font-size: var(--font-small); }
+/* UI-02: profile card */
+.inbox-profile-card { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-3); border: 1px solid var(--pose-border); border-radius: var(--radius-card); background: var(--pose-canvas); margin-bottom: var(--space-2); }
+.inbox-profile-card p { margin: 0; }
+.inbox-profile-name { font-weight: 700; }
+.inbox-profile-kind { font-size: var(--font-small); color: var(--pose-text-muted); }
+.inbox-profile-open { display: inline-block; padding: var(--space-1) 0; }
+/* UI-02: Copilot block */
+.inbox-copilot { padding: var(--space-4); border: 1px solid var(--pose-border); border-left: var(--space-1) solid var(--pose-accent); border-radius: var(--radius-card); background: var(--pose-accent-subtle); }
+.inbox-copilot h3 { display: flex; align-items: center; gap: var(--space-2); margin: 0 0 var(--space-2); }
+.inbox-copilot-label { display: flex; align-items: center; gap: var(--space-2); color: var(--pose-text-muted); font-size: var(--font-small); }
+blockquote.inbox-copilot-draft { margin: 0; padding: var(--space-3); border-left: var(--space-1) solid var(--pose-border); background: var(--pose-surface); border-radius: var(--radius-control); white-space: pre-wrap; }
+.inbox-copilot .signals-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }

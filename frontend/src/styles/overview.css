@@ -88,11 +88,19 @@
 
 /* Conversations, shortcuts */
 .overview-shortcuts, .overview-conversations { list-style: none; display: grid; gap: var(--space-2); padding: 0; margin: 0; }
-.overview-shortcuts a, .overview-conversations a { display: flex; gap: var(--space-3); align-items: center; padding: var(--space-2); border-radius: var(--radius-control); }
-.overview-conversations a { align-items: flex-start; flex-direction: column; gap: var(--space-1); overflow-wrap: anywhere; }
+.overview-shortcuts a, .overview-shortcuts a { display: flex; gap: var(--space-3); align-items: center; padding: var(--space-2); border-radius: var(--radius-control); }
+.overview-conversations .conversation-link { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: var(--space-3); align-items: start; padding: var(--space-2); border-radius: var(--radius-control); overflow-wrap: anywhere; }
 .overview-conversations a:hover, .overview-shortcuts a:hover { background: var(--pose-primary-subtle); }
-.overview-conversation-meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); color: var(--pose-text-muted); font-size: var(--font-small); }
+.inbox-conversation-meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); color: var(--pose-text-muted); font-size: var(--font-small); }
 .overview-shortcuts svg { width: var(--space-5); height: var(--space-5); }
+
+/* Conversation card parts (shared by inbox list and overview) */
+.conversation-body { display: grid; gap: var(--space-1); min-width: 0; }
+.conversation-preview { color: var(--pose-text); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.conversation-waiting { color: var(--pose-accent); font-weight: 700; font-size: var(--font-small); }
+.conversation-time, .conversation-linked { color: var(--pose-text-muted); font-size: var(--font-small); }
+.conversation-time { white-space: nowrap; }
+.conversation-link .avatar { width: var(--space-8); height: var(--space-8); font-size: var(--font-small); }
 
 /* Channel chip (shared with the inbox) */
 .channel-chip { display: inline-flex; align-items: center; gap: var(--space-1); padding: 0 var(--space-2); border-radius: var(--radius-control); font-size: var(--font-small); font-weight: 600; color: var(--pose-text); background: var(--pose-info-subtle); border: 1px solid var(--pose-border); }

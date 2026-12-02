@@ -6,6 +6,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useSession } from "@/components/session/SessionGate";
 import { Button } from "@/components/ui/Button";
 import { Alert } from "@/components/ui/Alert";
+import { AiBadge } from "@/components/ui/AiBadge";
 import { api } from "@/lib/api";
 import { aiStatusKey, canUseAiCopilot, copilotErrorMessage,
   copilotInvokeFailureMessage, getAiStatus,
@@ -91,7 +92,7 @@ export function InboxCopilot({ conversationId, currentReply, onUse }: Props) {
     review.mutate({ id: suggestion.id, accept: true, ...(editing ? { finalContent: next } : {}) });
   };
   return <section className="inbox-copilot" aria-labelledby="inbox-copilot-heading">
-    <h3 id="inbox-copilot-heading">Copilot</h3>
+    <h3 id="inbox-copilot-heading"><AiBadge />Copilot</h3>
     <Button variant="secondary" busy={invoke.isPending} disabled={review.isPending} onClick={() => invoke.mutate()}>Soạn bản nháp</Button>
     {invoke.isPending && <p role="status">Đang tạo bản nháp…</p>}
     {invoke.isError && <div className="offering-inline-error"><Alert>Chưa có gợi ý. {copilotErrorMessage(invoke.error)}</Alert><Button variant="secondary" onClick={() => invoke.mutate()}>Thử lại</Button></div>}
@@ -99,8 +100,8 @@ export function InboxCopilot({ conversationId, currentReply, onUse }: Props) {
     {failure && !invoke.isPending && <div className="offering-inline-error"><p role="status">Chưa có gợi ý. {failure}</p><Button variant="secondary" onClick={() => invoke.mutate()}>Thử lại</Button></div>}
     {notice && <p role="status">{notice}</p>}
     {draft && suggestion && <div className="inbox-copilot-card">
-      <p>Do AI tạo — cần kiểm tra</p>
-      {editing ? <div className="field"><label htmlFor="inbox-copilot-edit">Chỉnh sửa bản nháp</label><textarea className="input" id="inbox-copilot-edit" maxLength={4000} value={text} onChange={event => setText(event.target.value)} /></div> : <p className="inbox-copilot-draft">{draft.draft}</p>}
+      <p className="inbox-copilot-label"><AiBadge />Do AI tạo — cần kiểm tra</p>
+      {editing ? <div className="field"><label htmlFor="inbox-copilot-edit">Chỉnh sửa bản nháp</label><textarea className="input" id="inbox-copilot-edit" maxLength={4000} value={text} onChange={event => setText(event.target.value)} /></div> : <blockquote className="inbox-copilot-draft">{draft.draft}</blockquote>}
       <p className="inbox-copilot-sources">Nguồn: <span className="copilot-chips">{draft.sources.map(source => {
         const [type, id] = source.split(":");
         if (type === "MESSAGE") return <button key={source} type="button" className="copilot-chip" onClick={() => { const target = document.getElementById(`inbox-message-${id}`); target?.scrollIntoView({ block: "center" }); target?.focus(); if (!target) setNotice("Tin nhắn nguồn chưa được tải trong danh sách."); }}>Tin nhắn</button>;
