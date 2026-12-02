@@ -469,3 +469,10 @@ Tài chọn `LOW`, `MEDIUM`, `HIGH`, `URGENT`; mặc định `MEDIUM`, không d�
 - **Chi phí:** 5 USD credit là trần cứng. `POSE_AI_MONTHLY_BUDGET_USD` (mặc định 5) là hạn mức mềm theo từng tổ chức, nên tổng sáu tổ chức có thể vượt; người giữ khóa đặt giới hạn chi tiêu trong Anthropic Console và chỉ bật AI cho tổ chức dùng khi demo.
 - **Gemini:** giữ làm dự phòng, chuyển lại bằng `POSE_AI_PROVIDER=gemini`. Chạy AI-10 chính thức bằng một model cố định (`claude-haiku-5-5`) trên một commit; kết quả ghi rõ provider, model và prompt version trong `run.json`.
 - **Giữ nguyên:** AI tắt mặc định, che dữ liệu định danh, chỉ dữ liệu demo tổng hợp, không gọi provider thật trong CI, khóa không ghi Git, log, chat hay evidence.
+
+
+## DEC-44 — Làm mới giao diện vùng làm việc UI-02
+
+- Ngày 02/12/2026, Tài đã chốt. Giữ font và màu POSE; ảnh theo ngành của tổ chức lấy từ trang giới thiệu. Bỏ các phần không có dữ liệu gồm Premium, doanh số theo thời gian và chiến dịch marketing.
+- So sánh kỳ trước chỉ áp dụng cho chỉ số tính theo kỳ có thể đối chiếu (E04 theo kênh); A01, A02–A04, B02, E01, E02 là số hiện tại vì API không lưu trạng thái lịch sử. E04 tăng là xấu, chỉ so sánh cùng kênh khi hai giá trị có sẵn và kỳ trước khác 0.
+- Bộ chọn kỳ áp dụng cho E04, D01 và E05 nếu hiển thị. Làm trước đóng băng 04/12, không đổi API, quyền hay dữ liệu.
