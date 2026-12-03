@@ -7,6 +7,7 @@ import { useSession } from "@/components/session/SessionGate";
 import { Alert } from "@/components/ui/Alert";
 import { Button } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
+import { PageHeader } from "@/components/ui/PageHeader";
 import { api } from "@/lib/api";
 import { type OfferingPage } from "@/lib/offerings";
 import {
@@ -86,10 +87,7 @@ export function SalesAssignmentPage() {
   const rows = list.data?.items ?? [];
 
   return <div className="sales-assignment-page">
-    <header className="sales-assignment-heading">
-      <div><p className="eyebrow">Điều phối bán hàng</p><h1>Phân công sản phẩm</h1><p>Gán sản phẩm hoặc dịch vụ đang hoạt động cho Sales trong đúng team sở hữu Offering.</p></div>
-      <Button disabled={offerings.isPending || activeOfferings.length === 0} onClick={() => { setFormAssignment(null); setFormOpen(true); }}><PlusIcon aria-hidden="true" />Phân công sản phẩm/dịch vụ</Button>
-    </header>
+    <PageHeader eyebrow="Điều phối bán hàng" title="Phân công sản phẩm" description={<p>Gán sản phẩm hoặc dịch vụ đang hoạt động cho Sales trong đúng team sở hữu Offering.</p>} actions={<Button disabled={offerings.isPending || activeOfferings.length === 0} onClick={() => { setFormAssignment(null); setFormOpen(true); }}><PlusIcon aria-hidden="true" />Phân công sản phẩm/dịch vụ</Button>} />
 
     {notice && <p className="sales-assignment-notice" role="status" aria-live="polite">{notice}</p>}
     {offerings.isError && <div className="sales-assignment-inline-error"><Alert>{salesAssignmentErrorMessage(offerings.error)}</Alert><Button variant="secondary" onClick={() => void offerings.refetch()}>Thử tải lại danh mục</Button></div>}
@@ -111,7 +109,7 @@ export function SalesAssignmentPage() {
     {list.isError && <section className="sales-assignment-section"><Alert>{salesAssignmentErrorMessage(list.error)}</Alert><Button variant="secondary" className="sales-assignment-retry" onClick={() => void list.refetch()}><ArrowPathIcon aria-hidden="true" />Thử lại</Button></section>}
     {list.data && rows.length === 0 && <section className="sales-assignment-section">{hasFilters
       ? <EmptyState title="Không tìm thấy phân công">Thử đổi từ khóa hoặc bộ lọc đang áp dụng.</EmptyState>
-      : <EmptyState title="Chưa có phân công sản phẩm">Tạo phân công đầu tiên để Sales có thể xem Offering được giao.</EmptyState>}</section>}
+      : <EmptyState title="Chưa có phân công sản phẩm" action={activeOfferings.length > 0 ? <Button onClick={() => { setFormAssignment(null); setFormOpen(true); }}>Tạo phân công đầu tiên</Button> : undefined}>Tạo phân công đầu tiên để Sales có thể xem Offering được giao.</EmptyState>}</section>}
 
     {list.data && rows.length > 0 && <section className="sales-assignment-section sales-assignment-results" aria-label="Danh sách phân công">
       <p className="sales-assignment-result-count">{list.data.totalItems} phân công</p>

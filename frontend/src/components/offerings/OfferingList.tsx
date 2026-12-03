@@ -82,15 +82,15 @@ export function OfferingList() {
     {list.isError && <section className="offering-section"><Alert>{offeringErrorMessage(list.error)}</Alert><Button className="offering-retry" variant="secondary" onClick={() => void list.refetch()}><ArrowPathIcon aria-hidden="true" />Thử lại</Button></section>}
     {list.data && list.data.items.length === 0 && <section className="offering-section">{hasFilters
       ? <EmptyState title="Không tìm thấy kết quả">Thử đổi từ khóa hoặc xóa bớt bộ lọc đang áp dụng.</EmptyState>
-      : <EmptyState title="Chưa có sản phẩm hoặc dịch vụ">{manager ? "Thêm mục đầu tiên để bắt đầu xây dựng danh mục bán hàng." : "Danh mục được phân công cho bạn hiện chưa có mục đang hoạt động."}</EmptyState>}</section>}
+      : <EmptyState title="Chưa có sản phẩm hoặc dịch vụ" action={manager ? <Link className="button button-primary" href="/app/san-pham/them">Thêm mục đầu tiên</Link> : undefined}>{manager ? "Thêm mục đầu tiên để bắt đầu xây dựng danh mục bán hàng." : "Danh mục được phân công cho bạn hiện chưa có mục đang hoạt động."}</EmptyState>}</section>}
 
     {list.data && list.data.items.length > 0 && <section className="offering-section offering-results" aria-label="Kết quả danh mục">
       <p className="offering-result-count">{list.data.totalItems} sản phẩm/dịch vụ</p>
-      <div className="offering-table-scroll"><table className="offering-table"><caption className="sr-only">Danh sách sản phẩm và dịch vụ</caption><thead><tr><th scope="col">Tên / Mã</th><th scope="col">Loại</th><th scope="col">Danh mục</th><th scope="col">Giá tham khảo</th><th scope="col">Team</th><th scope="col">Trạng thái</th><th scope="col"><span className="sr-only">Thao tác</span></th></tr></thead>
+      <div className="offering-table-scroll"><table className="offering-table"><caption className="sr-only">Danh sách sản phẩm và dịch vụ</caption><thead><tr><th scope="col">Tên / Mã</th><th scope="col">Loại</th><th scope="col">Danh mục</th><th scope="col" className="num">Giá tham khảo</th><th scope="col">Team</th><th scope="col">Trạng thái</th><th scope="col"><span className="sr-only">Thao tác</span></th></tr></thead>
         <tbody>{list.data.items.map((offering: Offering) => <tr key={offering.id}>
           <th scope="row"><Link href={`/app/san-pham/${offering.id}`} className="offering-name">{offering.name}</Link><small className="offering-code">{offering.code}</small></th>
           <td>{offering.kind === "PRODUCT" ? "Sản phẩm" : "Dịch vụ"}</td><td>{offering.categoryName ?? "Chưa có danh mục"}</td>
-          <td>{formatOfferingPrice(offering.referencePrice, offering.currencyCode)}{offering.pricingUnit ? <small className="offering-code"> / {offering.pricingUnit}</small> : null}</td>
+          <td className="num">{formatOfferingPrice(offering.referencePrice, offering.currencyCode)}{offering.pricingUnit ? <small className="offering-code"> / {offering.pricingUnit}</small> : null}</td>
           <td>{offering.teamName ?? <span className="offering-muted">Chưa gán team</span>}</td>
           <td><StatusPill tone={offering.active ? "success" : "accent"}>{offering.active ? "Đang hoạt động" : "Ngừng hoạt động"}</StatusPill></td>
           <td><Link href={`/app/san-pham/${offering.id}`} className="offering-row-link" aria-label={`Xem ${offering.name}`}>Xem</Link>{manager && <> <span aria-hidden="true">·</span> <Link href={`/app/san-pham/${offering.id}/chinh-sua`} className="offering-row-link" aria-label={`Sửa ${offering.name}`}>Sửa</Link></>}</td>
