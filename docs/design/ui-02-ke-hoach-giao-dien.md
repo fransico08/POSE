@@ -102,3 +102,5 @@ Ngày 02/12/2026, nhánh Tài.
 Ưu tiên 3–4 làm ở mức tinh chỉnh: thẻ đầu Hồ sơ 360 có Avatar, icon cho tiêu đề mục, nhấn amber cho khối Copilot; bảng danh sách có tiêu đề cột nền nhạt và tên in đậm. Menu trái giữ nguyên vì đã có vạch amber và nền chọn từ trước; không làm ô «Tổ chức» tùy chọn. Chưa thêm Avatar người phụ trách vào từng bảng danh sách và chưa đổi vị trí nút «Thêm …».
 
 Kiểm thử và ảnh trước/sau xem `docs/testing/ui-02-2026-12-02.md`.
+
+Ngày 03/12/2026: đã sửa lớp phủ dải chào (gradient, ảnh hiện rõ bên phải), thẻ KPI dài và bổ sung ảnh trước/sau. Chưa làm, để sau đóng băng: Avatar người phụ trách trong bảng Lead và Cơ hội, đầu bảng dính khi cuộn; các trang chi tiết, form và trang lỗi vẫn giữ giao diện cũ.
