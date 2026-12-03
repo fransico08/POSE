@@ -98,7 +98,15 @@ test.describe("layout sanity: redesigned overview", () => {
         const channel = (value: number) => { const v = value / 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; };
         const luminance = ([r, g, b]: number[]) => 0.2126 * channel(r) + 0.7152 * channel(g) + 0.0722 * channel(b);
         const hero = document.querySelector<HTMLElement>(".overview-hero")!;
-        const [or, og, ob, oa = 1] = parse(getComputedStyle(hero, "::before").backgroundColor);
+        // The overlay is a gradient: read its stops and take the opacity where the text ends
+        // (75% across on wide screens; the lightest end on narrow ones, where it runs bottom to top).
+        const stops = Array.from(getComputedStyle(hero, "::before").backgroundImage.matchAll(/rgba?\(([^)]+)\)(?:\s+([\d.]+)%)?/g)).map((match, index, all) => ({ rgb: parse(match[1]).slice(0, 3), alpha: parse(match[1])[3] ?? 1, position: match[2] ? Number(match[2]) / 100 : index / Math.max(all.length - 1, 1) }));
+        const at = window.innerWidth <= 720 ? 1 : 0.75;
+        const upper = stops.find(stop => stop.position >= at) ?? stops[stops.length - 1];
+        const lower = [...stops].reverse().find(stop => stop.position <= at) ?? stops[0];
+        const span = upper.position - lower.position;
+        const oa = span > 0 ? lower.alpha + (upper.alpha - lower.alpha) * ((at - lower.position) / span) : upper.alpha;
+        const [or, og, ob] = upper.rgb;
         // Worst case: the brightest possible picture pixel (white) under the overlay.
         const under = [or, og, ob].map(part => part * oa + 255 * (1 - oa));
         const ratios = Array.from(hero.querySelectorAll<HTMLElement>("h1, p, label, small")).map(el => {

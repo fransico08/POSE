@@ -43,7 +43,7 @@ function dashboardParams(preset: string) {
 function metricValue(metric: DashboardMetric) {
   const label = metric.dimensions.channelType ? channelLabel(String(metric.dimensions.channelType)) : "";
   const value = metric.unit === "seconds" && metric.value !== null ? formatResponseDuration(metric.value) : formatMetric(metric);
-  return label ? `${label}: ${value}` : value;
+  return label ? <><span className="stat-value-label">{label}: </span>{value}</> : value;
 }
 export function Overview() {
   const { user, organization } = useSession();

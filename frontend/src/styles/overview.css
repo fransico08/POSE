@@ -3,7 +3,7 @@
 /* Welcome strip with the industry picture */
 .overview-hero { position: relative; isolation: isolate; overflow: hidden; padding: var(--space-8); margin-bottom: var(--space-6); color: var(--pose-on-primary); background: var(--pose-sidebar-bg); border: 1px solid var(--pose-border); border-radius: var(--radius-panel); box-shadow: var(--pose-shadow-sm); display: grid; align-items: end; min-height: 11rem; }
 .overview-hero-fallback { background: var(--pose-hero-fallback); }
-.overview-hero::before { content: ""; position: absolute; inset: 0; background: var(--pose-banner-overlay); z-index: -1; }
+.overview-hero::before { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, var(--pose-banner-overlay-start) 0%, var(--pose-banner-overlay-mid) 60%, var(--pose-banner-overlay-end) 100%); z-index: -1; }
 .overview-hero-image { z-index: -2; object-fit: cover; object-position: center 40%; }
 .overview-hero-art { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -2; }
 .overview-hero .pose-page-header { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: var(--space-8); align-items: end; }
@@ -11,7 +11,7 @@
 .overview-hero .pose-page-header > div:last-child { grid-column: 2; grid-row: 1 / span 4; align-self: end; }
 .overview-hero .pose-page-header h1, .overview-hero .pose-page-header p { color: var(--pose-on-primary); }
 .overview-hero .eyebrow { color: var(--pose-sidebar-text); }
-.overview-period { display: grid; gap: var(--space-2); max-width: var(--measure-form); }
+.overview-period { display: grid; gap: var(--space-2); max-width: var(--measure-form); padding: var(--space-3) var(--space-4); border-radius: var(--radius-card); background: var(--pose-banner-panel); }
 .overview-period label { font-weight: 600; }
 .overview-period select { color: var(--pose-text); background: var(--pose-surface); border: 1px solid var(--pose-control-border); border-radius: var(--radius-control); padding: var(--space-2) var(--space-3); min-height: var(--space-10); }
 .overview-period small { color: var(--pose-sidebar-text); }
@@ -26,6 +26,9 @@
 .pose-stat-featured .pose-stat-label, .pose-stat-featured .pose-stat-hint { color: var(--pose-feature-muted); }
 .pose-stat-featured .pose-stat-value { color: var(--pose-feature-value); }
 .pose-stat-featured .pose-stat-icon { background: var(--pose-sidebar-hover-bg); color: var(--pose-feature-value); }
+.overview-metrics .pose-stat-value { font-size: clamp(1.25rem, 1.05rem + .5vw, 1.5rem); }
+.stat-value-label { display: block; font-family: var(--font-body); font-size: var(--font-small); font-weight: 600; color: var(--pose-text-muted); }
+.pose-stat-featured .stat-value-label { color: var(--pose-feature-muted); }
 .stat-compare { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-1); font-size: var(--font-small); font-weight: 600; }
 .stat-compare li { display: flex; align-items: flex-start; gap: var(--space-2); color: var(--pose-text-muted); }
 .stat-compare svg { width: var(--space-4); height: var(--space-4); flex: 0 0 auto; margin-top: var(--space-1); }
@@ -111,6 +114,7 @@
 .channel-chip-zalo-sim svg { color: var(--pose-accent); }
 
 @media (max-width: 1279px) { .overview-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 720px) { .overview-hero::before { background: linear-gradient(0deg, var(--pose-banner-overlay-start) 0%, var(--pose-banner-overlay-mobile-top) 100%); } }
 @media (max-width: 767px) {
   .overview-grid { grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
   .panel-wide { grid-column: auto; }
