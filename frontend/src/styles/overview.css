@@ -139,3 +139,19 @@
 .offering-table thead th { background: var(--pose-canvas); }
 .offering-table tbody th a, .offering-table tbody th .offering-name { font-weight: 700; }
 .dashboard-kpis .pose-stat { box-shadow: var(--pose-shadow-sm); }
+
+/* UI-02 round 3: conversation card meta, single-line channel name */
+.channel-chip { white-space: nowrap; flex: 0 0 auto; }
+.inbox-conversation-meta .conversation-channel-name { order: 3; flex: 1 1 100%; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.inbox-conversation-meta .channel-chip { order: 1; }
+.inbox-conversation-meta .pose-status { order: 2; }
+
+/* UI-02 round 3: list pages */
+.empty-state-action { margin-top: var(--space-4); }
+.offering-table-scroll, .sales-assignment-table-scroll { max-height: 70vh; overflow: auto; }
+.offering-table-scroll thead th, .sales-assignment-table-scroll thead th, .crm-table-scroll thead th { position: sticky; top: 0; z-index: 1; background: var(--pose-surface, #fff); box-shadow: 0 1px 0 var(--pose-border); }
+.offering-table-scroll tbody tr:hover, .sales-assignment-table-scroll tbody tr:hover { background: var(--pose-primary-subtle); }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+.offering-table tbody td:first-child > a { font-weight: 700; }
+.offering-table tbody td:first-child > a:hover { text-decoration: underline; }
+.offering-table tbody tr:hover { background: var(--pose-primary-subtle); }

@@ -13,7 +13,7 @@ export function ConversationSummary({ item }: { item: ConversationSummaryData })
     <Avatar name={item.channelName} decorative />
     <span className="conversation-body">
       <strong className="conversation-preview">{previewText(item.lastMessagePreview)}</strong>
-      <span className="inbox-conversation-meta"><ChannelChip channel={item.channelType} /><span>{item.channelName}</span>{item.status && <StatusPill tone={statusTone(item.status)}>{conversationStatusLabel(item.status)}</StatusPill>}</span>
+      <span className="inbox-conversation-meta"><ChannelChip channel={item.channelType} /><span className="conversation-channel-name" title={item.channelName}>{item.channelName}</span>{item.status && <StatusPill tone={statusTone(item.status)}>{conversationStatusLabel(item.status)}</StatusPill>}</span>
       {item.lastMessageDirection === "INBOUND" && <span className="conversation-waiting">Chờ phản hồi</span>}
       {item.customerId !== undefined && <span className="conversation-linked">{!item.customerId && !item.leadId ? "Chưa gắn hồ sơ" : "Đã gắn hồ sơ"}</span>}
     </span>
