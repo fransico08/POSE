@@ -85,3 +85,14 @@
   .session-summary { padding: var(--space-4); gap: var(--space-5); flex-direction: column; }
 }
 
+/* Lists and detail pages: calmer header row, stronger name links */
+.offering-table thead th { background: var(--pose-canvas); }
+.offering-table tbody th a, .offering-table tbody th .offering-name { font-weight: 700; }
+.empty-state-action { margin-top: var(--space-4); }
+.offering-table-scroll, .sales-assignment-table-scroll { max-height: 70vh; overflow: auto; }
+.offering-table-scroll thead th, .sales-assignment-table-scroll thead th, .crm-table-scroll thead th { position: sticky; top: 0; z-index: 1; background: var(--pose-surface, #fff); box-shadow: 0 1px 0 var(--pose-border); }
+.offering-table-scroll tbody tr:hover, .sales-assignment-table-scroll tbody tr:hover { background: var(--pose-primary-subtle); }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+.offering-table tbody td:first-child > a { font-weight: 700; }
+.offering-table tbody td:first-child > a:hover { text-decoration: underline; }
+.offering-table tbody tr:hover { background: var(--pose-primary-subtle); }

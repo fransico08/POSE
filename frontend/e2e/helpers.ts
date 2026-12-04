@@ -37,24 +37,35 @@ export async function checkLayoutSanity(page: Page, contextLabel: string) {
     const pageScrollWidth = document.documentElement.scrollWidth;
     const innerWidth = window.innerWidth;
     const main = document.querySelector("main") ?? document.body;
-    const controls = Array.from(main.querySelectorAll<HTMLElement>("button, a.button")).filter(el => {
-      if (el.closest("dialog:not([open])")) return false;
+    const controls = Array.from(main.querySelectorAll<HTMLElement>("button, a.button")).flatMap(el => {
+      if (el.closest("dialog:not([open])")) return [];
       const style = window.getComputedStyle(el);
-      if (style.display === "none" || style.visibility === "hidden" || Number(style.opacity) === 0) return false;
-      const rect = el.getBoundingClientRect();
-      return rect.width > 1 && rect.height > 1;
+      if (style.display === "none" || style.visibility === "hidden" || Number(style.opacity) === 0) return [];
+      let { left, right, top, bottom } = el.getBoundingClientRect();
+      // Compare only the portions presented by scroll containers. A row below
+      // a table's scrollport can share coordinates with pagination outside it.
+      for (let parent = el.parentElement; parent && parent !== document.body; parent = parent.parentElement) {
+        const { overflowX, overflowY } = getComputedStyle(parent);
+        const clipX = /^(auto|scroll|hidden|clip)$/.test(overflowX);
+        const clipY = /^(auto|scroll|hidden|clip)$/.test(overflowY);
+        if (!clipX && !clipY) continue;
+        const rect = parent.getBoundingClientRect();
+        const x = rect.left + parent.clientLeft, y = rect.top + parent.clientTop;
+        if (clipX) { left = Math.max(left, x); right = Math.min(right, x + parent.clientWidth); }
+        if (clipY) { top = Math.max(top, y); bottom = Math.min(bottom, y + parent.clientHeight); }
+      }
+      return right - left > 1 && bottom - top > 1 ? [{ el, rect: { left, right, top, bottom } }] : [];
     });
 
     const collisions: string[] = [];
     for (let i = 0; i < controls.length; i += 1) {
       for (let j = i + 1; j < controls.length; j += 1) {
-        const a = controls[i], b = controls[j];
+        const { el: a, rect: ra } = controls[i], { el: b, rect: rb } = controls[j];
         // SegmentedTabs intentionally groups related filter tabs tightly together inside .pose-segments.
         const segA = a.closest(".pose-segments"), segB = b.closest(".pose-segments");
         if (segA && segA === segB) continue;
         if (a.contains(b) || b.contains(a)) continue;
 
-        const ra = a.getBoundingClientRect(), rb = b.getBoundingClientRect();
         const verticalOverlap = Math.min(ra.bottom, rb.bottom) - Math.max(ra.top, rb.top);
         const horizontalOverlap = Math.min(ra.right, rb.right) - Math.max(ra.left, rb.left);
         const horizontalGap = Math.max(rb.left - ra.right, ra.left - rb.right);

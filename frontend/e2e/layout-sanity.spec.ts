@@ -4,6 +4,7 @@ import { authPath, checkLayoutSanity, customers, roleApi } from "./helpers";
 const ROLES = ["mgr", "s01", "care", "data"] as const;
 const VIEWPORTS = [
   { name: "desktop-1440", width: 1440, height: 900 },
+  { name: "laptop-1100", width: 1100, height: 800 },
   { name: "mobile-375", width: 375, height: 812 },
 ] as const;
 
@@ -40,7 +41,7 @@ for (const role of ROLES) {
   test.describe(`layout sanity: ${role}`, () => {
     test.use({ storageState: authPath(role) });
 
-    test(`checks overflow and button spacing across routes at 1440px and 375px`, async ({ page }, testInfo) => {
+    test(`checks overflow and button spacing across routes at 1440px, 1100px and 375px`, async ({ page }, testInfo) => {
       const api = await roleApi(role);
       let firstCustomerId: string | null = null;
       try {
