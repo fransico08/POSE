@@ -280,9 +280,46 @@ class ConversationApiIntegrationTest extends FoundationTestSupport {
     }
 
     @Test
+    void messengerWebhookAuthenticatesExactUtf8Bytes() throws Exception {
+        messengerAccount();
+        String body = "{ \"object\":\"page\", \"entry\":[{\"id\":\"123456789012345\",\"messaging\":["
+                + "{\"sender\":{\"id\":\"qa-utf8\"},\"recipient\":{\"id\":\"123456789012345\"},"
+                + "\"timestamp\":1796270000000,\"message\":{\"mid\":\"utf8-fixture\",\"text\":\"Cà phê\"}}]}] }\n";
+        // Reference produced by .NET HMACSHA256 over these UTF-8 bytes, including the last newline.
+        String signature = "sha256=31e0681282297d072b084caabc0e298cda1d475536e9b4e722bcb87a4e5f69fa";
+        error(mvc.perform(MockMvcRequestBuilders.post("/api/v1/channels/messenger/webhook")
+                .contentType("application/json").content(body.stripTrailing().getBytes(StandardCharsets.UTF_8))
+                .header("X-Hub-Signature-256", signature)), 401, "CHANNEL_WEBHOOK_UNAUTHORIZED");
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM conversations WHERE channel_account_id=?",
+                Integer.class, MESSENGER_ACCOUNT)).isZero();
+
+        mvc.perform(MockMvcRequestBuilders.post("/api/v1/channels/messenger/webhook")
+                        .contentType("application/json").content(body.getBytes(StandardCharsets.UTF_8))
+                        .header("X-Hub-Signature-256", signature))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.accepted").value(1));
+    }
+
+    @Test
+    void messengerWebhookAcceptsSignedEmptyBatchWithoutCreatingConversations() throws Exception {
+        messengerAccount();
+        byte[] body = ("{\"object\":\"page\",\"entry\":[{\"id\":\"" + MESSENGER_PAGE_ID
+                + "\",\"messaging\":[]}]}").getBytes(StandardCharsets.UTF_8);
+        mvc.perform(MockMvcRequestBuilders.post("/api/v1/channels/messenger/webhook")
+                        .contentType("application/json").content(body)
+                        .header("X-Hub-Signature-256", messengerSignature(body)))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.accepted").value(0))
+                .andExpect(jsonPath("$.duplicates").value(0));
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM conversations WHERE channel_account_id=?",
+                Integer.class, MESSENGER_ACCOUNT)).isZero();
+    }
+
+    @Test
     void messengerWebhookRejectsBadSignatureWithoutWriting() throws Exception {
         messengerAccount();
         byte[] body = messengerPayload("messenger-mid-bad-signature", "Must not be stored", clock.instant().toEpochMilli());
+        error(mvc.perform(MockMvcRequestBuilders.post("/api/v1/channels/messenger/webhook")
+                .contentType("application/json").content(body)
+                .header("X-Hub-Signature-256", "sha256=invalid")), 401, "CHANNEL_WEBHOOK_UNAUTHORIZED");
         error(mvc.perform(MockMvcRequestBuilders.post("/api/v1/channels/messenger/webhook")
                 .contentType("application/json").content(body)
                 .header("X-Hub-Signature-256", "sha256=" + "0".repeat(64))), 401, "CHANNEL_WEBHOOK_UNAUTHORIZED");

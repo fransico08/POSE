@@ -4,6 +4,8 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.pose.backend.api.JsonInput;
 import com.pose.backend.audit.FoundationAuditRepository;
 import com.pose.backend.conversation.ConversationInteractionSessionService;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.core.env.Environment;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
@@ -25,6 +27,7 @@ import javax.crypto.spec.SecretKeySpec;
 
 @Service
 public class ChannelWebhookService {
+    private static final Logger log = LoggerFactory.getLogger(ChannelWebhookService.class);
     private static final int MAX_TEXT_LENGTH = 4000;
     private final JdbcTemplate jdbc;
     private final Environment environment;
@@ -229,6 +232,7 @@ public class ChannelWebhookService {
                 rs.getString("secret_ref"), rs.getObject("default_assignee_user_id", UUID.class)), pageId);
         if (accounts.isEmpty()) throw notConfigured();
         if (suppliedSignature == null || !suppliedSignature.matches("(?i)^sha256=[0-9a-f]{64}$")) {
+            log.warn("Messenger webhook signature rejected reason=SIGNATURE_FORMAT");
             throw unauthorized();
         }
 
@@ -244,7 +248,10 @@ public class ChannelWebhookService {
             }
         }
         if (configured.isEmpty()) throw notConfigured();
-        if (matches.isEmpty()) throw unauthorized();
+        if (matches.isEmpty()) {
+            log.warn("Messenger webhook signature rejected reason=HMAC_MISMATCH");
+            throw unauthorized();
+        }
         if (matches.size() != 1) {
             throw new ChannelWebhookException(503, "CHANNEL_WEBHOOK_AMBIGUOUS",
                     "Webhook đang có cấu hình kênh không duy nhất.");
