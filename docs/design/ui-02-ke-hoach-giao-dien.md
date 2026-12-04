@@ -90,17 +90,14 @@ Quyền thực tế trong phiên và availability từ API quyết định hiể
 
 Mở rộng StatCard, PageHeader, StatusPill, SegmentedTabs, Avatar và TodayWork. Dự kiến dùng chung PanelCard, ChannelChip, MessageBubble, IndustryBanner và bảng ánh xạ ngành. Giữ cuộn độc lập hộp thư theo QA-14/20, nhãn truy cập và nút cách nhau tối thiểu 8 px. Rủi ro gồm ảnh có vùng sáng, bucket KPI đa tiền tệ hoặc đa kênh, dữ liệu thiếu, lỗi mạng, focus khi chuyển hội thoại và thay đổi chiều cao tại 200% zoom. Ảnh cần kiểm thực tế trên dữ liệu demo; không coi kiểm tự động là chứng nhận WCAG.
 
-
 ## Tiến độ
 
-Ngày 02/12/2026, nhánh Tài.
+Tổng quan đã có ảnh ngành cho EDU, REA, TECH, LOG, CLI và minh họa bán lẻ RET. Bộ chọn kỳ điều khiển số liệu theo kỳ. E04 so sánh cùng kênh theo DEC-44. Các chỉ số ảnh chụp và phễu Lead ghi «Hiện tại». Trang có thẻ E02 nổi bật khi có số liệu, khung kênh tương tác, Việc hôm nay, cơ hội mở cập nhật gần đây và hội thoại mới nhất.
 
-Ưu tiên 1 (Tổng quan) đã xong về mã: ảnh ngành năm tổ chức, minh họa bán lẻ RET dùng chung `RetailArt`, nền gradient navy-amber cho mã khác, thẻ E02 nổi bật chỉ khi có dữ liệu, so sánh E04 theo kênh (tăng là xấu, có biểu tượng và chữ), khung Phễu Lead, Tương tác theo kênh, Việc hôm nay có icon, Cơ hội mở cập nhật gần đây, Hội thoại mới nhất dùng chung thẻ với Hộp thư, skeleton đúng hình khung và trạng thái rỗng. Khung cơ hội đặt tên «cập nhật gần đây» vì API sắp theo `updated_at` giảm dần, không sắp theo giá trị.
+Hộp thư đã có thẻ hội thoại, chip kênh dùng chung với Tổng quan, dấu phân cách ngày, bong bóng tin nhắn và khung Copilot. Avatar hội thoại lấy tên kênh vì API danh sách chưa có tên hồ sơ. Các vùng cuộn theo độ rộng phục vụ bố cục đã chốt ở QA-14 và QA-20.
 
-Ưu tiên 2 (Hộp thư) đã xong về mã: thẻ hội thoại có Avatar, chip kênh, xem trước tối đa hai dòng, thời gian tương đối kèm `title`, nhãn «Chờ phản hồi» nổi bật, viền trái cho thẻ đang chọn; bong bóng tin nhắn khách/nhân viên với dấu phân cách ngày; khối Copilot có nhãn AI; thẻ hồ sơ liên quan. Danh sách hội thoại chưa có tên hồ sơ nên Avatar lấy chữ cái của tên kênh.
+Hồ sơ 360 có thẻ đầu với Avatar và tiêu đề mục có icon. Các trang danh sách đã có đầu bảng dính trong vùng cuộn ở nơi dùng bảng, hàng hover, căn số và liên kết tên dễ nhận biết. Lead, Khách hàng, Cơ hội và Nhiệm vụ dùng Avatar người phụ trách. Các trạng thái rỗng có nút hành động khi đủ điều kiện thao tác.
 
-Ưu tiên 3–4 làm ở mức tinh chỉnh: thẻ đầu Hồ sơ 360 có Avatar, icon cho tiêu đề mục, nhấn amber cho khối Copilot; bảng danh sách có tiêu đề cột nền nhạt và tên in đậm. Menu trái giữ nguyên vì đã có vạch amber và nền chọn từ trước; không làm ô «Tổ chức» tùy chọn. Chưa thêm Avatar người phụ trách vào từng bảng danh sách và chưa đổi vị trí nút «Thêm …».
+Sau đóng băng mới xem xét trang chi tiết, form và trang lỗi. Menu và topbar giữ giao diện hiện có. Tên hồ sơ cho Avatar Hộp thư cần nguồn dữ liệu phù hợp nếu được đưa vào phạm vi sau này.
 
-Kiểm thử và ảnh trước/sau xem `docs/testing/ui-02-2026-12-02.md`.
-
-Ngày 03/12/2026: đã sửa lớp phủ dải chào (gradient, ảnh hiện rõ bên phải), thẻ KPI dài và bổ sung ảnh trước/sau. Chưa làm, để sau đóng băng: Avatar người phụ trách trong bảng Lead và Cơ hội, đầu bảng dính khi cuộn; các trang chi tiết, form và trang lỗi vẫn giữ giao diện cũ.
+Kết quả kiểm thử và bảng ảnh trước/sau ở [bằng chứng UI-02](../testing/ui-02-2026-12-02.md).
