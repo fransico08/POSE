@@ -1,0 +1,249 @@
+{
+  "scope": {
+    "goldRows": 197,
+    "predictionRows": 197,
+    "alignedUniqueIds": 197,
+    "goldSha256": "d6e0a82f177651d8a6825517ade8bf0a7a6767ff9ad8244148169cce21fbe51a",
+    "predictionSha256": "01bf66c517a1ca866ae5737acc96a79806ab4e78088bf254843c411e1062ec85",
+    "missingIntentPredictions": 12,
+    "missingSentimentPredictions": 14
+  },
+  "independentMetrics": {
+    "intent": {
+      "samples": 197,
+      "accuracy": 0.6954314720812182,
+      "coverage": 0.9390862944162437,
+      "macroF1": 0.651437101223953,
+      "classes": {
+        "ASK_INFO": {
+          "support": 68,
+          "predicted": 91,
+          "truePositive": 63,
+          "precision": 0.6923076923076923,
+          "recall": 0.9264705882352942,
+          "f1": 0.7924528301886793
+        },
+        "ASK_PRICE": {
+          "support": 35,
+          "predicted": 34,
+          "truePositive": 29,
+          "precision": 0.8529411764705882,
+          "recall": 0.8285714285714286,
+          "f1": 0.8405797101449276
+        },
+        "BOOKING": {
+          "support": 9,
+          "predicted": 6,
+          "truePositive": 5,
+          "precision": 0.8333333333333334,
+          "recall": 0.5555555555555556,
+          "f1": 0.6666666666666667
+        },
+        "COMPLAINT": {
+          "support": 8,
+          "predicted": 8,
+          "truePositive": 5,
+          "precision": 0.625,
+          "recall": 0.625,
+          "f1": 0.625
+        },
+        "OTHER": {
+          "support": 62,
+          "predicted": 25,
+          "truePositive": 24,
+          "precision": 0.96,
+          "recall": 0.3870967741935484,
+          "f1": 0.5517241379310344
+        },
+        "PURCHASE_READY": {
+          "support": 13,
+          "predicted": 12,
+          "truePositive": 9,
+          "precision": 0.75,
+          "recall": 0.6923076923076923,
+          "f1": 0.7199999999999999
+        },
+        "SUPPORT": {
+          "support": 2,
+          "predicted": 9,
+          "truePositive": 2,
+          "precision": 0.2222222222222222,
+          "recall": 1.0,
+          "f1": 0.3636363636363636
+        }
+      },
+      "confusion": {
+        "ASK_INFO": {
+          "ASK_INFO": 63,
+          "ASK_PRICE": 2,
+          "BOOKING": 0,
+          "COMPLAINT": 0,
+          "NO_PREDICTION": 0,
+          "OTHER": 0,
+          "PURCHASE_READY": 0,
+          "SUPPORT": 3
+        },
+        "ASK_PRICE": {
+          "ASK_INFO": 3,
+          "ASK_PRICE": 29,
+          "BOOKING": 0,
+          "COMPLAINT": 1,
+          "NO_PREDICTION": 1,
+          "OTHER": 1,
+          "PURCHASE_READY": 0,
+          "SUPPORT": 0
+        },
+        "BOOKING": {
+          "ASK_INFO": 2,
+          "ASK_PRICE": 0,
+          "BOOKING": 5,
+          "COMPLAINT": 0,
+          "NO_PREDICTION": 1,
+          "OTHER": 0,
+          "PURCHASE_READY": 1,
+          "SUPPORT": 0
+        },
+        "COMPLAINT": {
+          "ASK_INFO": 0,
+          "ASK_PRICE": 2,
+          "BOOKING": 0,
+          "COMPLAINT": 5,
+          "NO_PREDICTION": 1,
+          "OTHER": 0,
+          "PURCHASE_READY": 0,
+          "SUPPORT": 0
+        },
+        "OTHER": {
+          "ASK_INFO": 20,
+          "ASK_PRICE": 1,
+          "BOOKING": 0,
+          "COMPLAINT": 2,
+          "NO_PREDICTION": 9,
+          "OTHER": 24,
+          "PURCHASE_READY": 2,
+          "SUPPORT": 4
+        },
+        "PURCHASE_READY": {
+          "ASK_INFO": 3,
+          "ASK_PRICE": 0,
+          "BOOKING": 1,
+          "COMPLAINT": 0,
+          "NO_PREDICTION": 0,
+          "OTHER": 0,
+          "PURCHASE_READY": 9,
+          "SUPPORT": 0
+        },
+        "SUPPORT": {
+          "ASK_INFO": 0,
+          "ASK_PRICE": 0,
+          "BOOKING": 0,
+          "COMPLAINT": 0,
+          "NO_PREDICTION": 0,
+          "OTHER": 0,
+          "PURCHASE_READY": 0,
+          "SUPPORT": 2
+        }
+      }
+    },
+    "sentiment": {
+      "samples": 197,
+      "accuracy": 0.8426395939086294,
+      "coverage": 0.9289340101522843,
+      "macroF1": 0.7030163385002095,
+      "classes": {
+        "NEGATIVE": {
+          "support": 29,
+          "predicted": 33,
+          "truePositive": 25,
+          "precision": 0.7575757575757576,
+          "recall": 0.8620689655172413,
+          "f1": 0.8064516129032258
+        },
+        "NEUTRAL": {
+          "support": 166,
+          "predicted": 142,
+          "truePositive": 139,
+          "precision": 0.9788732394366197,
+          "recall": 0.8373493975903614,
+          "f1": 0.9025974025974026
+        },
+        "POSITIVE": {
+          "support": 2,
+          "predicted": 8,
+          "truePositive": 2,
+          "precision": 0.25,
+          "recall": 1.0,
+          "f1": 0.4
+        }
+      },
+      "confusion": {
+        "NEGATIVE": {
+          "NEGATIVE": 25,
+          "NEUTRAL": 3,
+          "NO_PREDICTION": 1,
+          "POSITIVE": 0
+        },
+        "NEUTRAL": {
+          "NEGATIVE": 8,
+          "NEUTRAL": 139,
+          "NO_PREDICTION": 13,
+          "POSITIVE": 6
+        },
+        "POSITIVE": {
+          "NEGATIVE": 0,
+          "NEUTRAL": 0,
+          "NO_PREDICTION": 0,
+          "POSITIVE": 2
+        }
+      }
+    }
+  },
+  "officialComparison": {
+    "intent": {
+      "accuracy": {
+        "independent": 0.6954314720812182,
+        "official": 0.6954314720812182,
+        "absoluteDifference": 0.0
+      },
+      "coverage": {
+        "independent": 0.9390862944162437,
+        "official": 0.9390862944162437,
+        "absoluteDifference": 0.0
+      },
+      "macroF1": {
+        "independent": 0.651437101223953,
+        "official": 0.651437101223953,
+        "absoluteDifference": 0.0
+      }
+    },
+    "sentiment": {
+      "accuracy": {
+        "independent": 0.8426395939086294,
+        "official": 0.8426395939086294,
+        "absoluteDifference": 0.0
+      },
+      "coverage": {
+        "independent": 0.9289340101522843,
+        "official": 0.9289340101522843,
+        "absoluteDifference": 0.0
+      },
+      "macroF1": {
+        "independent": 0.7030163385002095,
+        "official": 0.7030163385002095,
+        "absoluteDifference": 0.0
+      }
+    }
+  },
+  "otherErrors": {
+    "goldOther": 62,
+    "otherCorrect": 24,
+    "otherPredictedAskInfo": 20,
+    "otherMissing": 9,
+    "askInfoGoldPredictedOther": 0
+  },
+  "method": {
+    "missingPrediction": "Counts incorrect in accuracy; retained as NO_PREDICTION confusion column; excluded from coverage; not an F1 label.",
+    "macroF1": "Mean over labels present in gold, matching EvalMetrics.calculate at pinned commit.",
+    "confusionOrientation": "Rows are gold labels; columns are predicted labels."
+  }
+}
