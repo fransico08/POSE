@@ -80,8 +80,18 @@ Modular Monolith cho nghiệp vụ giao dịch, chia sáu tầng: tiếp nhận 
 - `data-service/`: chỗ dành cho Data Service (giai đoạn sau).
 - `database/`: migration, seed và tài liệu dữ liệu.
 - `automation/`: module `workflow-core` (outbox, idempotency, retry).
-- `deploy/`: dự kiến cho Docker Compose và cấu hình triển khai.
+- `deploy/`: Docker Compose local/demo (`docker-compose.yml`, `.env.example`, script `seed-v2.sh` và [Deploy README](deploy/README.md)).
 - `docs/`: SRS 2.0, business rules, authorization, Domain Class Diagram, architecture (gồm CRM.AI), API, decision log và test artefact.
+
+### Khởi động nhanh bằng Docker Compose (local/demo)
+
+```powershell
+Copy-Item deploy/.env.example deploy/.env   # điền POSE_DB_PASSWORD, POSE_JWT_SECRET_BASE64, POSE_DATA_PACKAGE_DIR
+docker compose -f deploy/docker-compose.yml --env-file deploy/.env up -d --build
+docker compose -f deploy/docker-compose.yml --env-file deploy/.env --profile seed run --rm seed; docker compose -f deploy/docker-compose.yml --env-file deploy/.env restart backend
+```
+
+Sau khi chạy xong, mở `http://localhost:13000/dang-nhap` (chi tiết cổng, tắt/xóa volume và bật AI xem [deploy/README.md](deploy/README.md)).
 
 ## CI (GitHub Actions)
 
