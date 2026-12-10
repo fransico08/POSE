@@ -281,3 +281,78 @@ export const updateChannelAccount = (
     { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) },
     { suppressForbiddenNavigation: true },
   );
+
+export type AiAdminStatus = {
+  enabled: boolean;
+  provider?: string | null;
+  remainingBudgetUsd?: number | null;
+};
+
+export type AiMetricCount = {
+  useCase: string;
+  status: string;
+  count: number;
+};
+
+export type AiMetricsResponse = {
+  start: string;
+  end: string;
+  counts: AiMetricCount[];
+  inputTokens: number;
+  outputTokens: number;
+  costEstimateUsd: number;
+  acceptanceRate: number | null;
+  latencyP50Ms: number | null;
+  latencyP95Ms: number | null;
+};
+
+export const AI_USE_CASE_LABELS: Record<string, string> = {
+  CUSTOMER_SUMMARY: "Tóm tắt Hồ sơ 360",
+  HANDOVER_BRIEF: "Hồ sơ bàn giao",
+  REPLY_DRAFT: "Bản nháp trả lời",
+  SIGNAL_EXTRACTION: "Trích xuất tín hiệu",
+};
+
+export const AI_STATUS_LABELS: Record<string, string> = {
+  SUCCEEDED: "Thành công",
+  FAILED: "Thất bại",
+  BLOCKED: "Bị chặn (hạn mức/chính sách)",
+  DISABLED: "Đang tắt",
+};
+
+export const AI_PROVIDER_LABELS: Record<string, string> = {
+  mock: "Mô phỏng (mock)",
+  claude: "Claude (Anthropic)",
+  anthropic: "Claude (Anthropic)",
+  gemini: "Gemini (Google)",
+};
+
+export function aiUseCaseLabel(useCase: string): string {
+  return AI_USE_CASE_LABELS[useCase] ?? useCase;
+}
+
+export function aiStatusLabel(status: string): string {
+  return AI_STATUS_LABELS[status] ?? status;
+}
+
+export function aiStatusTone(status: string): "success" | "danger" | "accent" | "default" {
+  if (status === "SUCCEEDED") return "success";
+  if (status === "FAILED") return "danger";
+  if (status === "BLOCKED") return "accent";
+  return "default";
+}
+
+export function aiProviderLabel(provider: string | null | undefined): string {
+  if (!provider) return "—";
+  return AI_PROVIDER_LABELS[provider.toLowerCase()] ?? provider;
+}
+
+export const getAiAdminStatus = () =>
+  api.request<AiAdminStatus>("/api/backend/ai/status", undefined, { suppressForbiddenNavigation: true });
+
+export const getAiMetrics = (startIso: string, endIso: string) => {
+  const params = new URLSearchParams({ start: startIso, end: endIso });
+  return api.request<AiMetricsResponse>(`/api/backend/ai/metrics?${params}`, undefined, {
+    suppressForbiddenNavigation: true,
+  });
+};

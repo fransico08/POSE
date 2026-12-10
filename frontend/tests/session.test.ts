@@ -103,10 +103,11 @@ describe("permissions and navigation", () => {
   it("uses permissions and any-of, never grants by role names", () => {
     expect(can(["ADMIN"], "identity.user.manage")).toBe(false);
     expect(can(["handover.approve"], ["handover.request", "handover.approve"])).toBe(true);
-    expect(implementedNavigation(["identity.user.manage"]).map(item => item.route)).toEqual(["/app"]);
+    expect(implementedNavigation(["identity.user.manage"]).map(item => item.route)).toEqual(["/app", "/app/nguoi-dung"]);
+    expect(implementedNavigation(["organization.team.manage"]).map(item => item.route)).toEqual(["/app"]);
     expect(permittedNavigation([])).toHaveLength(1);
     expect(permittedNavigation(["identity.user.manage"]).map(item => item.label)).toContain("Người dùng");
-    expect(navigation).toHaveLength(18); expect(navigation.every(item => !!item.icon)).toBe(true);
+    expect(navigation).toHaveLength(20); expect(navigation.every(item => !!item.icon)).toBe(true);
   });
 });
 describe("returnTo", () => {
