@@ -21,7 +21,7 @@ export const navigation: NavigationItem[] = [
   item("Yêu cầu hỗ trợ", "/app/ho-tro", LifebuoyIcon, ["support_request.manage", "support_request.escalation.handle"], ["UC-08", "UC-16"], "Chăm sóc"),
   item("Nhập dữ liệu", "/app/nhap-du-lieu", ArrowUpTrayIcon, ["import.prepare", "import.approve"], ["UC-18", "UC-19", "UC-20", "UC-21"], "Dữ liệu"),
   { ...item("Báo cáo", "/app/bao-cao", ChartBarIcon, ["dashboard.read"], [], "Dữ liệu"), implemented: true },
-  item("Người dùng", "/app/nguoi-dung", UserCircleIcon, ["identity.user.manage"], [], "Quản trị"),
+  { ...item("Người dùng", "/app/nguoi-dung", UserCircleIcon, ["identity.user.read", "identity.user.manage"], [], "Quản trị"), implemented: true },
   item("Nhóm", "/app/nhom", UserGroupIcon, ["organization.team.manage"], [], "Quản trị"),
   item("Vai trò & quyền", "/app/vai-tro", KeyIcon, ["identity.role.manage"], [], "Quản trị"),
   item("Nhật ký hệ thống", "/app/nhat-ky", DocumentMagnifyingGlassIcon, ["audit.read"], [], "Quản trị"),
