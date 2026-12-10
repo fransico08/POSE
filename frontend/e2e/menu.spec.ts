@@ -1,39 +1,41 @@
 import { expect, test } from "@playwright/test";
 import { authPath } from "./helpers";
 
-// W10: Đối chiếu roles-authorization-v1 §2–3, DEC-11/12/15 và /api/session/me
-// trên bản sao EDU cô lập ngày 05/11/2026; danh sách chưa triển khai luôn ẩn.
-const futureItems = ["Bàn giao khách hàng", "Yêu cầu hỗ trợ", "Nhập dữ liệu", "Người dùng", "Nhóm", "Vai trò & quyền", "Nhật ký hệ thống"];
+// W10 + DEC-48: Đối chiếu roles-authorization-v1 §2–3, DEC-11/12/15/48, V12/V13 và /api/session/me;
+// danh sách chưa triển khai luôn ẩn.
+const futureItems = ["Bàn giao khách hàng", "Yêu cầu hỗ trợ", "Nhập dữ liệu", "Nhóm"];
+const adminOnlyItems = ["Người dùng", "Vai trò & quyền", "Kênh hội thoại"];
+const allAdminItems = ["Người dùng", "Vai trò & quyền", "Nhật ký hệ thống", "Kênh hội thoại", "Quản trị AI"];
 const expectations: Record<string, { shown: string[]; hidden: string[] }> = {
-  // ADMIN: session có offering.manage, sales_assignment.manage, customer/lead/opportunity/interaction.read, task.manage, customer_360.read.
+  // ADMIN: có đầy đủ quyền nghiệp vụ và quản trị (identity.user.manage, identity.role.manage, audit.read, channel.manage, ai.admin, ai.metrics.read).
   admin: {
-    shown: ["Hội thoại", "Tổng quan", "Sản phẩm & dịch vụ", "Phân công sản phẩm", "Lead", "Khách hàng", "Cơ hội bán hàng", "Tương tác", "Nhiệm vụ", "Hồ sơ khách hàng 360"],
+    shown: ["Hội thoại", "Tổng quan", "Sản phẩm & dịch vụ", "Phân công sản phẩm", "Lead", "Khách hàng", "Cơ hội bán hàng", "Tương tác", "Nhiệm vụ", "Hồ sơ khách hàng 360", ...allAdminItems],
     hidden: [...futureItems],
   },
-  // MANAGER: session có cùng permission menu với ADMIN; phạm vi dữ liệu theo team quản lý.
+  // MANAGER: có audit.read; không có identity.user.manage, identity.role.manage, channel.manage, ai.admin/ai.metrics.read.
   mgr: {
-    shown: ["Hội thoại", "Tổng quan", "Sản phẩm & dịch vụ", "Phân công sản phẩm", "Lead", "Khách hàng", "Cơ hội bán hàng", "Tương tác", "Nhiệm vụ", "Hồ sơ khách hàng 360"],
-    hidden: [...futureItems],
+    shown: ["Hội thoại", "Tổng quan", "Sản phẩm & dịch vụ", "Phân công sản phẩm", "Lead", "Khách hàng", "Cơ hội bán hàng", "Tương tác", "Nhiệm vụ", "Hồ sơ khách hàng 360", "Nhật ký hệ thống"],
+    hidden: [...adminOnlyItems, "Quản trị AI", ...futureItems],
   },
-  // SALES_REP: session có offering.read, customer/lead/opportunity/interaction.read, task.manage, customer_360.read; không có sales_assignment.manage.
+  // SALES_REP: không có sales_assignment.manage và không có quyền quản trị.
   s01: {
     shown: ["Hội thoại", "Tổng quan", "Sản phẩm & dịch vụ", "Lead", "Khách hàng", "Cơ hội bán hàng", "Tương tác", "Nhiệm vụ", "Hồ sơ khách hàng 360"],
-    hidden: ["Phân công sản phẩm", ...futureItems],
+    hidden: ["Phân công sản phẩm", ...allAdminItems, ...futureItems],
   },
-  // SALES_REP + CUSTOMER_CARE: hợp permission hai role; session không có sales_assignment.manage.
+  // SALES_REP + CUSTOMER_CARE: hợp permission hai role; không có sales_assignment.manage và không có quyền quản trị.
   s02: {
     shown: ["Hội thoại", "Tổng quan", "Sản phẩm & dịch vụ", "Lead", "Khách hàng", "Cơ hội bán hàng", "Tương tác", "Nhiệm vụ", "Hồ sơ khách hàng 360"],
-    hidden: ["Phân công sản phẩm", ...futureItems],
+    hidden: ["Phân công sản phẩm", ...allAdminItems, ...futureItems],
   },
-  // CUSTOMER_CARE: session có customer/interaction.read, task.manage, customer_360.read; thiếu opportunity.read (DEC-12 F4, lệch ma trận và đã ghi FINDING).
+  // CUSTOMER_CARE: không có quyền quản trị.
   care: {
     shown: ["Hội thoại", "Tổng quan", "Khách hàng", "Tương tác", "Nhiệm vụ", "Hồ sơ khách hàng 360"],
-    hidden: ["Sản phẩm & dịch vụ", "Phân công sản phẩm", "Lead", "Cơ hội bán hàng", ...futureItems],
+    hidden: ["Sản phẩm & dịch vụ", "Phân công sản phẩm", "Lead", "Cơ hội bán hàng", ...allAdminItems, ...futureItems],
   },
-  // DATA_STAFF: session có interaction.read và customer_360.read, không có task.manage; danh sách Customer/Lead và Opportunity chưa có scope theo DEC-11/12/15.
+  // DATA_STAFF: có interaction.read, customer_360.read, audit.read, ai.metrics.read (V12); không có quyền quản trị khác.
   data: {
-    shown: ["Tổng quan", "Tương tác", "Hồ sơ khách hàng 360"],
-    hidden: ["Hội thoại", "Sản phẩm & dịch vụ", "Phân công sản phẩm", "Lead", "Khách hàng", "Cơ hội bán hàng", "Nhiệm vụ", ...futureItems],
+    shown: ["Tổng quan", "Tương tác", "Hồ sơ khách hàng 360", "Nhật ký hệ thống", "Quản trị AI"],
+    hidden: ["Hội thoại", "Sản phẩm & dịch vụ", "Phân công sản phẩm", "Lead", "Khách hàng", "Cơ hội bán hàng", "Nhiệm vụ", ...adminOnlyItems, ...futureItems],
   },
 };
 

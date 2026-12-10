@@ -136,20 +136,20 @@ beforeEach(() => {
 });
 
 describe("UserManagement", () => {
-  it("renders forbidden empty state with h1 when user lacks read permission", () => {
-    state.permissions = ["lead.read"];
+  it("renders forbidden empty state with h1 when user lacks identity.user.manage permission", () => {
+    state.permissions = ["identity.user.read", "lead.read"];
     renderUsers();
     expect(screen.getByRole("heading", { level: 1, name: "Bạn không có quyền truy cập" })).toBeVisible();
     expect(state.calls).toHaveLength(0);
   });
 
-  it("hides management actions for read-only users (e.g. Manager)", async () => {
-    state.permissions = ["identity.user.read"];
+  it("hides role-dependent actions when user has identity.user.manage without identity.role.manage", async () => {
+    state.permissions = ["identity.user.manage"];
     renderUsers();
     expect(await screen.findByText("Trần Minh Sales")).toBeVisible();
     expect(screen.queryByRole("button", { name: "Thêm người dùng" })).toBeNull();
-    expect(screen.queryByRole("button", { name: "Chỉnh sửa" })).toBeNull();
     expect(screen.queryByRole("button", { name: "Gán vai trò" })).toBeNull();
+    expect(screen.getAllByRole("button", { name: "Chỉnh sửa" }).length).toBeGreaterThan(0);
   });
 
   it("hides role assignment for self and requires confirmation before assigning roles", async () => {

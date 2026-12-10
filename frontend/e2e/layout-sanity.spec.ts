@@ -129,3 +129,49 @@ test.describe("layout sanity: redesigned overview", () => {
     }
   });
 });
+
+const ADMIN_ROUTES = [
+  { route: "/app/nguoi-dung", heading: "Người dùng", label: "Người dùng", allowed: ["admin"] },
+  { route: "/app/vai-tro", heading: "Vai trò & quyền", label: "Vai trò & quyền", allowed: ["admin"] },
+  { route: "/app/nhat-ky", heading: "Nhật ký hệ thống", label: "Nhật ký hệ thống", allowed: ["admin", "mgr"] },
+  { route: "/app/kenh", heading: "Kênh hội thoại", label: "Kênh hội thoại", allowed: ["admin"] },
+  { route: "/app/quan-tri-ai", heading: "Quản trị AI", label: "Quản trị AI", allowed: ["admin"] },
+] as const;
+
+for (const role of ["admin", "mgr", "s01"] as const) {
+  test.describe(`layout sanity: admin screens (${role})`, () => {
+    test.use({ storageState: authPath(role) });
+
+    test("enforces permissions, menu visibility, and clean layout across 1440/1100/375px", async ({ page }) => {
+      await page.setViewportSize({ width: 1440, height: 900 });
+      await page.goto("/app", { waitUntil: "domcontentloaded" });
+      await waitPageSettled(page);
+
+      const nav = page.locator("aside nav");
+      for (const entry of ADMIN_ROUTES) {
+        const isAllowed = (entry.allowed as readonly string[]).includes(role);
+        const navLink = nav.getByRole("link", { name: entry.label, exact: true });
+        if (isAllowed) {
+          await expect(navLink, `${role} should see "${entry.label}" in sidebar`).toBeVisible();
+        } else {
+          await expect(navLink, `${role} should NOT see "${entry.label}" in sidebar`).toHaveCount(0);
+        }
+      }
+
+      for (const viewport of VIEWPORTS) {
+        await page.setViewportSize({ width: viewport.width, height: viewport.height });
+        for (const entry of ADMIN_ROUTES) {
+          await page.goto(entry.route, { waitUntil: "domcontentloaded" });
+          await waitPageSettled(page);
+          const isAllowed = (entry.allowed as readonly string[]).includes(role);
+          const expectedHeading = isAllowed ? entry.heading : "Bạn không có quyền truy cập";
+          await expect(
+            page.getByRole("heading", { level: 1, name: expectedHeading }),
+            `${role} ${viewport.name} ${entry.route}`,
+          ).toBeVisible();
+          await checkLayoutSanity(page, `${role} ${viewport.name} ${entry.route}`);
+        }
+      }
+    });
+  });
+}

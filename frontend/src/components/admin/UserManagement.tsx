@@ -85,8 +85,8 @@ export function UserManagement() {
   const { user } = useSession();
   const queryClient = useQueryClient();
 
-  const canRead = can(user.permissions, ["identity.user.read", "identity.user.manage"]);
-  const canManageUsers = can(user.permissions, "identity.user.manage");
+  const canRead = can(user.permissions, "identity.user.manage");
+  const canManageUsers = canRead;
   const canManageRoles = can(user.permissions, "identity.role.manage");
   const canCreateUsers = canManageUsers && canManageRoles;
 
