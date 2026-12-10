@@ -1,0 +1,37 @@
+# Render Blueprint for POSE CRM Backend (demo online, DEC-47).
+# Secret values are marked sync: false and must be entered manually in the Render Dashboard.
+# Note on healthCheckPath: Backend does not include Spring Actuator and protects
+# /actuator/health with HTTP 401. Because Render HTTP health checks require 2xx/3xx,
+# healthCheckPath is omitted so Render verifies TCP port readiness on $PORT instead.
+
+services:
+  - type: web
+    name: pose-crm-backend
+    runtime: docker
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: .
+    region: singapore
+    plan: free
+    branch: Tài
+    autoDeploy: true
+    envVars:
+      - key: TZ
+        value: Asia/Ho_Chi_Minh
+      - key: JAVA_TOOL_OPTIONS
+        value: -XX:MaxRAMPercentage=70.0 -XX:InitialRAMPercentage=30.0 -XX:+UseSerialGC
+      - key: SPRING_DATASOURCE_HIKARI_MAXIMUM_POOL_SIZE
+        value: "5"
+      - key: POSE_AI_ENABLED
+        value: "false"
+      - key: POSE_AI_PROVIDER
+        value: mock
+      - key: POSE_WORKFLOW_WORKER_ENABLED
+        value: "false"
+      - key: POSE_DATABASE_URL
+        sync: false
+      - key: POSE_DATABASE_USERNAME
+        sync: false
+      - key: POSE_DATABASE_PASSWORD
+        sync: false
+      - key: POSE_JWT_SECRET_BASE64
+        sync: false
