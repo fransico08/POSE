@@ -494,12 +494,13 @@ Tài chọn `LOW`, `MEDIUM`, `HIGH`, `URGENT`; mặc định `MEDIUM`, không d�
 - **Dữ liệu và bảo mật:** Dữ liệu demo được nạp một lần từ gói V2 ngoài repo (`POSE_DATA_PACKAGE_DIR`) kèm kiểm tra SHA-256; không chứa secret hay mật khẩu trong repository (`deploy/.env` bị gitignore, chỉ commit `deploy/.env.example`).
 
 
-## DEC-47 — Deploy demo online (Vercel + Render + Supabase)
+## DEC-47 — Deploy demo online (Vercel + Render + Render Postgres)
 
-- **Ngày:** 11/12/2026 — **Owner:** Huỳnh Minh Tài — **Trạng thái:** Tài đã chốt.
-- **Quyết định:** Chuẩn bị triển khai bản demo online theo kiến trúc: Frontend Next.js trên **Vercel** (`Root Directory = frontend`), Backend Spring Boot trên **Render** (Docker qua `render.yaml`, gói Free, region `singapore`), và cơ sở dữ liệu dùng **Supabase `pose-crm-dev`** qua **session pooler** (DEC-08, `SPRING_DATASOURCE_HIKARI_MAXIMUM_POOL_SIZE=5`).
-- **Phạm vi và an toàn:** Chỉ dùng dữ liệu demo; **tắt AI** (`POSE_AI_ENABLED=false`, `POSE_AI_PROVIDER=mock`); **tắt workflow worker** mặc định (`POSE_WORKFLOW_WORKER_ENABLED=false`); không bật `baseline-on-migrate` trên production; không lưu secret, mật khẩu Supabase hay JWT secret trong repository (khai báo `sync: false` để người triển khai nhập trực tiếp trên dashboard).
-- **Ghi chú vận hành:** Không tạo tài khoản hay triển khai tự động bằng agent; mọi thao tác tạo service, nhập secret và tắt/xóa deploy do Tài trực tiếp thực hiện theo [docs/deploy-online.md](../deploy-online.md).
+- **Ngày:** 11/12/2026 — **Owner:** Huỳnh Minh Tài — **Trạng thái:** Tài đã chốt (cập nhật 11/12/2026).
+- **Quyết định:** Triển khai bản demo online theo kiến trúc: Frontend Next.js trên **Vercel** (`Root Directory = frontend`), Backend Spring Boot trên **Render** (Docker qua `render.yaml`, gói Free, region `singapore`), và cơ sở dữ liệu dùng **Render Postgres gói Free** (`pose-crm-db`, PostgreSQL 18, region `singapore`, hết hạn sau 30 ngày — đủ tới nghiệm thu W18).
+- **Lý do chuyển từ Supabase sang Render Postgres (cập nhật 11/12/2026):** Đã kiểm chứng thực tế từ Render Free, mọi kết nối tới Supabase pooler (`aws-0-ap-southeast-1`, cả cổng `5432` và `6543`, `sslmode=require`) đều lỗi `SSL error: Remote host terminated the handshake`, trong khi cùng driver `pgjdbc 42.7.11` + JDK 21 chạy từ máy local bắt tay SSL bình thường. Supabase `pose-crm-dev` vẫn giữ nguyên cho nhóm dùng theo DEC-08.
+- **Phạm vi và an toàn:** Chỉ dùng dữ liệu demo nạp từ gói V2 ngoài repo qua `deploy/scripts/seed-render.ps1`; **tắt AI** (`POSE_AI_ENABLED=false`, `POSE_AI_PROVIDER=mock`); **tắt workflow worker** mặc định (`POSE_WORKFLOW_WORKER_ENABLED=false`); bật `SPRING_FLYWAY_BASELINE_ON_MIGRATE=true` (`BASELINE_VERSION=1`) để tự áp V2..V18 sau khi nạp gói V2; không lưu secret trong repository (`POSE_JWT_SECRET_BASE64` đặt `sync: false`, thông tin DB nối tự động qua `fromDatabase`).
+- **Ghi chú vận hành:** Không tạo tài khoản hay triển khai tự động bằng agent; mọi thao tác tạo service, nạp seed, thu hẹp `ipAllowList` và tắt/xóa deploy do Tài trực tiếp thực hiện theo [docs/deploy-online.md](../deploy-online.md).
 
 
 
