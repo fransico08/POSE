@@ -75,6 +75,37 @@ jobs:
           POSE_AI_PROVIDER: "mock"
         run: mvn -B -pl backend -am test
 
+      - name: Annotate Surefire test failures
+        if: failure()
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import glob, re
+
+          for path in sorted(glob.glob("backend/target/surefire-reports/*.txt")):
+              with open(path, encoding="utf-8", errors="replace") as f:
+                  lines = f.read().splitlines()
+              i = 0
+              while i < len(lines):
+                  m = re.match(r"^(.+?)\s+--\s+Time elapsed:.*<<<\s+(FAILURE|ERROR)!", lines[i])
+                  if m:
+                      title = m.group(1).strip()
+                      details = []
+                      i += 1
+                      while i < len(lines) and not lines[i].startswith("\tat ") and not re.match(r"^.+?\s+--\s+Time elapsed:", lines[i]):
+                          stripped = lines[i].strip()
+                          if stripped:
+                              details.append(stripped)
+                          if len(" ".join(details)) >= 300:
+                              break
+                          i += 1
+                      msg = " ".join(details)[:300] if details else f"Test {m.group(2).lower()}"
+                      msg = msg.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
+                      print(f"::error title={title}::{msg}")
+                  else:
+                      i += 1
+          PY
+
   backend-postgres:
     name: Backend (PostgreSQL 18 tests)
     runs-on: ubuntu-latest
@@ -119,3 +150,34 @@ jobs:
           POSE_AI_ENABLED: "false"
           POSE_AI_PROVIDER: "mock"
         run: mvn -B -pl backend -am -Dlogging.level.root=ERROR -Dspring.main.banner-mode=off test
+
+      - name: Annotate Surefire test failures
+        if: failure()
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import glob, re
+
+          for path in sorted(glob.glob("backend/target/surefire-reports/*.txt")):
+              with open(path, encoding="utf-8", errors="replace") as f:
+                  lines = f.read().splitlines()
+              i = 0
+              while i < len(lines):
+                  m = re.match(r"^(.+?)\s+--\s+Time elapsed:.*<<<\s+(FAILURE|ERROR)!", lines[i])
+                  if m:
+                      title = m.group(1).strip()
+                      details = []
+                      i += 1
+                      while i < len(lines) and not lines[i].startswith("\tat ") and not re.match(r"^.+?\s+--\s+Time elapsed:", lines[i]):
+                          stripped = lines[i].strip()
+                          if stripped:
+                              details.append(stripped)
+                          if len(" ".join(details)) >= 300:
+                              break
+                          i += 1
+                      msg = " ".join(details)[:300] if details else f"Test {m.group(2).lower()}"
+                      msg = msg.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
+                      print(f"::error title={title}::{msg}")
+                  else:
+                      i += 1
+          PY
