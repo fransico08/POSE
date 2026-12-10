@@ -184,6 +184,12 @@ export const AUDIT_ACTION_LABELS: Record<string, string> = {
   COMPLETED: "Hoàn thành",
   CANCEL: "Hủy",
   CANCELLED: "Hủy",
+  TASK_CREATED: "Tạo nhiệm vụ",
+  TASK_UPDATED: "Cập nhật nhiệm vụ",
+  TASK_COMPLETED: "Hoàn thành nhiệm vụ",
+  TASK_CANCELLED: "Hủy nhiệm vụ",
+  INTERACTION_CREATED: "Tạo tương tác",
+  INTERACTION_UPDATED: "Cập nhật tương tác",
 };
 
 export function auditEntityLabel(entityType: string): string {
@@ -246,7 +252,7 @@ export function channelStatusTone(status: string): "success" | "accent" | "defau
 
 export function maskSecretRef(secretRef: string | null | undefined): string {
   if (!secretRef || !secretRef.trim()) return "Chưa cấu hình";
-  return "•••••••• (biến môi trường)";
+  return "•••••••• (ENV)";
 }
 
 export const getChannelAccounts = () =>

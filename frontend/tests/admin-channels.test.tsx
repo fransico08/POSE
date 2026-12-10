@@ -128,7 +128,7 @@ describe("ChannelAccounts", () => {
     const table = screen.getByRole("table");
     expect(within(table).getByText("Đội Chăm sóc EDU")).toBeVisible();
     expect(within(table).getByText("Phạm Thu Care")).toBeVisible();
-    expect(within(table).getByText("•••••••• (biến môi trường)")).toBeVisible();
+    expect(within(table).getByText("•••••••• (ENV)")).toBeVisible();
     expect(screen.queryByText("POSE_TELEGRAM_EDU_SECRET_REF")).toBeNull();
 
     fireEvent.click(screen.getByRole("button", { name: "Chỉnh sửa" }));
