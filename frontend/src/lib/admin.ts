@@ -112,3 +112,32 @@ export const getRoles = () =>
 
 export const getTeams = () =>
   api.request<AdminPage<TeamSummary>>("/api/backend/teams?page=0&size=100", undefined, { suppressForbiddenNavigation: true });
+
+export const getPermissions = () =>
+  api.request<PermissionSummary[]>("/api/backend/permissions", undefined, { suppressForbiddenNavigation: true });
+
+export const getRolePermissions = (roleCode: string) =>
+  api.request<string[]>(`/api/backend/roles/${encodeURIComponent(roleCode)}/permissions`, undefined, {
+    suppressForbiddenNavigation: true,
+  });
+
+export const updateRolePermissions = (roleCode: string, permissionCodes: string[]) =>
+  api.request<string[]>(
+    `/api/backend/roles/${encodeURIComponent(roleCode)}/permissions`,
+    { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ permissionCodes }) },
+    { suppressForbiddenNavigation: true },
+  );
+
+export function permissionGroupLabel(code: string): string {
+  const prefix = code.split(".")[0];
+  if (prefix === "identity") return "Danh tính & phân quyền";
+  if (prefix === "organization") return "Tổ chức & nhóm";
+  if (prefix === "offering" || prefix === "sales_assignment") return "Sản phẩm & phân công";
+  if (["lead", "customer", "opportunity", "interaction", "task", "handover", "customer_360", "support_request"].includes(prefix)) {
+    return "CRM cốt lõi";
+  }
+  if (prefix === "conversation" || prefix === "channel") return "Hội thoại & kênh";
+  if (prefix === "ai") return "Trợ lý & quản trị AI";
+  if (prefix === "dashboard" || prefix === "audit" || prefix === "import") return "Báo cáo, nhật ký & dữ liệu";
+  return "Khác";
+}
