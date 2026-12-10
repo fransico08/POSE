@@ -7,19 +7,20 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.datasource.DriverManagerDataSource;
 
 import java.math.BigDecimal;
-import java.sql.Timestamp;
-import java.time.Instant;
 import java.time.LocalDate;
+import java.time.OffsetDateTime;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.*;
 
 class OpportunityLinesMigrationTest {
     @Test void legacyOpportunitiesAreBackfilledAndTenantAndLineConstraintsApply() {
-        var ds = new DriverManagerDataSource("jdbc:h2:mem:opportunity" + UUID.randomUUID() + ";MODE=PostgreSQL;DB_CLOSE_DELAY=-1", "sa", "");
+        var ds = new DriverManagerDataSource(
+                "jdbc:h2:mem:opportunity" + UUID.randomUUID() + ";MODE=PostgreSQL;DB_CLOSE_DELAY=-1;INIT=SET TIME ZONE 'Asia/Ho_Chi_Minh'",
+                "sa", "");
         Flyway.configure().dataSource(ds).locations("classpath:db/auth-test-baseline", "classpath:db/migration").target("9").load().migrate();
         var jdbc = new JdbcTemplate(ds);
-        Timestamp now = Timestamp.from(Instant.parse("2026-11-02T18:30:00Z"));
+        OffsetDateTime now = OffsetDateTime.parse("2026-11-02T18:30:00Z");
         UUID org = UUID.randomUUID(), other = UUID.randomUUID(), user = UUID.randomUUID();
         UUID category = UUID.randomUUID(), otherCategory = UUID.randomUUID(), offering = UUID.randomUUID(), otherOffering = UUID.randomUUID();
         UUID customer = UUID.randomUUID(), won = UUID.randomUUID(), open = UUID.randomUUID();
