@@ -100,4 +100,6 @@ Hồ sơ 360 có thẻ đầu với Avatar và tiêu đề mục có icon. Các 
 
 Sau đóng băng mới xem xét trang chi tiết, form và trang lỗi. Menu và topbar giữ giao diện hiện có. Tên hồ sơ cho Avatar Hộp thư cần nguồn dữ liệu phù hợp nếu được đưa vào phạm vi sau này.
 
+Nhóm giao diện quản trị (DEC-48) đã bổ sung 5 màn hình theo hệ thiết kế UI-02 và quyền từ `/auth/me`: Người dùng (`/app/nguoi-dung`), Vai trò & quyền (`/app/vai-tro`), Nhật ký hệ thống (`/app/nhat-ky`), Kênh hội thoại (`/app/kenh`) và Quản trị AI (`/app/quan-tri-ai`). Màn hình Nhóm (`/app/nhom`) và giám sát Workflow chưa triển khai do chưa có endpoint quản trị tương ứng; Quản trị AI hiện dùng API tổng hợp `/ai/status` và `/ai/metrics` (chưa có endpoint danh sách từng lượt gọi `GET /api/v1/ai/invocations`).
+
 Kết quả kiểm thử và bảng ảnh trước/sau ở [bằng chứng UI-02](../testing/ui-02-2026-12-02.md).
