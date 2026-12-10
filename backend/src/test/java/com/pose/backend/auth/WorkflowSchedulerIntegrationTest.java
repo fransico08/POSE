@@ -2,6 +2,7 @@ package com.pose.backend.auth;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.context.TestPropertySource;
 
 import java.util.Map;
@@ -17,6 +18,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
         "pose.workflow.worker.interval-ms=2000",
         "pose.workflow.worker.max-retry=3"
 })
+@DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_CLASS)
 class WorkflowSchedulerIntegrationTest extends FoundationTestSupport {
     private static final UUID CATEGORY = id(1901);
     private static final UUID OFFERING = id(1902);

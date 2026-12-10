@@ -107,7 +107,8 @@ public final class WorkflowCrashWorkerMain {
                     3);
             int processed = processor.processPendingBatch(10);
             if (!enteredTransaction.get()) {
-                System.err.println("WORKER_EXITED_WITHOUT_TRANSACTION processed=" + processed);
+                System.err.println("WORKER_EXITED_WITHOUT_TRANSACTION processed=" + processed + " clock=" + clock.instant());
+                logDiagnostics(dataSource);
                 System.err.flush();
                 System.exit(3);
             }
@@ -115,6 +116,31 @@ public final class WorkflowCrashWorkerMain {
             failure.printStackTrace(System.err);
             System.err.flush();
             System.exit(2);
+        }
+    }
+
+    private static void logDiagnostics(PGSimpleDataSource dataSource) {
+        try (var connection = dataSource.getConnection()) {
+            StringBuilder outboxSummary = new StringBuilder();
+            try (PreparedStatement ps = connection.prepareStatement(
+                    "SELECT event_type, delivery_status, count(*), max(last_error) FROM outbox_events GROUP BY event_type, delivery_status ORDER BY event_type, delivery_status");
+                 var rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    if (!outboxSummary.isEmpty()) outboxSummary.append("; ");
+                    outboxSummary.append(rs.getString(1)).append('/')
+                            .append(rs.getString(2)).append('=').append(rs.getInt(3));
+                    if (rs.getString(4) != null) outboxSummary.append(" lastError=").append(rs.getString(4));
+                }
+            }
+            int locks = 0;
+            try (PreparedStatement ps = connection.prepareStatement(
+                    "SELECT count(*) FROM pg_locks WHERE relation = 'outbox_events'::regclass AND granted");
+                 var rs = ps.executeQuery()) {
+                if (rs.next()) locks = rs.getInt(1);
+            }
+            System.err.println("DIAGNOSTICS outbox=[" + outboxSummary + "] outboxLocks=" + locks);
+        } catch (Exception ignored) {
+            // Best-effort diagnostics only.
         }
     }
 
