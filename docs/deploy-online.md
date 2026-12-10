@@ -1,41 +1,21 @@
 # Hướng dẫn deploy bản demo online POSE CRM (DEC-47)
 
-Tài liệu này hướng dẫn từng bước triển khai bản **demo online** của POSE CRM theo [DEC-47](meetings/decision-log.md#dec-47--deploy-demo-online-vercel--render--supabase):
+Tài liệu này hướng dẫn từng bước triển khai bản **demo online** của POSE CRM theo [DEC-47](meetings/decision-log.md#dec-47--deploy-demo-online-vercel--render--render-postgres):
 
 - **Frontend:** Vercel (Next.js App Router, `Root Directory = frontend`).
-- **Backend:** Render (Web Service chạy Docker qua [`render.yaml`](../render.yaml), gói `free`, region `singapore`).
-- **Database:** Supabase `pose-crm-dev` qua **Session pooler** (DEC-08).
-- **Trạng thái tính năng:** Chỉ dữ liệu demo; **AI tắt** (`POSE_AI_ENABLED=false`, `POSE_AI_PROVIDER=mock`); **Workflow worker tắt** (`POSE_WORKFLOW_WORKER_ENABLED=false`).
+- **Backend:** Render Web Service chạy Docker qua [`render.yaml`](../render.yaml) (gói `free`, region `singapore`).
+- **Database:** **Render Postgres gói `free`** (`pose-crm-db`, PostgreSQL 18, region `singapore`, tự động nối với backend qua `fromDatabase`).
+  - *Lý do dùng Render Postgres thay cho Supabase trên bản online:* đã kiểm chứng từ Render Free, mọi kết nối tới Supabase pooler (`aws-0-ap-southeast-1`, cả cổng `5432` và `6543`, `sslmode=require`) đều lỗi `SSL error: Remote host terminated the handshake`. Supabase `pose-crm-dev` vẫn được giữ nguyên cho nhóm theo DEC-08.
+- **Trạng thái tính năng:** Chỉ dữ liệu demo nạp từ gói V2; **AI tắt** (`POSE_AI_ENABLED=false`, `POSE_AI_PROVIDER=mock`); **Workflow worker tắt** (`POSE_WORKFLOW_WORKER_ENABLED=false`).
 
 > [!IMPORTANT]
-> Không lưu mật khẩu Supabase, `POSE_JWT_SECRET_BASE64` hay mật khẩu tài khoản demo vào Git, log, ảnh chụp hoặc chat. Chỉ nhập trực tiếp vào trang cấu hình Environment Variables của Render và Vercel.
+> Không lưu External Database URL, mật khẩu DB, `POSE_JWT_SECRET_BASE64` hay mật khẩu tài khoản demo vào Git, log, ảnh chụp hoặc chat.
 
 ---
 
-## Bước 1 — Chuẩn bị Supabase (`pose-crm-dev`)
+## Bước 1 — Sinh khóa `POSE_JWT_SECRET_BASE64`
 
-1. Đăng nhập [Supabase Dashboard](https://supabase.com/dashboard) và mở project `pose-crm-dev` (nếu project đang ở trạng thái tạm dừng sau 7 ngày không hoạt động, bấm **Restore project** và chờ sẵn sàng).
-2. Mở **Connect** → chọn **Session pooler** (cổng `5432`, **không** dùng Transaction pooler `6543` và không dùng direct connection chỉ có IPv6):
-   - Lấy host dạng `aws-0-ap-southeast-1.pooler.supabase.com` (hoặc host pooler thực tế của project).
-   - Lấy user dạng `postgres.<project-ref>`.
-   - Chuỗi JDBC để dán vào Render (`POSE_DATABASE_URL`):
-     ```text
-     jdbc:postgresql://<session-pooler-host>:5432/postgres?sslmode=require
-     ```
-   - `POSE_DATABASE_USERNAME`: `postgres.<project-ref>`
-   - `POSE_DATABASE_PASSWORD`: mật khẩu DB của project (lấy từ password manager của Tài).
-3. **Kiểm tra phiên bản Flyway trước khi trỏ backend mới lên Supabase:**
-   - Trong `render.yaml`, `SPRING_FLYWAY_BASELINE_ON_MIGRATE` **không bật** (giữ mặc định `false` cho production).
-   - Trước khi khởi chạy backend trên Render, kiểm tra `SELECT version, description, success FROM flyway_schema_history ORDER BY installed_rank DESC LIMIT 5;` trên Supabase:
-     - Nếu đã ở **V18**: không có migration mới nào sẽ chạy.
-     - Nếu thấp hơn **V18**: sao lưu trước bằng `pg_dump` (ngoài repo) theo quy trình DEC-08 trong [backend/README.md](../backend/README.md#supabase-database-dùng-chung-dec-08) trước khi cho backend tự áp các migration còn thiếu lên V18.
-   - `render.yaml` đã đặt sẵn `SPRING_DATASOURCE_HIKARI_MAXIMUM_POOL_SIZE=5` để tránh vượt giới hạn 15 kết nối của Session pooler (`EMAXCONNSESSION`).
-
----
-
-## Bước 2 — Sinh khóa `POSE_JWT_SECRET_BASE64`
-
-Sinh một khóa ngẫu nhiên mới (tối thiểu 32 byte, khuyến nghị 48 byte) ngay trên máy cục bộ và chỉ dán vào Render Dashboard:
+Sinh một khóa ngẫu nhiên mới (48 byte Base64) ngay trên máy cục bộ để dán vào Render:
 
 - **Windows PowerShell:**
   ```powershell
@@ -48,87 +28,94 @@ Sinh một khóa ngẫu nhiên mới (tối thiểu 32 byte, khuyến nghị 48 
 
 ---
 
-## Bước 3 — Tạo Backend Web Service trên Render
+## Bước 2 — Tạo Render Postgres + Backend bằng Blueprint (`render.yaml`)
 
-1. Đăng nhập [Render Dashboard](https://dashboard.render.com) → chọn **New +** → **Blueprint**.
-2. Kết nối repository GitHub của POSE CRM và chọn nhánh **`Tài`** (trùng `branch: Tài` trong [`render.yaml`](../render.yaml); có thể đổi sang `main` sau khi gộp nhánh).
-3. Render sẽ tự đọc [`render.yaml`](../render.yaml) với cấu hình:
-   - Runtime: `docker`, `dockerfilePath: ./backend/Dockerfile`, `dockerContext: .`
-   - Region: `singapore`, Plan: `free`
-   - Tự động đặt:
-     - `TZ=Asia/Ho_Chi_Minh`
-     - `JAVA_TOOL_OPTIONS=-XX:MaxRAMPercentage=70.0 -XX:InitialRAMPercentage=30.0 -XX:+UseSerialGC` (phù hợp RAM 512 MB gói Free)
-     - `SPRING_DATASOURCE_HIKARI_MAXIMUM_POOL_SIZE=5`
-     - `POSE_AI_ENABLED=false`, `POSE_AI_PROVIDER=mock`, `POSE_WORKFLOW_WORKER_ENABLED=false`
-   - `server.port=${PORT:8080}` đã có sẵn trong `application.yml`, backend tự lắng nghe cổng `PORT` do Render cấp.
-   - *Lưu ý healthcheck:* Backend chưa tích hợp Spring Actuator và bảo vệ `/actuator/health` bằng HTTP `401`; vì Render yêu cầu mã `2xx`/`3xx` cho HTTP healthcheck, `render.yaml` bỏ qua `healthCheckPath` để Render kiểm tra trạng thái cổng TCP `$PORT` (Tomcat mở cổng sau khi Spring và Flyway khởi động xong).
-4. Nhập 4 biến bí mật (`sync: false`) trong giao diện Render:
-   - `POSE_DATABASE_URL`
-   - `POSE_DATABASE_USERNAME`
-   - `POSE_DATABASE_PASSWORD`
-   - `POSE_JWT_SECRET_BASE64`
-5. Bấm **Apply** và chờ build Docker + khởi động (lần đầu thường mất 5–10 phút). Khi hoàn tất, ghi lại URL HTTPS của backend, ví dụ: `https://pose-crm-backend.onrender.com`.
-6. Kiểm tra nhanh backend đã lên: mở `https://<render-host>/actuator/health` — nhận HTTP **`401`** (JSON lỗi chưa xác thực) là backend đã chạy bình thường.
+1. Đẩy nhánh `Tài` lên GitHub (nếu chưa đẩy).
+2. Đăng nhập [Render Dashboard](https://dashboard.render.com) → chọn **New +** → **Blueprint**.
+3. Kết nối repository POSE CRM và chọn nhánh **`Tài`** (trùng `branch: Tài` trong [`render.yaml`](../render.yaml); có thể đổi sang `main` sau khi gộp nhánh).
+4. Render sẽ tạo đồng thời 2 tài nguyên:
+   - **`pose-crm-db`** (Render Postgres `free`, PostgreSQL 18, region `singapore`, `ipAllowList` tạm mở `0.0.0.0/0` để nạp seed).
+   - **`pose-crm-backend`** (Docker `./backend/Dockerfile`, region `singapore`, gói `free`):
+     - `POSE_DB_HOST`, `POSE_DB_PORT`, `POSE_DB_NAME`, `POSE_DATABASE_USERNAME`, `POSE_DATABASE_PASSWORD` được nối tự động từ `pose-crm-db` qua `fromDatabase`; `/app/entrypoint.sh` tự dựng `POSE_DATABASE_URL` dạng JDBC nên **không cần nhập tay thông tin DB**.
+     - `JAVA_TOOL_OPTIONS=-XX:MaxRAMPercentage=70.0 -XX:InitialRAMPercentage=30.0 -XX:+UseSerialGC` (phù hợp RAM 512 MB gói Free).
+     - `SPRING_DATASOURCE_HIKARI_MAXIMUM_POOL_SIZE=5`, `SPRING_FLYWAY_BASELINE_ON_MIGRATE=true`, `SPRING_FLYWAY_BASELINE_VERSION=1`.
+     - `POSE_AI_ENABLED=false`, `POSE_AI_PROVIDER=mock`, `POSE_WORKFLOW_WORKER_ENABLED=false`.
+     - *Lưu ý healthcheck:* backend chưa cài Spring Actuator và trả `401` tại `/actuator/health`, nên `render.yaml` bỏ `healthCheckPath` để Render kiểm tra cổng TCP `$PORT`.
+5. Nhập **1 biến bí mật duy nhất** (`sync: false`) trong giao diện Blueprint:
+   - `POSE_JWT_SECRET_BASE64`: dán khóa vừa sinh ở Bước 1.
+6. Bấm **Apply** và chờ `pose-crm-db` sẵn sàng + `pose-crm-backend` build xong (lần đầu ~5–10 phút). Ghi lại URL HTTPS của backend, ví dụ `https://pose-crm-backend.onrender.com`.
 
 ---
 
-## Bước 4 — Tạo Frontend Project trên Vercel
+## Bước 3 — Nạp gói dữ liệu V2 từ máy Tài (`seed-render.ps1`)
 
-Không cần file `frontend/vercel.json`; cấu hình trực tiếp trên Vercel Dashboard:
+Gói V2 (`POSE_CRM_DB_v2_FINAL.backup`, 6 tổ chức, 36 tài khoản demo) nằm ngoài repo tại `D:\POSE-data\POSE_CRM_DATA_V2_FINAL`.
+
+1. Trong Render Dashboard, mở **`pose-crm-db`** → mục **Connect** → **External** → sao chép **External Database URL** (dạng `postgresql://...@<host>.render.com/...`).
+2. Từ thư mục gốc `D:\POSE` trên Windows PowerShell 5.1, chạy:
+   ```powershell
+   powershell.exe -NoProfile -File .\deploy\scripts\seed-render.ps1
+   ```
+   - Script yêu cầu nhập **External Database URL** qua ô ẩn (`Read-Host -AsSecureString`, không hiện ra màn hình và không lưu vào lịch sử lệnh).
+   - Script tự kiểm **SHA-256** gói V2, **chỉ chấp nhận host `*.render.com`** (chặn localhost, cổng 5432 cục bộ và Supabase), từ chối ghi đè nếu `organizations` đã có dữ liệu, reset schema `public` rỗng (nếu backend vừa khởi động trước đó), chạy `pg_restore --no-owner --no-privileges --exit-on-error`, rồi chạy `verify_v2.sql` và `database/verify-foundation-v2.sql`.
+3. **Thu hẹp `ipAllowList` ngay sau khi nạp xong (khuyến nghị bảo mật):**
+   - Trong Render Dashboard → **`pose-crm-db`** → **Networking** → **Access Control**, xóa dòng `0.0.0.0/0` (hoặc thu hẹp về IP của Tài). Kết nối nội bộ từ `pose-crm-backend` tới `pose-crm-db` vẫn hoạt động bình thường khi danh sách IP ngoài rỗng.
+
+---
+
+## Bước 4 — Khởi động lại Backend và xác nhận Flyway V18
+
+1. Trong Render Dashboard → **`pose-crm-backend`** → **Manual Deploy** → **Restart** (hoặc **Restart service**).
+2. Mở tab **Logs** của `pose-crm-backend` và xác nhận Flyway tự baseline version `1` rồi áp đủ migration lên **`V18`**:
+   - Tìm dòng `Successfully applied ... migrations to schema "public", now at version v18` và `Started PoseBackendApplication`.
+3. Kiểm tra nhanh bằng trình duyệt: mở `https://<render-host>/actuator/health` → nhận HTTP **`401`** là backend đã lên bình thường.
+
+---
+
+## Bước 5 — Tạo Frontend Project trên Vercel
+
+Không cần `frontend/vercel.json`; cấu hình trực tiếp trên Vercel Dashboard:
 
 1. Đăng nhập [Vercel Dashboard](https://vercel.com/dashboard) → **Add New…** → **Project** → import repository POSE CRM.
 2. Cấu hình:
-   - **Framework Preset:** Next.js (tự nhận diện).
-   - **Root Directory:** bấm **Edit** và chọn **`frontend`**.
+   - **Framework Preset:** Next.js.
+   - **Root Directory:** bấm **Edit** → chọn **`frontend`**.
    - **Production Branch:** `Tài` (hoặc `main` sau khi gộp).
-3. Thêm **Environment Variables** (chỉ phía server, không dùng tiền tố `NEXT_PUBLIC_`):
-   - `BACKEND_URL`: URL HTTPS của Render ở Bước 3, ví dụ `https://pose-crm-backend.onrender.com` (không có dấu `/` ở cuối).
-   - `SITE_URL`: URL HTTPS của dự án Vercel, ví dụ `https://pose-crm.vercel.app` (để `canonical`, Open Graph, `robots.txt` và `sitemap.xml` dùng đúng domain thật).
-   - *Lưu ý:* Frontend gọi backend 100% qua Next.js BFF (`/api/session/*`, `/api/backend/*`), nên **không cần cấu hình CORS** trên backend. Cookie phiên (`pose_at`, `pose_rt`, `pose_session_present`) tự động dùng `HttpOnly; SameSite=Strict; Secure` khi `NODE_ENV=production`.
-4. Bấm **Deploy**. Nếu ở lần deploy đầu chưa biết chính xác domain Vercel, cập nhật `SITE_URL` sau khi có URL rồi chọn **Redeploy** để build lại metadata công khai.
+3. Thêm **Environment Variables** (chỉ phía server, không dùng `NEXT_PUBLIC_`):
+   - `BACKEND_URL`: URL HTTPS của Render ở Bước 2 (ví dụ `https://pose-crm-backend.onrender.com`, không có `/` cuối).
+   - `SITE_URL`: URL HTTPS của Vercel (ví dụ `https://pose-crm.vercel.app`).
+   - *Không cần CORS trên backend:* frontend gọi backend hoàn toàn qua Next.js BFF (`/api/session/*`, `/api/backend/*`). Cookie phiên (`pose_at`, `pose_rt`, `pose_session_present`) tự bật `HttpOnly; SameSite=Strict; Secure` trên HTTPS production.
+4. Bấm **Deploy**. Nếu ở lần đầu chưa biết domain Vercel, cập nhật `SITE_URL` sau khi có URL rồi chọn **Redeploy**.
 
 ---
 
-## Bước 5 — Kiểm tra sau khi deploy
+## Bước 6 — Kiểm tra sau deploy
 
-1. Nếu Render đang ngủ (cold start), truy cập trước `https://<render-host>/actuator/health` cho tới khi thấy phản hồi `401` (mất khoảng 30–60 giây).
-2. Mở `https://<vercel-domain>/dang-nhap`:
-   - Kiểm tra trang hiển thị đúng font/giao diện, không có lỗi console.
-3. Đăng nhập thử bằng 1 tài khoản demo (ví dụ tổ chức `EDU`, email `edu.mgr@example.com`, mật khẩu demo do người giữ credential cung cấp — không ghi mật khẩu vào tài liệu/ảnh chụp).
-4. Kiểm tra trang **Tổng quan (`/app`)**:
-   - Hiển thị tên tổ chức `POSE Academy` và các chỉ số/thẻ dữ liệu từ Supabase.
-   - Mở DevTools → Application → Cookies: xác nhận `pose_at`, `pose_rt`, `pose_session_present` có cờ `HttpOnly`, `Secure`, `SameSite=Strict`.
-5. Đăng xuất và xác nhận cookie bị xóa, chuyển về `/dang-nhap`.
+1. Nếu Render đang ngủ, gọi trước `https://<render-host>/actuator/health` cho tới khi thấy `401` (~30–60 giây cold start).
+2. Mở `https://<vercel-domain>/dang-nhap`.
+3. Đăng nhập thử bằng 1 tài khoản demo (ví dụ `EDU` / `edu.mgr@example.com`, mật khẩu demo do người giữ credential cung cấp).
+4. Kiểm tra trang **Tổng quan (`/app`)**: hiển thị `POSE Academy` và các số liệu; kiểm DevTools → Application → Cookies thấy đủ cờ `HttpOnly`, `Secure`, `SameSite=Strict`.
+5. Đăng xuất và xác nhận phiên bị xóa.
 
 ---
 
-## Giới hạn gói Free và vận hành
+## Giới hạn gói Free, dữ liệu và cách xóa
 
-- **Render Free (512 MB RAM):**
-  - Service tự ngủ sau ~15 phút không có request; lần gọi đầu tiên sau khi ngủ mất khoảng **30–60 giây** để khởi động lại (cold start).
-  - Vì timeout mặc định của proxy BFF là 10 giây, lần đăng nhập đầu tiên khi Render đang ngủ có thể báo lỗi kết nối; chờ vài chục giây rồi bấm thử lại là vào được.
-  - Bị giới hạn giờ chạy free theo tháng (750 giờ/tháng cho toàn bộ web service free trong tài khoản).
-- **Supabase Free:**
-  - Project tự tạm dừng sau **7 ngày** không hoạt động; cần vào Supabase Dashboard bấm **Restore** trước buổi demo.
-  - Session pooler giới hạn 15 kết nối đồng thời (Render dùng tối đa 5 nhờ `SPRING_DATASOURCE_HIKARI_MAXIMUM_POOL_SIZE=5`).
-- **Vercel Hobby:**
-  - Giới hạn thời gian chạy Serverless Function trên gói miễn phí (đủ cho mọi API CRM thông thường; AI đang tắt).
-
----
-
-## Tắt hoặc xóa bản deploy sau demo
-
-- **Tắt tạm Backend trên Render:** vào service `pose-crm-backend` → **Settings** → **Suspend Web Service** (không tốn giờ chạy, giữ nguyên cấu hình). Để xóa hẳn: **Delete Web Service**.
-- **Tắt/xóa Frontend trên Vercel:** vào Project → **Settings** → **General** → **Delete Project** (hoặc Pause/gỡ domain nếu muốn giữ lịch sử).
-- **Supabase:** giữ nguyên `pose-crm-dev` theo quy ước nhóm; không xóa dữ liệu nếu thành viên khác còn dùng.
+- **Hạn 30 ngày của Render Postgres Free:** database `pose-crm-db` gói Free tự hết hạn và bị xóa sau **30 ngày** kể từ lúc tạo (đủ tới mốc nghiệm thu W18). Không dùng làm nơi lưu dữ liệu lâu dài; Supabase `pose-crm-dev` vẫn là DB dùng chung của nhóm theo DEC-08.
+- **Render Web Service Free (512 MB RAM):** tự ngủ sau ~15 phút không có request; cold start mất ~30–60 giây (lần đăng nhập đầu có thể gặp lỗi kết nối do proxy BFF timeout 10 giây — chờ vài chục giây rồi thử lại).
+- **Dữ liệu hội thoại AI-05:** gói backup V2 chỉ chứa dữ liệu nền tảng 6 tổ chức và 36 tài khoản demo; **bản online không có dữ liệu hội thoại demo AI-05 (`database/data/seed/w13_ai05`)**.
+- **Tắt/xóa sau khi demo xong:**
+  - Render: vào `pose-crm-backend` → **Settings** → **Suspend Web Service** (hoặc **Delete Web Service**); vào `pose-crm-db` → **Delete Database** (hoặc xóa toàn bộ Blueprint).
+  - Vercel: vào Project → **Settings** → **General** → **Delete Project**.
 
 ---
 
 ## Lưu ý bảo mật
 
+- Thu hẹp hoặc xóa `0.0.0.0/0` trong `ipAllowList` của `pose-crm-db` ngay sau Bước 3.
 - **Không công khai mật khẩu tài khoản demo** trên slide công khai, repo công khai hay ảnh chụp màn hình.
-- Giữ **`POSE_AI_ENABLED=false`** và **`POSE_AI_PROVIDER=mock`** trên bản demo công khai để tránh phát sinh chi phí API ngoài kiểm soát.
-- Nếu lỡ lộ `POSE_JWT_SECRET_BASE64`, sinh khóa mới theo Bước 2 và cập nhật ngay trên Render (mọi phiên đăng nhập cũ sẽ tự động hết hiệu lực).
+- Giữ **`POSE_AI_ENABLED=false`** và **`POSE_AI_PROVIDER=mock`** trên bản online công khai.
+- Nếu lộ `POSE_JWT_SECRET_BASE64`, sinh khóa mới theo Bước 1 và cập nhật trên Render để vô hiệu hóa toàn bộ phiên cũ.
 
 ---
 
@@ -136,9 +123,5 @@ Không cần file `frontend/vercel.json`; cấu hình trực tiếp trên Vercel
 
 Khi cần thử nhận tin Telegram thật với backend trên Render (theo [conversation-api-v1.md](api/conversation-api-v1.md)):
 
-1. Thêm biến `POSE_CHANNEL_TELEGRAM_WEBHOOK_SECRET` trên Render Dashboard (không commit) khớp với secret token khi đăng ký webhook.
-2. Địa chỉ webhook sẽ có dạng:
-   ```text
-   https://<render-host>/api/v1/channels/telegram/webhook
-   ```
-3. Gọi Telegram Bot API `setWebhook` trỏ tới URL trên kèm `secret_token`. Lưu ý gói Render Free có thể ngủ khiến tin đầu tiên tới chậm hoặc Telegram thử lại cho đến khi backend thức dậy.
+1. Thêm biến `POSE_CHANNEL_TELEGRAM_WEBHOOK_SECRET` trên Render Dashboard (không commit) khớp với `secret_token` khi gọi `setWebhook`.
+2. URL webhook: `https://<render-host>/api/v1/channels/telegram/webhook`. Lưu ý Render Free có thể ngủ khiến tin đầu tiên tới chậm hoặc Telegram thử lại cho đến khi backend thức dậy.
