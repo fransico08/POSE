@@ -18,7 +18,18 @@ RUN groupadd --system --gid 10001 pose \
 
 COPY --from=builder --chown=pose:pose /workspace/backend/target/pose-backend-0.1.0-SNAPSHOT.jar /app/app.jar
 
+RUN printf '%s\n' \
+    '#!/bin/sh' \
+    'set -eu' \
+    'if [ -z "${POSE_DATABASE_URL:-}" ] && [ -n "${POSE_DB_HOST:-}" ] && [ -n "${POSE_DB_NAME:-}" ]; then' \
+    '  export POSE_DATABASE_URL="jdbc:postgresql://${POSE_DB_HOST}:${POSE_DB_PORT:-5432}/${POSE_DB_NAME}"' \
+    'fi' \
+    'exec java -jar /app/app.jar "$@"' \
+    > /app/entrypoint.sh \
+    && chmod +x /app/entrypoint.sh \
+    && chown pose:pose /app/entrypoint.sh
+
 USER pose
 EXPOSE 8080
 
-ENTRYPOINT ["java", "-jar", "/app/app.jar"]
+ENTRYPOINT ["/app/entrypoint.sh"]
