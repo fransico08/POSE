@@ -6,6 +6,7 @@ import com.sun.net.httpserver.HttpServer;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.mock.env.MockEnvironment;
+import ch.qos.logback.classic.Level;
 import ch.qos.logback.classic.Logger;
 import ch.qos.logback.classic.spi.ILoggingEvent;
 import ch.qos.logback.core.read.ListAppender;
@@ -66,10 +67,20 @@ class GeminiProviderTest {
         AtomicInteger calls = new AtomicInteger();
         AtomicReference<String> request = new AtomicReference<>(), key = new AtomicReference<>(), path = new AtomicReference<>(), query = new AtomicReference<>();
         String url = server(200, ok("{\"sections\":[]}"), calls, request, key, path, query);
-        Logger root = (Logger) LoggerFactory.getLogger(Logger.ROOT_LOGGER_NAME);
-        ListAppender<ILoggingEvent> logs = new ListAppender<>(); logs.start(); root.addAppender(logs);
-        var reply = provider().generate(new AiProvider.Request(AiUseCase.C360_SUMMARY, "system prompt text", "masked input text", SCHEMA), url);
-        root.detachAppender(logs);
+        Logger logger = (Logger) LoggerFactory.getLogger(GeminiProvider.class);
+        Level previousLevel = logger.getLevel();
+        ListAppender<ILoggingEvent> logs = new ListAppender<>();
+        logs.start();
+        logger.setLevel(Level.INFO);
+        logger.addAppender(logs);
+        AiProvider.Reply reply;
+        try {
+            reply = provider().generate(new AiProvider.Request(AiUseCase.C360_SUMMARY, "system prompt text", "masked input text", SCHEMA), url);
+        } finally {
+            logger.detachAppender(logs);
+            logs.stop();
+            logger.setLevel(previousLevel);
+        }
         assertThat(reply.errorCode()).isNull();
         assertThat(reply.text()).isEqualTo("{\"sections\":[]}");
         assertThat(reply.inputTokens()).isEqualTo(10);
@@ -149,10 +160,20 @@ class GeminiProviderTest {
     @Test void failedCallsLogHttpStatusWithoutKeyOrContent() throws Exception {
         AtomicInteger calls = new AtomicInteger();
         String url = server(503, "{\"error\":{\"message\":\"secret body text\"}}", calls, new AtomicReference<>(), new AtomicReference<>(), new AtomicReference<>(), new AtomicReference<>());
-        Logger root = (Logger) LoggerFactory.getLogger(Logger.ROOT_LOGGER_NAME);
-        ListAppender<ILoggingEvent> logs = new ListAppender<>(); logs.start(); root.addAppender(logs);
-        var reply = provider().generate(new AiProvider.Request(AiUseCase.SIGNAL_EXTRACT, "system prompt text", "masked input text", null), url);
-        root.detachAppender(logs);
+        Logger logger = (Logger) LoggerFactory.getLogger(GeminiProvider.class);
+        Level previousLevel = logger.getLevel();
+        ListAppender<ILoggingEvent> logs = new ListAppender<>();
+        logs.start();
+        logger.setLevel(Level.WARN);
+        logger.addAppender(logs);
+        AiProvider.Reply reply;
+        try {
+            reply = provider().generate(new AiProvider.Request(AiUseCase.SIGNAL_EXTRACT, "system prompt text", "masked input text", null), url);
+        } finally {
+            logger.detachAppender(logs);
+            logs.stop();
+            logger.setLevel(previousLevel);
+        }
         assertThat(reply.errorCode()).isEqualTo("PROVIDER_ERROR");
         String text = logs.list.stream().map(ILoggingEvent::getFormattedMessage).reduce("", (a, b) -> a + " | " + b);
         assertThat(text).contains("status=503", "code=PROVIDER_ERROR", "attempt=1/2", "attempt=2/2");

@@ -17,6 +17,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
+import ch.qos.logback.classic.Level;
 import ch.qos.logback.classic.Logger;
 import ch.qos.logback.classic.spi.ILoggingEvent;
 import ch.qos.logback.core.read.ListAppender;
@@ -37,9 +38,14 @@ class ClaudeProviderTest {
     @Test void sendsOfficialModelEffortFallbackAndSchemaWithoutSamplingParameters() throws Exception {
         AtomicInteger calls=new AtomicInteger();AtomicReference<String> request=new AtomicReference<>(),key=new AtomicReference<>();
         String url=server(200,response("end_turn"),calls,request,key);
-        Logger root=(Logger)LoggerFactory.getLogger(Logger.ROOT_LOGGER_NAME);ListAppender<ILoggingEvent> logs=new ListAppender<>();logs.start();root.addAppender(logs);
-        var reply=provider().generate(new AiProvider.Request(AiUseCase.C360_SUMMARY,"prompt","masked",Map.of("type","object","properties",Map.of(),"additionalProperties",false)),url);
-        root.detachAppender(logs);assertThat(logs.list.toString()).doesNotContain("fake-test-only","masked","prompt");
+        Logger root=(Logger)LoggerFactory.getLogger(Logger.ROOT_LOGGER_NAME);
+        Level previousLevel=root.getLevel();
+        ListAppender<ILoggingEvent> logs=new ListAppender<>();
+        logs.start();root.setLevel(Level.INFO);root.addAppender(logs);
+        AiProvider.Reply reply;
+        try {reply=provider().generate(new AiProvider.Request(AiUseCase.C360_SUMMARY,"prompt","masked",Map.of("type","object","properties",Map.of(),"additionalProperties",false)),url);}
+        finally {root.detachAppender(logs);logs.stop();root.setLevel(previousLevel);}
+        assertThat(logs.list.toString()).doesNotContain("fake-test-only","masked","prompt");
         assertThat(reply.errorCode()).isNull();assertThat(reply.text()).isEqualTo("ok");assertThat(key.get()).isEqualTo("Bearer fake-test-only");
         var json=new ObjectMapper().readTree(request.get());assertThat(json.path("model").asText()).isEqualTo("claude-sonnet-5-5");
         assertThat(json.path("max_tokens").asInt()).isEqualTo(16000);assertThat(json.at("/output_config/effort").asText()).isEqualTo("medium");
