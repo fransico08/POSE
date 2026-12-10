@@ -1,0 +1,121 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - "Tài"
+      - "Thắng"
+      - "Nhi"
+      - "main"
+  pull_request:
+    branches:
+      - "main"
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  frontend:
+    name: Frontend (typecheck, lint, Vitest)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: "npm"
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Run Vitest suite
+        run: npm run test
+
+  backend-h2:
+    name: Backend (H2 tests)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21 (Temurin)
+        uses: actions/setup-java@v4
+        with:
+          distribution: "temurin"
+          java-version: "21"
+          cache: "maven"
+
+      - name: Generate ephemeral JWT secret
+        run: |
+          SECRET="$(openssl rand -base64 48 | tr -d '\n')"
+          echo "::add-mask::$SECRET"
+          echo "POSE_JWT_SECRET_BASE64=$SECRET" >> "$GITHUB_ENV"
+
+      - name: Run Maven tests (H2)
+        env:
+          POSE_AI_ENABLED: "false"
+          POSE_AI_PROVIDER: "mock"
+        run: mvn -B -pl backend -am test
+
+  backend-postgres:
+    name: Backend (PostgreSQL 18 tests)
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_USER: pose_ci
+          POSTGRES_PASSWORD: pose-ci-${{ github.run_id }}-${{ github.run_attempt }}
+          POSTGRES_DB: pose_foundation_test_ci
+        ports:
+          # FoundationTestSupport guards destructive Postgres tests to 127.0.0.1:54329.
+          - 54329:5432
+        options: >-
+          --health-cmd "pg_isready -U pose_ci -d pose_foundation_test_ci"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21 (Temurin)
+        uses: actions/setup-java@v4
+        with:
+          distribution: "temurin"
+          java-version: "21"
+          cache: "maven"
+
+      - name: Generate ephemeral JWT secret
+        run: |
+          SECRET="$(openssl rand -base64 48 | tr -d '\n')"
+          echo "::add-mask::$SECRET"
+          echo "POSE_JWT_SECRET_BASE64=$SECRET" >> "$GITHUB_ENV"
+
+      - name: Run Maven tests (PostgreSQL production schema)
+        env:
+          POSE_TEST_DATABASE_URL: jdbc:postgresql://127.0.0.1:54329/pose_foundation_test_ci
+          POSE_TEST_DATABASE_USERNAME: pose_ci
+          POSE_TEST_DATABASE_PASSWORD: pose-ci-${{ github.run_id }}-${{ github.run_attempt }}
+          POSE_TEST_PRODUCTION_SCHEMA: "true"
+          POSE_AI_ENABLED: "false"
+          POSE_AI_PROVIDER: "mock"
+        run: mvn -B -pl backend -am -Dlogging.level.root=ERROR -Dspring.main.banner-mode=off test
