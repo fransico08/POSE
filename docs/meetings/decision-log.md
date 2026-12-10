@@ -494,3 +494,12 @@ Tài chọn `LOW`, `MEDIUM`, `HIGH`, `URGENT`; mặc định `MEDIUM`, không d�
 - **Dữ liệu và bảo mật:** Dữ liệu demo được nạp một lần từ gói V2 ngoài repo (`POSE_DATA_PACKAGE_DIR`) kèm kiểm tra SHA-256; không chứa secret hay mật khẩu trong repository (`deploy/.env` bị gitignore, chỉ commit `deploy/.env.example`).
 
 
+## DEC-47 — Deploy demo online (Vercel + Render + Supabase)
+
+- **Ngày:** 11/12/2026 — **Owner:** Huỳnh Minh Tài — **Trạng thái:** Tài đã chốt.
+- **Quyết định:** Chuẩn bị triển khai bản demo online theo kiến trúc: Frontend Next.js trên **Vercel** (`Root Directory = frontend`), Backend Spring Boot trên **Render** (Docker qua `render.yaml`, gói Free, region `singapore`), và cơ sở dữ liệu dùng **Supabase `pose-crm-dev`** qua **session pooler** (DEC-08, `SPRING_DATASOURCE_HIKARI_MAXIMUM_POOL_SIZE=5`).
+- **Phạm vi và an toàn:** Chỉ dùng dữ liệu demo; **tắt AI** (`POSE_AI_ENABLED=false`, `POSE_AI_PROVIDER=mock`); **tắt workflow worker** mặc định (`POSE_WORKFLOW_WORKER_ENABLED=false`); không bật `baseline-on-migrate` trên production; không lưu secret, mật khẩu Supabase hay JWT secret trong repository (khai báo `sync: false` để người triển khai nhập trực tiếp trên dashboard).
+- **Ghi chú vận hành:** Không tạo tài khoản hay triển khai tự động bằng agent; mọi thao tác tạo service, nhập secret và tắt/xóa deploy do Tài trực tiếp thực hiện theo [docs/deploy-online.md](../deploy-online.md).
+
+
+
