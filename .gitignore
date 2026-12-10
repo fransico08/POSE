@@ -21,6 +21,8 @@ dist/
 # Local environment and frontend generated reports
 .env*
 !.env.example
+deploy/.env
+!deploy/.env.example
 *.tsbuildinfo
 coverage/
 frontend/next-env.d.ts

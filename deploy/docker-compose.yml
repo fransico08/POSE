@@ -1,0 +1,92 @@
+name: pose-local
+
+services:
+  db:
+    image: postgres:18.3-bookworm
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSE_DB_NAME:-pose_crm}
+      POSTGRES_USER: ${POSE_DB_USER:-pose}
+      POSTGRES_PASSWORD: ${POSE_DB_PASSWORD:?Set POSE_DB_PASSWORD in deploy/.env}
+      TZ: Asia/Ho_Chi_Minh
+      PGTZ: Asia/Ho_Chi_Minh
+      POSTGRES_INITDB_ARGS: "--encoding=UTF8 --locale=C.UTF-8"
+    ports:
+      - "127.0.0.1:54331:5432"
+    volumes:
+      - pose_pg_data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSE_DB_USER:-pose} -d ${POSE_DB_NAME:-pose_crm}"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  seed:
+    image: postgres:18.3-bookworm
+    profiles: ["seed"]
+    restart: "no"
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      PGHOST: db
+      PGPORT: "5432"
+      PGDATABASE: ${POSE_DB_NAME:-pose_crm}
+      PGUSER: ${POSE_DB_USER:-pose}
+      PGPASSWORD: ${POSE_DB_PASSWORD:?Set POSE_DB_PASSWORD in deploy/.env}
+      EXPECTED_SHA256: "37994087124A2E38707B3C29853D58B9C0A0BCED959F7DC1875FD921340E48A6"
+      TZ: Asia/Ho_Chi_Minh
+    volumes:
+      - "${POSE_DATA_PACKAGE_DIR:?Set POSE_DATA_PACKAGE_DIR in deploy/.env}:/data-package:ro"
+      - "../database/verify-foundation-v2.sql:/verify-foundation-v2.sql:ro"
+      - "./scripts/seed-v2.sh:/seed-v2.sh:ro"
+    entrypoint: ["/bin/sh", "-c", "sed 's/\\r$//' /seed-v2.sh | bash -euo pipefail"]
+
+  backend:
+    build:
+      context: ..
+      dockerfile: backend/Dockerfile
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      TZ: Asia/Ho_Chi_Minh
+      POSE_DATABASE_URL: jdbc:postgresql://db:5432/${POSE_DB_NAME:-pose_crm}
+      POSE_DATABASE_USERNAME: ${POSE_DB_USER:-pose}
+      POSE_DATABASE_PASSWORD: ${POSE_DB_PASSWORD:?Set POSE_DB_PASSWORD in deploy/.env}
+      POSE_JWT_SECRET_BASE64: ${POSE_JWT_SECRET_BASE64:?Set POSE_JWT_SECRET_BASE64 in deploy/.env}
+      SPRING_FLYWAY_BASELINE_ON_MIGRATE: "true"
+      SPRING_FLYWAY_BASELINE_VERSION: "1"
+      POSE_AI_ENABLED: ${POSE_AI_ENABLED:-false}
+      POSE_AI_PROVIDER: ${POSE_AI_PROVIDER:-mock}
+      POSE_AI_API_KEY: ${POSE_AI_API_KEY:-}
+      POSE_AI_GEMINI_API_KEY: ${POSE_AI_GEMINI_API_KEY:-}
+    ports:
+      - "127.0.0.1:18080:8080"
+    healthcheck:
+      # Backend has no Spring Actuator dependency and protects /actuator/health with 401;
+      # receiving 200 or 401 confirms Tomcat, Spring context, and Flyway migrations are ready (same check as scripts/dev.ps1).
+      test: ["CMD-SHELL", "code=$$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8080/actuator/health); [ \"$$code\" = \"200\" ] || [ \"$$code\" = \"401\" ]"]
+      interval: 10s
+      timeout: 5s
+      retries: 15
+      start_period: 20s
+
+  frontend:
+    build:
+      context: ../frontend
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_healthy
+    environment:
+      TZ: Asia/Ho_Chi_Minh
+      BACKEND_URL: http://backend:8080
+      SITE_URL: ${SITE_URL:-http://localhost:13000}
+    ports:
+      - "127.0.0.1:13000:3000"
+
+volumes:
+  pose_pg_data:
