@@ -80,8 +80,19 @@ Modular Monolith cho nghiệp vụ giao dịch, chia sáu tầng: tiếp nhận 
 - `data-service/`: chỗ dành cho Data Service (giai đoạn sau).
 - `database/`: migration, seed và tài liệu dữ liệu.
 - `automation/`: module `workflow-core` (outbox, idempotency, retry).
-- `deploy/`: Docker Compose và cấu hình triển khai.
+- `deploy/`: dự kiến cho Docker Compose và cấu hình triển khai.
 - `docs/`: SRS 2.0, business rules, authorization, Domain Class Diagram, architecture (gồm CRM.AI), API, decision log và test artefact.
+
+## CI (GitHub Actions)
+
+Workflow [`.github/workflows/ci.yml`](.github/workflows/ci.yml) (theo DEC-45) chỉ phục vụ kiểm thử tự động, chưa triển khai, không dùng secret thật và luôn chạy AI ở chế độ `mock` (tắt mặc định).
+
+- **Khi chạy:** khi `push` lên các nhánh `Tài`, `Thắng`, `Nhi`, `main`; khi mở `pull_request` vào `main`; hoặc chạy tay qua `workflow_dispatch`. Các lượt chạy mới trên cùng nhánh tự hủy lượt cũ đang chạy.
+- **Các job:**
+  - `frontend`: Node 24, cài gói bằng `npm ci`, chạy `typecheck`, `lint` và toàn bộ Vitest.
+  - `backend-h2`: Temurin JDK 21, sinh khóa JWT tạm trong job, chạy `mvn -B -pl backend -am test` trên H2.
+  - `backend-postgres`: Temurin JDK 21 cùng service container `postgres:18` tạm ánh xạ cổng `54329`, chạy bộ kiểm thử PostgreSQL trên schema chuẩn (`POSE_TEST_PRODUCTION_SCHEMA=true`); các ca smoke phụ thuộc gói backup V2 ngoài repo tự bỏ qua.
+- **Chưa đưa vào CI:** Bộ E2E Playwright hiện gắn script Windows (`scripts/e2e-env.ps1`), dự kiến bổ sung ở giai đoạn sau.
 
 ## Phân công TLCN
 
