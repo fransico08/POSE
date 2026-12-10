@@ -81,6 +81,19 @@ export async function checkLayoutSanity(page: Page, contextLabel: string) {
         }
       }
     }
+    for (const card of Array.from(main.querySelectorAll<HTMLElement>(".inbox-conversation-card, .overview-conversations .conversation-link"))) {
+      const preview = card.querySelector<HTMLElement>(".conversation-preview");
+      const time = card.querySelector<HTMLElement>(".conversation-time");
+      if (!preview || !time) continue;
+      const pr = preview.getBoundingClientRect();
+      const tr = time.getBoundingClientRect();
+      if (pr.width < 1 || tr.width < 1) continue;
+      const vOverlap = Math.min(pr.bottom, tr.bottom) - Math.max(pr.top, tr.top);
+      const hOverlap = Math.min(pr.right, tr.right) - Math.max(pr.left, tr.left);
+      if (vOverlap > 2 && hOverlap > 0.5) {
+        collisions.push(`conversation preview "${(preview.textContent || "").trim().slice(0, 24)}" overlaps time "${(time.textContent || "").trim()}" by ${hOverlap.toFixed(1)}px`);
+      }
+    }
     return { pageScrollWidth, innerWidth, collisions };
   });
 

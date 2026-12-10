@@ -52,7 +52,7 @@
 .inbox-conversation-card { grid-template-columns: auto minmax(0, 1fr) auto; align-items: start; gap: var(--space-3); border-left: var(--space-1) solid transparent; }
 .inbox-conversation-card[aria-pressed="true"] { border-left-color: var(--pose-primary); }
 .inbox-conversation .conversation-waiting { color: var(--pose-accent); font-weight: 700; }
-.inbox-conversation .conversation-time { white-space: nowrap; }
+.inbox-conversation .conversation-time { white-space: nowrap; justify-self: end; }
 .inbox-conversation .conversation-linked { font-size: var(--font-small); }
 .inbox-conversation .avatar { width: var(--space-8); height: var(--space-8); font-size: var(--font-small); }
 /* UI-02: profile card */

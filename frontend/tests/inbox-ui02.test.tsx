@@ -1,3 +1,5 @@
+import fs from "node:fs";
+import path from "node:path";
 import { render, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { MessageList } from "@/components/inbox/MessageBubble";
@@ -59,5 +61,23 @@ describe("conversation summary", () => {
     render(<ConversationSummary item={{ channelType: "TELEGRAM", channelName: "Kênh B", status: "OPEN", leadId: "l", customerId: null, lastMessageAt: null, lastMessagePreview: null, lastMessageDirection: "OUTBOUND" }} />);
     expect(screen.queryByText("Chờ phản hồi")).not.toBeInTheDocument();
     expect(screen.getByText("Đã gắn hồ sơ")).toBeInTheDocument();
+  });
+  it("constrains conversation-body to minmax(0, 1fr) so short or long previews never overlap the date column", () => {
+    const { container } = render(
+      <button type="button" className="inbox-conversation inbox-conversation-card">
+        <ConversationSummary item={{ channelType: "TELEGRAM", channelName: "Telegram EDU demo", status: "OPEN", leadId: null, customerId: null, lastMessageAt: "2026-11-20T03:00:00Z", lastMessagePreview: "Cảm ơn bạn đã liên hệ.", lastMessageDirection: "OUTBOUND" }} />
+      </button>
+    );
+    const body = container.querySelector(".conversation-body");
+    const preview = container.querySelector(".conversation-preview");
+    const time = container.querySelector(".conversation-time");
+    expect(body).not.toBeNull();
+    expect(preview).not.toBeNull();
+    expect(time).not.toBeNull();
+    expect(body?.contains(preview!)).toBe(true);
+    expect(body?.contains(time!)).toBe(false);
+    const overviewCss = fs.readFileSync(path.resolve(__dirname, "../src/styles/overview.css"), "utf8");
+    expect(overviewCss).toMatch(/\.conversation-body\s*\{[^}]*grid-template-columns:\s*minmax\(0,\s*1fr\)/);
+    expect(overviewCss).toMatch(/\.conversation-preview\s*\{[^}]*overflow:\s*hidden/);
   });
 });
