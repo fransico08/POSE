@@ -143,6 +143,7 @@ export function RolePermissions() {
   return (
     <div className="admin-page">
       <PageHeader
+        eyebrow="Quản trị"
         title="Vai trò & quyền"
         description={`Xem và điều chỉnh ma trận quyền theo vai trò trong tổ chức ${user.organization.name}.`}
       />

@@ -175,3 +175,53 @@ for (const role of ["admin", "mgr", "s01"] as const) {
     });
   });
 }
+
+const SIDEBAR_VIEWPORTS = [
+  { name: "desktop-1440x900", width: 1440, height: 900 },
+  { name: "laptop-1366x768", width: 1366, height: 768 },
+  { name: "compact-1100x800", width: 1100, height: 800 },
+] as const;
+
+test.describe("layout sanity: sidebar active item and scroll hint", () => {
+  test.use({ storageState: authPath("admin") });
+
+  test("keeps active link inside nav viewport and clear of scroll hint at 1440x900, 1366x768 and 1100x800", async ({ page }) => {
+    for (const viewport of SIDEBAR_VIEWPORTS) {
+      await page.setViewportSize({ width: viewport.width, height: viewport.height });
+      for (const route of ["/app", "/app/nguoi-dung", "/app/kenh", "/app/quan-tri-ai"]) {
+        await page.goto(route, { waitUntil: "domcontentloaded" });
+        await waitPageSettled(page);
+        const metrics = await page.evaluate(() => {
+          const nav = document.querySelector<HTMLElement>("#desktop-sidebar-navigation");
+          const active = nav?.querySelector<HTMLElement>('.navigation-link[aria-current="page"]');
+          const hint = document.querySelector<HTMLElement>(".sidebar-scroll-hint");
+          if (!nav || !active) return null;
+          const navRect = nav.getBoundingClientRect();
+          const activeRect = active.getBoundingClientRect();
+          const hintRect = hint && getComputedStyle(hint).display !== "none" ? hint.getBoundingClientRect() : null;
+          const hintIntersectsActive = hintRect
+            ? Math.min(activeRect.bottom, hintRect.bottom) - Math.max(activeRect.top, hintRect.top) > 0.5 &&
+              Math.min(activeRect.right, hintRect.right) - Math.max(activeRect.left, hintRect.left) > 0.5
+            : false;
+          return {
+            scrollHeight: nav.scrollHeight,
+            clientHeight: nav.clientHeight,
+            navTop: navRect.top,
+            navBottom: navRect.bottom,
+            activeTop: activeRect.top,
+            activeBottom: activeRect.bottom,
+            hintIntersectsActive,
+          };
+        });
+        expect(metrics, `${viewport.name} ${route}: sidebar nav and active link present`).not.toBeNull();
+        if (!metrics) continue;
+        if (viewport.height === 900) {
+          expect(metrics.scrollHeight, `${viewport.name} ${route}: Admin sidebar fits without scroll`).toBeLessThanOrEqual(metrics.clientHeight + 2);
+        }
+        expect(metrics.activeTop, `${viewport.name} ${route}: active link top inside nav`).toBeGreaterThanOrEqual(metrics.navTop - 1);
+        expect(metrics.activeBottom, `${viewport.name} ${route}: active link bottom inside nav`).toBeLessThanOrEqual(metrics.navBottom + 1);
+        expect(metrics.hintIntersectsActive, `${viewport.name} ${route}: scroll hint must not overlap active link`).toBe(false);
+      }
+    }
+  });
+});

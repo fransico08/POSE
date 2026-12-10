@@ -83,6 +83,7 @@ export function AiGovernance() {
   return (
     <div className="admin-page">
       <PageHeader
+        eyebrow="Quản trị"
         title="Quản trị AI"
         description={`Giám sát trạng thái nhà cung cấp, hạn mức tháng và hiệu năng sử dụng AI tại ${user.organization.name}.`}
       />

@@ -258,6 +258,7 @@ export function ChannelAccounts() {
   return (
     <div className="admin-page">
       <PageHeader
+        eyebrow="Quản trị"
         title="Kênh hội thoại"
         description={`Quản lý tài khoản kết nối Telegram, Messenger (dev mode) và Zalo mô phỏng cho ${user.organization.name}.`}
         actions={<Button onClick={openCreate}>Thêm tài khoản kênh</Button>}

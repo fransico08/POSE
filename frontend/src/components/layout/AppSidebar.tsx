@@ -15,13 +15,18 @@ export function AppSidebar({ user, collapsed = false, mobile = false, onToggle, 
     const nav = navRef.current;
     if (!nav || collapsed) { setHasMoreBelow(false); return; }
     const update = () => setHasMoreBelow(nav.scrollHeight - nav.scrollTop - nav.clientHeight > 2);
-    update();
+    const keepActiveVisible = () => {
+      const active = nav.querySelector<HTMLElement>('.navigation-link[aria-current="page"]');
+      active?.scrollIntoView?.({ block: "nearest" });
+      update();
+    };
+    keepActiveVisible();
     nav.addEventListener("scroll", update, { passive: true });
-    window.addEventListener("resize", update);
-    const observer = typeof ResizeObserver !== "undefined" ? new ResizeObserver(update) : null;
+    window.addEventListener("resize", keepActiveVisible);
+    const observer = typeof ResizeObserver !== "undefined" ? new ResizeObserver(keepActiveVisible) : null;
     observer?.observe(nav);
-    return () => { nav.removeEventListener("scroll", update); window.removeEventListener("resize", update); observer?.disconnect(); };
-  }, [collapsed, items.length]);
+    return () => { nav.removeEventListener("scroll", update); window.removeEventListener("resize", keepActiveVisible); observer?.disconnect(); };
+  }, [collapsed, items.length, path]);
   return <aside className={`sidebar ${collapsed ? "sidebar-collapsed" : ""} ${mobile ? "sidebar-mobile" : ""}`}>
     <div className="sidebar-top">
       <header className="sidebar-brand"><span className="brand-symbol" aria-hidden="true">P</span><strong className="sidebar-copy">POSE CRM</strong></header>

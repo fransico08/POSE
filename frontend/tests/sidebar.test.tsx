@@ -46,4 +46,12 @@ describe("sidebar active indicator", () => {
     render(<AppSidebar user={{ ...user, roles: ["DATA_STAFF"], permissions: ["lead.read"] }} />);
     expect(screen.queryByRole("link", { name: "Lead" })).not.toBeInTheDocument();
   });
+
+  it("scrolls the active navigation link into view when the route changes", () => {
+    const scrollIntoView = vi.fn();
+    HTMLElement.prototype.scrollIntoView = scrollIntoView;
+    route.pathname = "/app/kenh";
+    render(<AppSidebar user={{ ...user, roles: ["ADMIN"], permissions: ["channel.manage"] }} />);
+    expect(scrollIntoView).toHaveBeenCalledWith({ block: "nearest" });
+  });
 });

@@ -226,6 +226,7 @@ export function AuditLogViewer() {
   return (
     <div className="admin-page">
       <PageHeader
+        eyebrow="Quản trị"
         title="Nhật ký hệ thống"
         description={`Tra cứu nhật ký thao tác chỉ đọc trong phạm vi quyền của bạn tại ${user.organization.name}.`}
       />

@@ -325,6 +325,7 @@ export function UserManagement() {
   return (
     <div className="admin-page">
       <PageHeader
+        eyebrow="Quản trị"
         title="Người dùng"
         description={`Quản lý tài khoản và phân vai trò trong tổ chức ${user.organization.name}.`}
         actions={
