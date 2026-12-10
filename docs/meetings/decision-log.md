@@ -485,3 +485,12 @@ Tài chọn `LOW`, `MEDIUM`, `HIGH`, `URGENT`; mặc định `MEDIUM`, không d�
 - **An toàn và cấu hình:** Không sử dụng secret thật trên GitHub; khóa JWT được sinh ngẫu nhiên trong từng lượt chạy; AI chạy ở chế độ `mock` và tắt mặc định (`POSE_AI_ENABLED=false`, `POSE_AI_PROVIDER=mock`); job PostgreSQL dùng service container `postgres:18` tạm thời với thông tin kết nối sinh trong workflow và không kết nối Supabase hay cơ sở dữ liệu thật.
 - **Phạm vi chưa đưa vào CI:** Bộ E2E Playwright hiện gắn script Windows (`scripts/e2e-env.ps1`) và các ca smoke phụ thuộc gói backup V2 ngoài repo chưa chạy trong CI ở bước này, chuyển sang giai đoạn sau.
 
+
+## DEC-46 — Docker Compose cho môi trường local/demo
+
+- **Ngày:** 10/12/2026 — **Owner:** Huỳnh Minh Tài — **Trạng thái:** Tài đã chốt.
+- **Quyết định:** Bổ sung cấu hình Docker Compose tại `deploy/` (`docker-compose.yml`, Dockerfiles multi-stage cho backend/frontend và dịch vụ `seed` theo profile) để khởi chạy POSE CRM cho môi trường local/demo bằng một lệnh.
+- **Tương thích với quy trình hiện có:** Chỉ bổ sung, không thay thế hay chỉnh sửa `scripts/dev.ps1`, `scripts/e2e-env.ps1`, `backend/scripts/test-postgres-v2.ps1`; dùng bộ cổng riêng (`127.0.0.1:54331`, `127.0.0.1:18080`, `127.0.0.1:13000`) để không xung đột cổng `5432`, `54329`, `54330`, `8080`, `3000`.
+- **Dữ liệu và bảo mật:** Dữ liệu demo được nạp một lần từ gói V2 ngoài repo (`POSE_DATA_PACKAGE_DIR`) kèm kiểm tra SHA-256; không chứa secret hay mật khẩu trong repository (`deploy/.env` bị gitignore, chỉ commit `deploy/.env.example`).
+
+
