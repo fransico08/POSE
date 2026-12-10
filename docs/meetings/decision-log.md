@@ -476,3 +476,12 @@ Tài chọn `LOW`, `MEDIUM`, `HIGH`, `URGENT`; mặc định `MEDIUM`, không d�
 - Ngày 02/12/2026, Tài đã chốt. Giữ font và màu POSE; ảnh theo ngành của tổ chức lấy từ trang giới thiệu. Bỏ các phần không có dữ liệu gồm Premium, doanh số theo thời gian và chiến dịch marketing.
 - So sánh kỳ trước chỉ áp dụng cho chỉ số tính theo kỳ có thể đối chiếu (E04 theo kênh); A01, A02–A04, B02, E01, E02 là số hiện tại vì API không lưu trạng thái lịch sử. E04 tăng là xấu, chỉ so sánh cùng kênh khi hai giá trị có sẵn và kỳ trước khác 0.
 - Bộ chọn kỳ áp dụng cho E04, D01 và E05 nếu hiển thị. Làm trước đóng băng 04/12, không đổi API, quyền hay dữ liệu.
+
+
+## DEC-45 — CI bằng GitHub Actions
+
+- **Ngày:** 10/12/2026 — **Owner:** Huỳnh Minh Tài — **Trạng thái:** Tài đã chốt.
+- **Quyết định:** Thiết lập CI bằng GitHub Actions (`.github/workflows/ci.yml`) chỉ phục vụ kiểm thử tự động, chưa triển khai (deploy).
+- **An toàn và cấu hình:** Không sử dụng secret thật trên GitHub; khóa JWT được sinh ngẫu nhiên trong từng lượt chạy; AI chạy ở chế độ `mock` và tắt mặc định (`POSE_AI_ENABLED=false`, `POSE_AI_PROVIDER=mock`); job PostgreSQL dùng service container `postgres:18` tạm thời với thông tin kết nối sinh trong workflow và không kết nối Supabase hay cơ sở dữ liệu thật.
+- **Phạm vi chưa đưa vào CI:** Bộ E2E Playwright hiện gắn script Windows (`scripts/e2e-env.ps1`) và các ca smoke phụ thuộc gói backup V2 ngoài repo chưa chạy trong CI ở bước này, chuyển sang giai đoạn sau.
+
