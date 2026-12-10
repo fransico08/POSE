@@ -215,3 +215,69 @@ export function safeAuditEntries(record: Record<string, unknown> | null | undefi
 
 export const getAuditLogs = (params: URLSearchParams) =>
   api.request<AdminPage<AuditEvent>>(`/api/backend/audit?${params}`, undefined, { suppressForbiddenNavigation: true });
+
+export type ChannelAccount = {
+  id: string;
+  channelType: "TELEGRAM" | "MESSENGER" | "ZALO_SIM" | string;
+  displayName: string;
+  externalAccountId: string;
+  teamId: string;
+  defaultAssigneeUserId: string | null;
+  status: "ACTIVE" | "INACTIVE" | string;
+  secretRef: string | null;
+  createdAt: string;
+  updatedAt: string;
+};
+
+export const CHANNEL_STATUS_LABELS: Record<string, string> = {
+  ACTIVE: "Đang hoạt động",
+  INACTIVE: "Tạm dừng",
+};
+
+export function channelStatusLabel(status: string): string {
+  return CHANNEL_STATUS_LABELS[status] ?? status;
+}
+
+export function channelStatusTone(status: string): "success" | "accent" | "default" {
+  if (status === "ACTIVE") return "success";
+  if (status === "INACTIVE") return "accent";
+  return "default";
+}
+
+export function maskSecretRef(secretRef: string | null | undefined): string {
+  if (!secretRef || !secretRef.trim()) return "Chưa cấu hình";
+  return "•••••••• (biến môi trường)";
+}
+
+export const getChannelAccounts = () =>
+  api.request<ChannelAccount[]>("/api/backend/channels/accounts", undefined, { suppressForbiddenNavigation: true });
+
+export const createChannelAccount = (payload: {
+  channelType: string;
+  displayName: string;
+  externalAccountId: string;
+  teamId: string;
+  defaultAssigneeUserId?: string | null;
+  secretRef: string;
+}) =>
+  api.request<ChannelAccount>(
+    "/api/backend/channels/accounts",
+    { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) },
+    { suppressForbiddenNavigation: true },
+  );
+
+export const updateChannelAccount = (
+  id: string,
+  payload: {
+    displayName?: string;
+    status?: string;
+    secretRef?: string;
+    teamId?: string;
+    defaultAssigneeUserId?: string | null;
+  },
+) =>
+  api.request<ChannelAccount>(
+    `/api/backend/channels/accounts/${encodeURIComponent(id)}`,
+    { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) },
+    { suppressForbiddenNavigation: true },
+  );

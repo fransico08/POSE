@@ -2,7 +2,7 @@ import {
   HomeIcon, CubeIcon, UserPlusIcon, FunnelIcon, UsersIcon, BriefcaseIcon,
   ChatBubbleLeftRightIcon, ClipboardDocumentCheckIcon, ArrowsRightLeftIcon,
   IdentificationIcon, LifebuoyIcon, ArrowUpTrayIcon, ChartBarIcon,
-  UserCircleIcon, UserGroupIcon, KeyIcon, DocumentMagnifyingGlassIcon,
+  UserCircleIcon, UserGroupIcon, KeyIcon, DocumentMagnifyingGlassIcon, SignalIcon,
 } from "@heroicons/react/24/outline";
 export type NavigationItem = { label: string; route: string; icon: typeof HomeIcon; permission: string[]; uc: string[]; group: string; implemented: boolean; roles?: string[]; excludedRoles?: string[] };
 const item = (label: string, route: string, icon: typeof HomeIcon, permission: string[], uc: string[], group: string): NavigationItem => ({ label, route, icon, permission, uc, group, implemented: false });
@@ -25,6 +25,7 @@ export const navigation: NavigationItem[] = [
   item("Nhóm", "/app/nhom", UserGroupIcon, ["organization.team.manage"], [], "Quản trị"),
   { ...item("Vai trò & quyền", "/app/vai-tro", KeyIcon, ["identity.role.manage"], [], "Quản trị"), implemented: true },
   { ...item("Nhật ký hệ thống", "/app/nhat-ky", DocumentMagnifyingGlassIcon, ["audit.read"], [], "Quản trị"), implemented: true },
+  { ...item("Kênh hội thoại", "/app/kenh", SignalIcon, ["channel.manage"], [], "Quản trị"), implemented: true },
 ];
 export function can(permissions: readonly string[], permission: string | readonly string[]) {
   const required = typeof permission === "string" ? [permission] : permission;
