@@ -141,3 +141,77 @@ export function permissionGroupLabel(code: string): string {
   if (prefix === "dashboard" || prefix === "audit" || prefix === "import") return "Báo cáo, nhật ký & dữ liệu";
   return "Khác";
 }
+
+export type AuditEvent = {
+  id: string;
+  actorUserId: string | null;
+  actorType: string;
+  action: string;
+  entityType: string;
+  entityId: string;
+  beforeData: Record<string, unknown> | null;
+  afterData: Record<string, unknown> | null;
+  safeMetadata: Record<string, unknown> | null;
+  result: string;
+  occurredAt: string;
+};
+
+export const AUDIT_ENTITY_LABELS: Record<string, string> = {
+  INTERACTION: "Tương tác",
+  CRM_TASK: "Nhiệm vụ",
+};
+
+export const AUDIT_RESULT_LABELS: Record<string, string> = {
+  SUCCESS: "Thành công",
+  FAILURE: "Thất bại",
+  DENIED: "Từ chối",
+};
+
+export const AUDIT_ACTOR_TYPE_LABELS: Record<string, string> = {
+  USER: "Người dùng",
+  SYSTEM: "Hệ thống",
+};
+
+export const AUDIT_ACTION_LABELS: Record<string, string> = {
+  CREATE: "Tạo mới",
+  CREATED: "Tạo mới",
+  UPDATE: "Cập nhật",
+  UPDATED: "Cập nhật",
+  STATUS_CHANGED: "Đổi trạng thái",
+  OWNER_CHANGED: "Đổi người phụ trách",
+  OWNER_REASSIGNED: "Chuyển giao phụ trách",
+  COMPLETE: "Hoàn thành",
+  COMPLETED: "Hoàn thành",
+  CANCEL: "Hủy",
+  CANCELLED: "Hủy",
+};
+
+export function auditEntityLabel(entityType: string): string {
+  return AUDIT_ENTITY_LABELS[entityType] ?? entityType;
+}
+
+export function auditActionLabel(action: string): string {
+  return AUDIT_ACTION_LABELS[action] ?? action;
+}
+
+export function auditResultLabel(result: string): string {
+  return AUDIT_RESULT_LABELS[result] ?? result;
+}
+
+export function auditResultTone(result: string): "success" | "danger" | "default" {
+  if (result === "SUCCESS") return "success";
+  if (result === "FAILURE" || result === "DENIED") return "danger";
+  return "default";
+}
+
+const SENSITIVE_AUDIT_KEY = /(password|token|secret|api.?key|email|phone|mobile|content|body|prompt|note|message|reason)/i;
+
+export function safeAuditEntries(record: Record<string, unknown> | null | undefined): Array<[string, string]> {
+  if (!record) return [];
+  return Object.entries(record)
+    .filter(([key, value]) => value !== null && value !== undefined && !SENSITIVE_AUDIT_KEY.test(key))
+    .map(([key, value]) => [key, typeof value === "object" ? JSON.stringify(value) : String(value)]);
+}
+
+export const getAuditLogs = (params: URLSearchParams) =>
+  api.request<AdminPage<AuditEvent>>(`/api/backend/audit?${params}`, undefined, { suppressForbiddenNavigation: true });

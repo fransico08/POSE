@@ -24,7 +24,7 @@ export const navigation: NavigationItem[] = [
   { ...item("Người dùng", "/app/nguoi-dung", UserCircleIcon, ["identity.user.read", "identity.user.manage"], [], "Quản trị"), implemented: true },
   item("Nhóm", "/app/nhom", UserGroupIcon, ["organization.team.manage"], [], "Quản trị"),
   { ...item("Vai trò & quyền", "/app/vai-tro", KeyIcon, ["identity.role.manage"], [], "Quản trị"), implemented: true },
-  item("Nhật ký hệ thống", "/app/nhat-ky", DocumentMagnifyingGlassIcon, ["audit.read"], [], "Quản trị"),
+  { ...item("Nhật ký hệ thống", "/app/nhat-ky", DocumentMagnifyingGlassIcon, ["audit.read"], [], "Quản trị"), implemented: true },
 ];
 export function can(permissions: readonly string[], permission: string | readonly string[]) {
   const required = typeof permission === "string" ? [permission] : permission;
