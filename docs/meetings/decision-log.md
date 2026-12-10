@@ -503,4 +503,17 @@ Tài chọn `LOW`, `MEDIUM`, `HIGH`, `URGENT`; mặc định `MEDIUM`, không d�
 - **Ghi chú vận hành:** Không tạo tài khoản hay triển khai tự động bằng agent; mọi thao tác tạo service, nạp seed, thu hẹp `ipAllowList` và tắt/xóa deploy do Tài trực tiếp thực hiện theo [docs/deploy-online.md](../deploy-online.md).
 
 
+## DEC-48 — Giao diện quản trị POSE CRM (Người dùng, Vai trò & quyền, Nhật ký hệ thống, Kênh, Quản trị AI)
+
+- **Ngày:** 11/12/2026 — **Owner:** Huỳnh Minh Tài — **Trạng thái:** Tài đã chốt.
+- **Quyết định:** Bổ sung 5 màn hình quản trị phía frontend dùng trực tiếp API backend sẵn có (không sửa backend, không thêm migration):
+  1. Người dùng (`/app/nguoi-dung`) — `IdentityController` (`/users`, `/roles`, `/teams`).
+  2. Vai trò & quyền (`/app/vai-tro`) — `IdentityController` (`/roles`, `/permissions`, `/roles/{code}/permissions`).
+  3. Nhật ký hệ thống (`/app/nhat-ky`) — `AuditQueryController` (`/audit`, phạm vi `INTERACTION` và `CRM_TASK`).
+  4. Kênh hội thoại (`/app/kenh`) — `ChannelAccountController` (`/channels/accounts`, che/không hiển thị giá trị secret).
+  5. Quản trị AI (`/app/quan-tri-ai`) — `AiManagementController` (`/ai/status`, `/ai/metrics`; nhật ký từng lần gọi AI `/ai/invocations` chưa có API nên hiển thị số liệu tổng hợp theo use case và trạng thái).
+- **Quy ước giao diện & quyền:** Giữ hệ thiết kế UI-02, điều hướng và hiển thị thao tác theo `permissions` từ `/auth/me` (không suy từ tên vai trò), yêu cầu hộp thoại xác nhận trước thao tác thay đổi quyền/trạng thái người dùng và phân quyền vai trò, đạt WCAG 2.2 AA và không hiển thị secret/prompt thô.
+
+
+
 
