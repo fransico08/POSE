@@ -6,6 +6,7 @@ import { useSession } from "@/components/session/SessionGate";
 import { Alert } from "@/components/ui/Alert";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
+import { SegmentedTabs } from "@/components/ui/SegmentedTabs";
 import {
   acceptSuggestion,
   aiStatusKey,
@@ -35,6 +36,17 @@ type Props = {
   customerId: string;
   handoverTriggerCount?: number;
 };
+
+function SourceChips({ sources, onSelect }: { sources: string[]; onSelect: (code: string) => void }) {
+  const [expanded, setExpanded] = useState(false);
+  const counts = sources.reduce<Record<string, number>>((all, code) => { const label = sourceChipLabel(code); all[label] = (all[label] ?? 0) + 1; return all; }, {});
+  const seen: Record<string, number> = {};
+  const labels = sources.map(code => { const label = sourceChipLabel(code); seen[label] = (seen[label] ?? 0) + 1; return counts[label] > 1 ? `${label} #${seen[label]}` : label; });
+  return <span className="copilot-chips" aria-label="Nguồn trích dẫn">
+    {sources.map((code, index) => (expanded || index < 2) && <button key={`${code}-${index}`} type="button" className="copilot-chip" onClick={() => onSelect(code)}>Nguồn: {labels[index]}</button>)}
+    {sources.length > 2 && <button type="button" className="copilot-chip" aria-expanded={expanded} onClick={() => setExpanded(value => !value)}>{expanded ? "Thu gọn nguồn" : `+${sources.length - 2} nguồn`}</button>}
+  </span>;
+}
 
 function focusSourceOnPage(sourceCode: string): boolean {
   if (typeof document === "undefined") return false;
@@ -71,6 +83,7 @@ export function CustomerCopilotSection({ customerId, handoverTriggerCount = 0 }:
   const [editDraft, setEditDraft] = useState("");
   const [editError, setEditError] = useState<string | null>(null);
   const [unavailableSourceNote, setUnavailableSourceNote] = useState<string | null>(null);
+  const [sectionFilter, setSectionFilter] = useState("all");
 
   const statusQuery = useQuery({
     queryKey: aiStatusKey(user),
@@ -98,6 +111,7 @@ export function CustomerCopilotSection({ customerId, handoverTriggerCount = 0 }:
       setEditingId(null);
       setEditError(null);
       setUnavailableSourceNote(null);
+      setSectionFilter("all");
       invalidateCustomerCopilot(cache, user, customerId);
     },
   });
@@ -230,7 +244,7 @@ export function CustomerCopilotSection({ customerId, handoverTriggerCount = 0 }:
         {isBusy && (
           <div className="copilot-loading" role="status">
             <p>Đang phân tích hồ sơ và tạo gợi ý AI…</p>
-            <div className="offering-skeleton" />
+            <div className="copilot-skeleton" aria-hidden="true"><span /><span /><span /></div>
           </div>
         )}
 
@@ -307,25 +321,15 @@ export function CustomerCopilotSection({ customerId, handoverTriggerCount = 0 }:
               </div>
             ) : structured ? (
               <div className="copilot-sections">
-                {structured.sections.map((section, sIdx) => (
+                {structured.sections.length >= 2 && <SegmentedTabs label="Mục gợi ý Copilot" value={sectionFilter} onChange={setSectionFilter} options={[{value:"all",label:"Tất cả"}, ...structured.sections.map((section, index) => ({value:String(index),label:section.heading}))]} />}
+                {structured.sections.map((section, sIdx) => (sectionFilter === "all" || sectionFilter === String(sIdx)) && (
                   <div key={`${section.heading}-${sIdx}`} className="copilot-section-block">
                     <h4>{section.heading}</h4>
                     <ul className="copilot-points">
                       {section.points.map((point, pIdx) => (
                         <li key={`${sIdx}-${pIdx}`} className="copilot-point">
                           <span>{point.text}</span>
-                          <span className="copilot-chips" aria-label="Nguồn trích dẫn">
-                            {point.sources.map(code => (
-                              <button
-                                key={code}
-                                type="button"
-                                className="copilot-chip"
-                                onClick={() => handleChipClick(code)}
-                              >
-                                Nguồn: {sourceChipLabel(code)}
-                              </button>
-                            ))}
-                          </span>
+                          <SourceChips sources={point.sources} onSelect={handleChipClick} />
                         </li>
                       ))}
                     </ul>
