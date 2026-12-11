@@ -29,6 +29,8 @@
 .dashboard-filter-panel { border:1px solid var(--pose-border); box-shadow:var(--pose-shadow-sm); }
 .dashboard-kpis .pose-stat-label { margin:0; font-weight:600; }
 .dashboard-kpis .pose-stat-hint > span { display:block; }
+.dashboard-single-value { border-left: var(--space-1) solid var(--pose-accent); padding-left: var(--space-3); font-family: var(--font-display); font-size: clamp(1.5rem, 2vw, 2rem); font-weight: 700; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.dashboard-single-value .dashboard-note { display: block; font-family: var(--font-body); font-size: var(--font-small); font-weight: 400; }
 .dashboard-kpis .pose-status { font-family:var(--font-body); font-weight:400; }
 .dashboard-breakdown { font-family:var(--font-body); font-size:var(--font-small); font-weight:500; }
 .dashboard-breakdown > span { display:block; }
