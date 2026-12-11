@@ -75,7 +75,8 @@ describe("conversation summary", () => {
     expect(preview).not.toBeNull();
     expect(time).not.toBeNull();
     expect(body?.contains(preview!)).toBe(true);
-    expect(body?.contains(time!)).toBe(false);
+    expect(body?.contains(time!)).toBe(true);
+    expect(preview?.parentElement).toBe(time?.parentElement);
     const overviewCss = fs.readFileSync(path.resolve(__dirname, "../src/styles/overview.css"), "utf8");
     expect(overviewCss).toMatch(/\.conversation-body\s*\{[^}]*grid-template-columns:\s*minmax\(0,\s*1fr\)/);
     expect(overviewCss).toMatch(/\.conversation-preview\s*\{[^}]*overflow:\s*hidden/);
