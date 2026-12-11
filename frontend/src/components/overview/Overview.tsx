@@ -90,7 +90,7 @@ export function Overview() {
         return <StatCard key={card.id} className={isE04 ? "overview-response-card" : undefined} label={card.label} value={<>{values.map((metric, index) => <span key={index}>{metricValue(metric)}</span>)}</>} tone={card.tone} featured={card.id === "E02_UNATTENDED_OPPORTUNITY_VALUE"} href={href} hint={isE04 ? "Trong kỳ đã chọn" : "Hiện tại"} compare={compare || undefined} icon={<Icon aria-hidden="true" />} />;
       })}
     </section>}
-    <div className="overview-grid">
+    <div className="overview-grid" key={area}>
       {allowed && (area === "all" || area === "funnel") && <LeadFunnelPanel pending={kpis.isPending} metrics={metrics} />}
       {allowed && (area === "all" || area === "funnel") && <ChannelPanel pending={kpis.isPending} metrics={metrics} />}
       {(area === "all" || area === "work") && <TodayWork />}

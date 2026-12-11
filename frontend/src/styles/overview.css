@@ -22,7 +22,7 @@
 .pose-stat-icon svg { width: var(--space-5); height: var(--space-5); }
 .pose-stat-accent .pose-stat-icon { background: var(--pose-accent-subtle); color: var(--pose-accent); }
 .pose-stat-danger .pose-stat-icon { background: var(--pose-danger-subtle); color: var(--pose-danger); }
-.pose-stat-featured { color: var(--pose-feature-text); background: var(--pose-feature-bg); border-color: var(--pose-feature-bg); }
+.pose-stat-featured { color: var(--pose-feature-text); background: var(--pose-feature-bg); background-image: radial-gradient(circle at top right, var(--pose-hero-glow), transparent 65%); border-color: var(--pose-feature-bg); }
 .pose-stat-featured .pose-stat-label, .pose-stat-featured .pose-stat-hint { color: var(--pose-feature-muted); }
 .pose-stat-featured .pose-stat-value { color: var(--pose-feature-value); }
 .pose-stat-featured .pose-stat-icon { background: var(--pose-sidebar-hover-bg); color: var(--pose-feature-value); }
@@ -63,6 +63,21 @@
 .funnel-list small { font-weight: 400; color: var(--pose-text-muted); }
 .funnel-track { grid-column: 1 / -1; height: var(--space-2); border-radius: var(--space-1); background: var(--pose-border); overflow: hidden; }
 .funnel-bar { display: block; height: 100%; background: var(--pose-primary); border-radius: var(--space-1); }
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes pose-funnel-enter { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+  @keyframes pose-panel-enter { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes pose-fade-in { from { opacity: 0; } to { opacity: 1; } }
+  .funnel-bar { transform-origin: left; animation: pose-funnel-enter 450ms cubic-bezier(.22, 1, .36, 1) both; }
+  .overview-metrics > .pose-stat, .dashboard-kpis > .pose-stat, .dashboard-single-value { animation: pose-panel-enter 160ms ease-out both; }
+  .overview-metrics > .pose-stat:nth-child(2), .dashboard-kpis > .pose-stat:nth-child(2) { animation-delay: 40ms; }
+  .overview-metrics > .pose-stat:nth-child(3), .dashboard-kpis > .pose-stat:nth-child(3) { animation-delay: 80ms; }
+  .overview-metrics > .pose-stat:nth-child(4), .dashboard-kpis > .pose-stat:nth-child(4) { animation-delay: 120ms; }
+  .overview-metrics > .pose-stat:nth-child(n+5), .dashboard-kpis > .pose-stat:nth-child(n+5) { animation-delay: 160ms; }
+  .overview-metrics > .pose-stat:hover, .dashboard-kpis > .pose-stat[href]:hover { border-color: var(--pose-primary); box-shadow: var(--pose-shadow-md); }
+  .overview-grid, .inbox-messages { animation: pose-fade-in 160ms ease-out; }
+  .copilot-skeleton span { background: linear-gradient(90deg, var(--pose-border), var(--pose-surface), var(--pose-border)); background-size: 200% 100%; animation: pose-shimmer 500ms ease-in-out infinite alternate; }
+  @keyframes pose-shimmer { from { background-position: 100% 0; } to { background-position: 0 0; } }
+}
 .funnel-ratios { display: grid; gap: var(--space-2); margin: var(--space-4) 0 0; padding-top: var(--space-3); border-top: 1px solid var(--pose-border); }
 .funnel-ratios div { display: flex; justify-content: space-between; gap: var(--space-3); }
 .funnel-ratios dt { color: var(--pose-text-muted); }
