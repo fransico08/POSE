@@ -1,0 +1,25 @@
+# Ignore everything by default when building from repo root, then include only Maven backend modules.
+*
+!pom.xml
+!automation/
+!automation/workflow-core/
+!automation/workflow-core/pom.xml
+!automation/workflow-core/src/
+!automation/workflow-core/src/**
+!backend/
+!backend/pom.xml
+!backend/src/
+!backend/src/**
+
+# Always exclude build outputs, secrets, local dumps, and large binaries.
+**/target/
+**/.env*
+**/*.zip
+**/*.backup
+**/*.dump
+**/*.bak
+**/*.png
+**/*.jpg
+**/*.jpeg
+**/*.webp
+**/*.svg

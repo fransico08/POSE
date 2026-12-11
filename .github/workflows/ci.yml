@@ -1,0 +1,213 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - "Tài"
+      - "Thắng"
+      - "Nhi"
+      - "main"
+  pull_request:
+    branches:
+      - "main"
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  frontend:
+    name: Frontend (typecheck, lint, Vitest)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Set up Node.js 24
+        uses: actions/setup-node@v5
+        with:
+          node-version: "24"
+          cache: "npm"
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Run Vitest suite
+        run: npm run test
+
+  backend-h2:
+    name: Backend (H2 tests)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Set up JDK 21 (Temurin)
+        uses: actions/setup-java@v5
+        with:
+          distribution: "temurin"
+          java-version: "21"
+          cache: "maven"
+
+      - name: Generate ephemeral JWT secret
+        run: |
+          SECRET="$(openssl rand -base64 48 | tr -d '\n')"
+          echo "::add-mask::$SECRET"
+          echo "POSE_JWT_SECRET_BASE64=$SECRET" >> "$GITHUB_ENV"
+
+      - name: Run Maven tests (H2)
+        env:
+          POSE_AI_ENABLED: "false"
+          POSE_AI_PROVIDER: "mock"
+        run: mvn -B -pl backend -am test
+
+      - name: Annotate Surefire test failures
+        if: failure()
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import glob, re
+
+          for path in sorted(glob.glob("backend/target/surefire-reports/*.txt")):
+              with open(path, encoding="utf-8", errors="replace") as f:
+                  lines = f.read().splitlines()
+              i = 0
+              while i < len(lines):
+                  m = re.match(r"^(.+?)\s+--\s+Time elapsed:.*<<<\s+(FAILURE|ERROR)!", lines[i])
+                  if m:
+                      title = m.group(1).strip()
+                      details = []
+                      i += 1
+                      while i < len(lines) and not lines[i].startswith("\tat ") and not re.match(r"^.+?\s+--\s+Time elapsed:", lines[i]):
+                          stripped = lines[i].strip()
+                          if stripped:
+                              details.append(stripped)
+                          if len(" ".join(details)) >= 300:
+                              break
+                          i += 1
+                      msg = " ".join(details)[:300] if details else f"Test {m.group(2).lower()}"
+                      msg = msg.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
+                      print(f"::error title={title}::{msg}")
+                  else:
+                      i += 1
+          PY
+
+  backend-postgres:
+    name: Backend (PostgreSQL 18 tests)
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_USER: pose_ci
+          POSTGRES_PASSWORD: pose-ci-${{ github.run_id }}-${{ github.run_attempt }}
+          POSTGRES_DB: pose_foundation_test_ci
+        ports:
+          # FoundationTestSupport guards destructive Postgres tests to 127.0.0.1:54329.
+          - 54329:5432
+        options: >-
+          --health-cmd "pg_isready -U pose_ci -d pose_foundation_test_ci"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Set up JDK 21 (Temurin)
+        uses: actions/setup-java@v5
+        with:
+          distribution: "temurin"
+          java-version: "21"
+          cache: "maven"
+
+      - name: Generate ephemeral JWT secret
+        run: |
+          SECRET="$(openssl rand -base64 48 | tr -d '\n')"
+          echo "::add-mask::$SECRET"
+          echo "POSE_JWT_SECRET_BASE64=$SECRET" >> "$GITHUB_ENV"
+
+      - name: Run Maven tests (PostgreSQL production schema)
+        env:
+          POSE_TEST_DATABASE_URL: jdbc:postgresql://127.0.0.1:54329/pose_foundation_test_ci
+          POSE_TEST_DATABASE_USERNAME: pose_ci
+          POSE_TEST_DATABASE_PASSWORD: pose-ci-${{ github.run_id }}-${{ github.run_attempt }}
+          POSE_TEST_PRODUCTION_SCHEMA: "true"
+          POSE_AI_ENABLED: "false"
+          POSE_AI_PROVIDER: "mock"
+        run: mvn -B -pl backend -am -Dlogging.level.root=ERROR -Dspring.main.banner-mode=off test
+
+      - name: Annotate Surefire test failures
+        if: failure()
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import glob, re
+
+          for path in sorted(glob.glob("backend/target/surefire-reports/*.txt")):
+              with open(path, encoding="utf-8", errors="replace") as f:
+                  lines = f.read().splitlines()
+              i = 0
+              while i < len(lines):
+                  m = re.match(r"^(.+?)\s+--\s+Time elapsed:.*<<<\s+(FAILURE|ERROR)!", lines[i])
+                  if m:
+                      title = m.group(1).strip()
+                      details = []
+                      i += 1
+                      while i < len(lines) and not lines[i].startswith("\tat ") and not re.match(r"^.+?\s+--\s+Time elapsed:", lines[i]):
+                          stripped = lines[i].strip()
+                          if stripped:
+                              details.append(stripped)
+                          if len(" ".join(details)) >= 300:
+                              break
+                          i += 1
+                      msg = " ".join(details)[:300] if details else f"Test {m.group(2).lower()}"
+                      msg = msg.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
+                      print(f"::error title={title}::{msg}")
+                  else:
+                      i += 1
+          PY
+
+  docker-build:
+    name: Docker images (build check)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build backend image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: backend/Dockerfile
+          push: false
+          load: false
+          cache-from: type=gha,scope=backend
+          cache-to: type=gha,mode=max,scope=backend
+
+      - name: Build frontend image
+        uses: docker/build-push-action@v6
+        with:
+          context: frontend
+          file: frontend/Dockerfile
+          push: false
+          load: false
+          cache-from: type=gha,scope=frontend
+          cache-to: type=gha,mode=max,scope=frontend

@@ -18,6 +18,18 @@ out/
 build/
 dist/
 
+# Local environment and frontend generated reports
+.env*
+!.env.example
+deploy/.env
+!deploy/.env.example
+*.tsbuildinfo
+coverage/
+frontend/next-env.d.ts
+frontend/test-results/
+frontend/playwright-report/
+frontend/e2e/.auth/
+
 # Java/Spring Boot (for backend)
 target/
 *.class
@@ -33,3 +45,10 @@ target/
 .vscode/
 *.swp
 *.swo
+
+# Local archives and handoff material
+*.zip
+*.backup
+*.dump
+*.bak
+AGENT_HANDOFF.md

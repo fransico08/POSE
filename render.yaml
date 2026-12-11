@@ -1,0 +1,71 @@
+# Render Blueprint for POSE CRM Backend + Render Postgres (demo online, DEC-47).
+# Secret POSE_JWT_SECRET_BASE64 is marked sync: false and must be entered manually in Render Dashboard.
+# Database credentials and host/port/database are injected automatically via fromDatabase;
+# /app/entrypoint.sh builds the JDBC POSE_DATABASE_URL when POSE_DATABASE_URL is not set.
+# Note on healthCheckPath: Backend does not include Spring Actuator and protects
+# /actuator/health with HTTP 401. Because Render HTTP health checks require 2xx/3xx,
+# healthCheckPath is omitted so Render verifies TCP port readiness on $PORT instead.
+
+databases:
+  - name: pose-crm-db
+    databaseName: pose_crm
+    user: pose_crm
+    plan: free
+    region: singapore
+    postgresMajorVersion: "18"
+    # Temporary open access so the developer can run deploy/scripts/seed-render.ps1 from local machine.
+    # SECURITY: Narrow to your IP or clear ipAllowList in Render Dashboard right after seeding;
+    # internal connections from pose-crm-backend continue working without external IP allowlist entries.
+    ipAllowList:
+      - source: 0.0.0.0/0
+        description: Temporary access for initial V2 seed (remove after seeding)
+
+services:
+  - type: web
+    name: pose-crm-backend
+    runtime: docker
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: .
+    region: singapore
+    plan: free
+    branch: Tài
+    autoDeploy: true
+    envVars:
+      - key: TZ
+        value: Asia/Ho_Chi_Minh
+      - key: JAVA_TOOL_OPTIONS
+        value: -XX:MaxRAMPercentage=70.0 -XX:InitialRAMPercentage=30.0 -XX:+UseSerialGC
+      - key: SPRING_DATASOURCE_HIKARI_MAXIMUM_POOL_SIZE
+        value: "5"
+      - key: SPRING_FLYWAY_BASELINE_ON_MIGRATE
+        value: "true"
+      - key: SPRING_FLYWAY_BASELINE_VERSION
+        value: "1"
+      - key: POSE_AI_ENABLED
+        value: "false"
+      - key: POSE_AI_PROVIDER
+        value: mock
+      - key: POSE_WORKFLOW_WORKER_ENABLED
+        value: "false"
+      - key: POSE_DB_HOST
+        fromDatabase:
+          name: pose-crm-db
+          property: host
+      - key: POSE_DB_PORT
+        fromDatabase:
+          name: pose-crm-db
+          property: port
+      - key: POSE_DB_NAME
+        fromDatabase:
+          name: pose-crm-db
+          property: database
+      - key: POSE_DATABASE_USERNAME
+        fromDatabase:
+          name: pose-crm-db
+          property: user
+      - key: POSE_DATABASE_PASSWORD
+        fromDatabase:
+          name: pose-crm-db
+          property: password
+      - key: POSE_JWT_SECRET_BASE64
+        sync: false

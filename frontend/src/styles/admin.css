@@ -1,0 +1,40 @@
+/* Admin modules (UI-02 design tokens, WCAG 2.2 AA) */
+.admin-page { display: grid; gap: var(--space-5); min-width: 0; }
+.admin-toolbar { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--space-3); }
+.admin-toolbar .field { margin: 0; min-width: min(100%, 14rem); flex: 1 1 14rem; }
+.admin-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+.admin-user-cell { display: flex; align-items: center; gap: var(--space-3); min-width: 0; }
+.admin-user-cell .avatar { width: var(--space-8); height: var(--space-8); font-size: var(--font-small); flex-shrink: 0; }
+.admin-user-meta { display: grid; gap: 2px; min-width: 0; }
+.admin-user-meta strong { color: var(--pose-text); font-weight: 600; overflow-wrap: anywhere; }
+.admin-user-meta span { color: var(--pose-text-muted); font-size: var(--font-small); overflow-wrap: anywhere; }
+.admin-pill-row { display: flex; flex-wrap: wrap; gap: var(--space-1); }
+.admin-table { width: 100%; border-collapse: collapse; min-width: 44rem; }
+.admin-table th, .admin-table td { padding: var(--space-3) var(--space-2); border-bottom: 1px solid var(--pose-border); text-align: left; vertical-align: middle; }
+.admin-table thead th { position: sticky; top: 0; z-index: 1; background: var(--pose-surface); color: var(--pose-text-muted); font-size: var(--font-small); font-weight: 600; white-space: nowrap; }
+.admin-table tbody tr:hover { background: var(--pose-canvas); }
+.admin-table .cell-num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.admin-table .cell-actions { white-space: nowrap; }
+.admin-dialog { width: min(36rem, calc(100vw - 2rem)); max-height: 90dvh; overflow-y: auto; }
+.admin-form { display: grid; gap: var(--space-4); }
+.admin-checkbox-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr)); gap: var(--space-2); }
+.admin-checkbox { display: flex; align-items: flex-start; gap: var(--space-2); padding: var(--space-2); border: 1px solid var(--pose-border); border-radius: var(--radius-control); background: var(--pose-canvas); cursor: pointer; font-size: var(--font-small); }
+.admin-checkbox:has(input:checked) { border-color: var(--pose-primary); background: var(--pose-primary-subtle); }
+.admin-checkbox input { margin-top: 2px; flex-shrink: 0; }
+.admin-detail-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: var(--space-3); margin: 0; }
+.admin-detail-grid dt { font-size: var(--font-small); color: var(--pose-text-muted); }
+.admin-detail-grid dd { margin: var(--space-1) 0 0; font-weight: 500; overflow-wrap: anywhere; }
+.admin-split { display: grid; grid-template-columns: minmax(15rem, 20rem) minmax(0, 1fr); gap: var(--space-4); align-items: start; }
+.admin-role-list { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--space-2); }
+.admin-role-item { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: var(--space-2); padding: var(--space-3); border: 1px solid var(--pose-border); border-radius: var(--radius-control); background: var(--pose-surface); color: var(--pose-text); text-align: left; }
+.admin-role-item[aria-pressed="true"] { border-color: var(--pose-primary); background: var(--pose-primary-subtle); }
+.admin-role-item:focus-visible { outline: 2px solid var(--pose-primary); outline-offset: 2px; }
+.admin-perm-group { display: grid; gap: var(--space-2); padding-top: var(--space-3); border-top: 1px solid var(--pose-border); }
+.admin-perm-group:first-of-type { border-top: 0; padding-top: 0; }
+.admin-perm-group h3 { margin: 0; font-size: var(--font-base); color: var(--pose-text); }
+.admin-stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: var(--space-3); }
+.admin-code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: var(--font-small); color: var(--pose-text-muted); }
+.admin-pagination { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); padding-top: var(--space-3); }
+@media (max-width: 900px) {
+  .admin-split { grid-template-columns: minmax(0, 1fr); }
+}

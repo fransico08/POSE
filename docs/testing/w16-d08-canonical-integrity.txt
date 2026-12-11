@@ -1,0 +1,11 @@
+W16 canonical integrity against approved baseline d33dd5dc801e2d64dc1972af0703faf5d9b72a08
+W12 manifest files checked: 37
+W13 manifest artifacts checked: 7
+W15 manifest source/output artifacts checked: 14
+TOTAL_ARTIFACTS_CHECKED: 58
+source_record_links.csv EOL normalization: index LF, working copy CRLF
+source_record_links.csv baseline blob: 53e8d58b2ee4d7b50037372ccf4622f8da675351
+source_record_links.csv LF-normalized SHA256: 3C88450CA33D826ABC056E89E7EF8186C60D0940D988EAF971913C5F0D3DE7AE
+source_record_links.csv manifest SHA256: 3C88450CA33D826ABC056E89E7EF8186C60D0940D988EAF971913C5F0D3DE7AE
+FAILURES: 0
+RESULT=PASS_58_OF_58
