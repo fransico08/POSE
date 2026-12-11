@@ -1,7 +1,14 @@
 @import "./status.css";
 @import "./landing-fraunces.css";
 .app-shell { --pose-sidebar-bg: var(--pose-sidebar-workspace); --pose-canvas: var(--pose-canvas-workspace); background: var(--pose-canvas); min-height: 100dvh; }
+.pose-page-header { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: var(--space-6); row-gap: var(--space-2); align-items: end; min-width: 0; }
+.pose-page-header > .eyebrow, .pose-page-header > h1, .pose-page-header > .pose-page-header-description { grid-column: 1; margin-bottom: 0; min-width: 0; }
+.pose-page-header > .pose-page-header-actions { grid-column: 2; grid-row: 1 / span 3; align-self: end; justify-self: end; margin-top: 0; }
 .pose-page-header h1 { font-family: var(--font-display); font-weight: 700; margin-bottom: var(--space-3); }
+@media (max-width: 720px) {
+  .pose-page-header { grid-template-columns: minmax(0, 1fr); }
+  .pose-page-header > .pose-page-header-actions { grid-column: 1; grid-row: auto; justify-self: start; margin-top: var(--space-2); }
+}
 .pose-page-header p { margin-bottom: var(--space-2); }
 .pose-page-header .eyebrow { color: var(--pose-text-muted); }
 .pose-page-header-description { color: var(--pose-text-muted); }
