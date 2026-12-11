@@ -433,16 +433,16 @@ export function UserManagement() {
                         <td className="cell-num">{item.teamIds.length}</td>
                         <td className="cell-actions">
                           <div className="admin-actions">
-                            <Button variant="secondary" onClick={() => setDetailUser(item)}>
+                            <Button variant="secondary" className="button-sm" onClick={() => setDetailUser(item)}>
                               Chi tiết
                             </Button>
                             {canManageUsers && (
-                              <Button variant="secondary" onClick={() => openEditModal(item)}>
+                              <Button variant="secondary" className="button-sm" onClick={() => openEditModal(item)}>
                                 Chỉnh sửa
                               </Button>
                             )}
                             {canManageRoles && !isSelf && (
-                              <Button variant="secondary" onClick={() => openRoleModal(item)}>
+                              <Button variant="secondary" className="button-sm" onClick={() => openRoleModal(item)}>
                                 Gán vai trò
                               </Button>
                             )}

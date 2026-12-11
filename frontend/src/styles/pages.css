@@ -105,3 +105,4 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 .offering-table tbody td:first-child > a { font-weight: 700; }
 .offering-table tbody td:first-child > a:hover { text-decoration: underline; }
 .offering-table tbody tr:hover { background: var(--pose-primary-subtle); }
+.offering-table-scroll thead th, .sales-assignment-table-scroll thead th, .crm-table-scroll thead th, .admin-table thead th { background: var(--pose-canvas); font-size: .75rem; font-weight: 700; letter-spacing: .025em; }
