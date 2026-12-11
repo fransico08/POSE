@@ -28,7 +28,10 @@
 .pose-stat-featured .pose-stat-icon { background: var(--pose-sidebar-hover-bg); color: var(--pose-feature-value); }
 .overview-metrics .pose-stat-value { font-size: clamp(1.25rem, 1.05rem + .5vw, 1.5rem); }
 .overview-metrics .pose-stat-value { font-variant-numeric: tabular-nums; overflow-wrap: normal; word-break: keep-all; }
-.overview-metrics .pose-stat-value > span { white-space: nowrap; font-size: clamp(1rem, 1vw + .6rem, 1.5rem); }
+.overview-metrics .pose-stat-value > span { font-size: clamp(1rem, 1vw + .6rem, 1.5rem); }
+.overview-metrics .pose-stat-value .overview-currency-number, .overview-metrics .pose-stat-value .overview-currency-unit { display: inline-block; }
+.overview-metrics .pose-stat-value .overview-currency-number { white-space: nowrap; }
+.overview-metrics .pose-stat-value .overview-currency-unit { font-family: var(--font-body); font-size: var(--font-small); }
 .overview-response-card { grid-column: 1 / -1; }
 @media (min-width: 1100px) { .overview-metrics { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 .stat-value-label { display: block; font-family: var(--font-body); font-size: var(--font-small); font-weight: 600; color: var(--pose-text-muted); }

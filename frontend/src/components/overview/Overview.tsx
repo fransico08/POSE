@@ -42,6 +42,9 @@ function dashboardParams(preset: string) {
 }
 function metricValue(metric: DashboardMetric) {
   const label = metric.dimensions.channelType ? channelLabel(String(metric.dimensions.channelType)) : "";
+  if (metric.unit === "currency" && metric.value !== null && typeof metric.dimensions.currency === "string") {
+    return <><span className="overview-currency-number">{metric.value.toLocaleString("vi-VN", { maximumFractionDigits: 2 })}</span>{" "}<span className="overview-currency-unit">{metric.dimensions.currency}</span></>;
+  }
   const value = metric.unit === "seconds" && metric.value !== null ? formatResponseDuration(metric.value) : formatMetric(metric);
   return label ? <><span className="stat-value-label">{label}: </span>{value}</> : value;
 }
