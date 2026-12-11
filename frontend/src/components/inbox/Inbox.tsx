@@ -46,6 +46,7 @@ export function Inbox() {
   const canAssign=allowed&&user.permissions.includes("conversation.assign")&&user.roles.includes("MANAGER");
   const canReply=allowed&&user.permissions.includes("conversation.reply");
   const [filter,setFilter]=useState("");const [mine,setMine]=useState(false);const [page,setPage]=useState(0);
+  const [linkFilter,setLinkFilter]=useState("all");
   const [selectedId,setSelectedId]=useState<string|null>(null);const [lastSelected,setLastSelected]=useState<Conversation|null>(null);const [content,setContent]=useState("");
   const [kind,setKind]=useState<"customers"|"leads">("customers");const [search,setSearch]=useState("");const term=useDebouncedValue(search);const [profileId,setProfileId]=useState("");const [assignee,setAssignee]=useState("");
   const [createLeadOpen,setCreateLeadOpen]=useState(false);const [focusCreatedProfile,setFocusCreatedProfile]=useState(false);
@@ -75,12 +76,14 @@ export function Inbox() {
   useEffect(()=>{if(!focusCreatedProfile||createLeadOpen||!linkedId)return;const frame=requestAnimationFrame(()=>{profileHeading.current?.focus();setFocusCreatedProfile(false);});return()=>cancelAnimationFrame(frame);},[focusCreatedProfile,createLeadOpen,linkedId]);
   if(!allowed)return <div className="offering-page"><h1>Hội thoại</h1><Alert>Bạn không có quyền xem hội thoại.</Alert></div>;
   const allMessages=Array.from(new Map(messages.data?.pages.flatMap(item=>item.items).map(item=>[item.id,item])??[]).values()).sort((a,b)=>Date.parse(a.occurredAt)-Date.parse(b.occurredAt)||(a.id<b.id?-1:a.id>b.id?1:0));
+  const visibleConversations=(list.data?.items??[]).filter(item=>linkFilter==="all"||(linkFilter==="linked"?Boolean(item.leadId||item.customerId):!item.leadId&&!item.customerId));
   return <div className="inbox-page"><PageHeader eyebrow="Chăm sóc" title="Hội thoại" description="Tiếp nhận và theo dõi trao đổi với khách hàng." />
     <div className={`inbox-layout ${selected?"inbox-has-selection":""}`}>
       <section className="inbox-list offering-section" aria-labelledby="inbox-list-heading"><h2 id="inbox-list-heading" ref={listHeading} tabIndex={-1}>Danh sách hội thoại</h2>
         <div className="field list-status-filter"><span>Trạng thái</span><SegmentedTabs label="Trạng thái" value={filter} onChange={value=>{setFilter(value);setPage(0);}} options={[{value:"",label:"Tất cả"},{value:"OPEN",label:"Đang mở"},{value:"PENDING",label:"Đang chờ"},{value:"CLOSED",label:"Đã đóng"}]} /></div>
+        <div className="field list-status-filter"><span>Hồ sơ trên trang này</span><SegmentedTabs label="Trạng thái gắn hồ sơ" value={linkFilter} onChange={setLinkFilter} options={[{value:"all",label:"Tất cả"},{value:"unlinked",label:"Chưa gắn"},{value:"linked",label:"Đã gắn"}]} /></div>
         <label className="inbox-mine"><input type="checkbox" checked={mine} onChange={e=>{setMine(e.target.checked);setPage(0);}}/> Được giao cho tôi</label>
-        {list.isPending?<p role="status">Đang tải hội thoại…</p>:list.isError?<Alert>{errorMessage(list.error)}</Alert>:list.data.items.length===0?<p>Chưa có hội thoại phù hợp.</p>:<ul className="inbox-conversations">{list.data.items.map(item=><li key={item.id}><button type="button" className="inbox-conversation inbox-conversation-card" aria-pressed={selectedId===item.id} onClick={()=>{setSelectedId(item.id);setLastSelected(item);setContent("");setProfileId("");}}><ConversationSummary item={item}/></button></li>)}</ul>}
+        {list.isPending?<p role="status">Đang tải hội thoại…</p>:list.isError?<Alert>{errorMessage(list.error)}</Alert>:visibleConversations.length===0?<p>Chưa có hội thoại phù hợp.</p>:<ul className="inbox-conversations">{visibleConversations.map(item=><li key={item.id}><button type="button" className="inbox-conversation inbox-conversation-card" aria-pressed={selectedId===item.id} onClick={()=>{setSelectedId(item.id);setLastSelected(item);setContent("");setProfileId("");}}><ConversationSummary item={item}/></button></li>)}</ul>}
         {list.data&&<div className="inbox-pagination"><Button variant="secondary" disabled={page===0} onClick={()=>setPage(page-1)}>Trước</Button><span>Trang {page+1} / {Math.max(1,list.data.totalPages)}</span><Button variant="secondary" disabled={page+1>=list.data.totalPages} onClick={()=>setPage(page+1)}>Sau</Button></div>}
       </section>
       <div className="inbox-detail">

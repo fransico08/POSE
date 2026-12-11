@@ -10,6 +10,7 @@ import { dashboardKey, formatMetric, formatResponseDuration, getDashboardKpis, p
 import { PageHeader } from "@/components/ui/PageHeader";
 import { StatCard } from "@/components/ui/StatCard";
 import { Button } from "@/components/ui/Button";
+import { SegmentedTabs } from "@/components/ui/SegmentedTabs";
 import { ArrowDownIcon, ArrowUpIcon, BoltIcon, ChatBubbleLeftRightIcon, ClockIcon, CurrencyDollarIcon, ExclamationCircleIcon, MinusIcon, UsersIcon } from "@heroicons/react/24/outline";
 import { TimeGreeting } from "./TimeGreeting";
 import { TodayWork } from "./TodayWork";
@@ -51,6 +52,7 @@ function metricValue(metric: DashboardMetric) {
 export function Overview() {
   const { user, organization } = useSession();
   const [preset, setPreset] = useState("30");
+  const [area, setArea] = useState("all");
   const params = useMemo(() => dashboardParams(preset), [preset]);
   const shortcuts = implementedNavigation(user.permissions, user.roles).filter(item => item.route !== "/app");
   const allowed = user.permissions.includes("dashboard.read");
@@ -70,7 +72,8 @@ export function Overview() {
     <IndustryBanner code={organization.code}>
       <PageHeader title="Tổng quan" eyebrow="Không gian làm việc" description={<><p><TimeGreeting /> <strong>{user.fullName}</strong>, chúc bạn một ngày làm việc hiệu quả.</p><p>Tổ chức: {organization.name} ({organization.code}) · Vai trò hiện tại: {displayRoles(user.roles)}</p></>} actions={<div className="overview-period"><label htmlFor="overview-period">Kỳ báo cáo</label><select id="overview-period" value={preset} onChange={event => setPreset(event.target.value)}><option value="month">Tháng này</option><option value="30">30 ngày</option><option value="previous">Tháng trước</option></select><small>Kỳ chỉ áp dụng cho số liệu tính theo kỳ</small></div>} />
     </IndustryBanner>
-    {allowed && <section className="overview-metrics" aria-label="Chỉ số tổng quan">
+    <SegmentedTabs label="Hiển thị" value={area} onChange={setArea} options={[{value:"all",label:"Tất cả"},{value:"kpi",label:"Chỉ số KPI"},{value:"funnel",label:"Phễu & Kênh"},{value:"work",label:"Việc hôm nay & Hội thoại"}]} />
+    {allowed && (area === "all" || area === "kpi") && <section className="overview-metrics" aria-label="Chỉ số tổng quan">
       {kpis.isPending && <div className="overview-metrics-loading" aria-busy="true"><p role="status">Đang tải chỉ số…</p>{cards.map(card => <span key={card.id} className="skeleton skeleton-stat" aria-hidden="true" />)}</div>}
       {kpis.isError && <div role="alert">Không thể tải chỉ số. <Button variant="secondary" onClick={() => void kpis.refetch()}>Thử lại</Button></div>}
       {visible.map(({ card, values }) => {
@@ -88,12 +91,12 @@ export function Overview() {
       })}
     </section>}
     <div className="overview-grid">
-      {allowed && <LeadFunnelPanel pending={kpis.isPending} metrics={metrics} />}
-      {allowed && <ChannelPanel pending={kpis.isPending} metrics={metrics} />}
-      <TodayWork />
-      <OpportunitiesPanel />
-      <ConversationsPanel enabled={canReadConversations} />
-      <PanelCard id="shortcuts-title" title="Thao tác nhanh" icon={BoltIcon}>{shortcuts.length ? <ul className="overview-shortcuts">{shortcuts.map(item => { const Icon = item.icon; return <li key={item.route}><Link href={item.route}><Icon aria-hidden="true" />{item.label}</Link></li>; })}</ul> : <p className="panel-empty">Chưa có lối tắt</p>}</PanelCard>
+      {allowed && (area === "all" || area === "funnel") && <LeadFunnelPanel pending={kpis.isPending} metrics={metrics} />}
+      {allowed && (area === "all" || area === "funnel") && <ChannelPanel pending={kpis.isPending} metrics={metrics} />}
+      {(area === "all" || area === "work") && <TodayWork />}
+      {area === "all" && <OpportunitiesPanel />}
+      {(area === "all" || area === "work") && <ConversationsPanel enabled={canReadConversations} />}
+      {area === "all" && <PanelCard id="shortcuts-title" title="Thao tác nhanh" icon={BoltIcon}>{shortcuts.length ? <ul className="overview-shortcuts">{shortcuts.map(item => { const Icon = item.icon; return <li key={item.route}><Link href={item.route}><Icon aria-hidden="true" />{item.label}</Link></li>; })}</ul> : <p className="panel-empty">Chưa có lối tắt</p>}</PanelCard>}
     </div>
     <footer className="overview-footer">POSE CRM · Nền tảng quản lý khách hàng đa ngành</footer>
   </>;

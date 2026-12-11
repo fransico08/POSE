@@ -35,6 +35,7 @@ import { instantToVietnamDateTime } from "@/lib/work-time";
 type Props = {
   customerId: string;
   handoverTriggerCount?: number;
+  revealSources?: () => boolean;
 };
 
 function SourceChips({ sources, onSelect }: { sources: string[]; onSelect: (code: string) => void }) {
@@ -70,7 +71,7 @@ function focusSourceOnPage(sourceCode: string): boolean {
   return true;
 }
 
-export function CustomerCopilotSection({ customerId, handoverTriggerCount = 0 }: Props) {
+export function CustomerCopilotSection({ customerId, handoverTriggerCount = 0, revealSources }: Props) {
   const { user } = useSession();
   const cache = useQueryClient();
   const permitted = canUseAiCopilot(user);
@@ -157,6 +158,13 @@ export function CustomerCopilotSection({ customerId, handoverTriggerCount = 0 }:
   const evidence = currentSuggestion ? parseCopilotEvidence(currentSuggestion.evidence) : null;
 
   function handleChipClick(code: string) {
+    if (revealSources?.()) {
+      requestAnimationFrame(() => {
+        const ok = focusSourceOnPage(code);
+        setUnavailableSourceNote(ok ? null : `Nguồn không khả dụng trên trang hiển thị (${sourceChipLabel(code)}).`);
+      });
+      return;
+    }
     const ok = focusSourceOnPage(code);
     if (ok) {
       setUnavailableSourceNote(null);
