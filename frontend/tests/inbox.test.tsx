@@ -26,6 +26,16 @@ vi.mock("@/lib/api",()=>({api:{request:vi.fn((url:string,init?:RequestInit)=>{
 })}}));
 function show(){const client=new QueryClient({defaultOptions:{queries:{retry:false},mutations:{retry:false}}});return {client,...render(<QueryClientProvider client={client}><Inbox/></QueryClientProvider>)};}
 beforeEach(()=>{state.roles=["MANAGER"];state.permissions=["conversation.read","conversation.reply","conversation.assign","customer.read","lead.read"];state.empty=false;state.fail="";state.holdList=false;state.holdReply=false;state.overlap=false;state.linked=false;state.lead=false;state.channelType="ZALO_SIM";state.aiEnabled=true;state.aiFailureCode="";state.calls=[];});
+it("filters link status on the current page without changing requests",async()=>{
+  show(); await screen.findByRole("button",{name:/Xin hỗ trợ/});
+  const tabs=screen.getByRole("group",{name:"Trạng thái gắn hồ sơ"});
+  expect(within(tabs).getByRole("button",{name:"Tất cả"})).toHaveAttribute("aria-pressed","true");
+  fireEvent.click(within(tabs).getByRole("button",{name:"Đã gắn"}));
+  expect(screen.queryByRole("button",{name:/Xin hỗ trợ/})).toBeNull();
+  fireEvent.click(within(tabs).getByRole("button",{name:"Chưa gắn"}));
+  expect(screen.getByRole("button",{name:/Xin hỗ trợ/})).toBeVisible();
+  expect(state.calls.filter(([url])=>url.includes("/conversations?")).every(([url])=>!url.includes("linked"))).toBe(true);
+});
 it("shows linked customer signals only with Customer 360 and AI permissions",async()=>{
   state.linked=true;state.permissions.push("customer_360.read","ai.assist.use");show();fireEvent.click(await screen.findByRole("button",{name:/Xin hỗ trợ/}));expect(await screen.findByRole("region",{name:"Tín hiệu khách hàng"})).toHaveTextContent("CUSTOMER:p1");
 });

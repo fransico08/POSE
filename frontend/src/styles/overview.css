@@ -10,6 +10,7 @@
 .overview-hero .pose-page-header > * { grid-column: 1; }
 .overview-hero .pose-page-header > div:last-child { grid-column: 2; grid-row: 1 / span 4; align-self: end; }
 .overview-hero .pose-page-header h1, .overview-hero .pose-page-header p { color: var(--pose-on-primary); }
+.overview-hero + .pose-segments { margin-bottom: var(--space-4); }
 .overview-hero .eyebrow { color: var(--pose-sidebar-text); }
 .overview-period { display: grid; gap: var(--space-2); max-width: var(--measure-form); padding: var(--space-3) var(--space-4); border-radius: var(--radius-card); background: var(--pose-banner-panel); }
 .overview-period label { font-weight: 600; }
@@ -73,8 +74,8 @@
   .overview-metrics > .pose-stat:nth-child(3), .dashboard-kpis > .pose-stat:nth-child(3) { animation-delay: 80ms; }
   .overview-metrics > .pose-stat:nth-child(4), .dashboard-kpis > .pose-stat:nth-child(4) { animation-delay: 120ms; }
   .overview-metrics > .pose-stat:nth-child(n+5), .dashboard-kpis > .pose-stat:nth-child(n+5) { animation-delay: 160ms; }
-  .overview-metrics > .pose-stat:hover, .dashboard-kpis > .pose-stat[href]:hover { border-color: var(--pose-primary); box-shadow: var(--pose-shadow-md); }
-  .overview-grid, .inbox-messages { animation: pose-fade-in 160ms ease-out; }
+  .overview-metrics > .pose-stat:hover, .dashboard-kpis > .pose-stat:hover { border-color: var(--pose-primary); box-shadow: var(--pose-shadow-md); }
+  .overview-grid, .inbox-messages, .c360-page > section:not([hidden]), .c360-summary-area:not([hidden]) { animation: pose-fade-in 160ms ease-out; }
   .copilot-skeleton span { background: linear-gradient(90deg, var(--pose-border), var(--pose-surface), var(--pose-border)); background-size: 200% 100%; animation: pose-shimmer 500ms ease-in-out infinite alternate; }
   @keyframes pose-shimmer { from { background-position: 100% 0; } to { background-position: 0 0; } }
 }

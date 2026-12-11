@@ -286,6 +286,21 @@ beforeEach(() => {
 });
 
 describe("Customer 360 profile and permissions", () => {
+  it("filters profile areas while showing all sections by default", async () => {
+    show(<Customer360Profile />);
+    const tabs=await screen.findByRole("group",{name:"Hiển thị phần"});
+    expect(within(tabs).getByRole("button",{name:"Tất cả"})).toHaveAttribute("aria-pressed","true");
+    expect(screen.getByRole("heading",{name:"Định danh và phân công"})).toBeVisible();
+    expect(screen.getByRole("heading",{name:"Cơ hội"})).toBeVisible();
+    fireEvent.click(within(tabs).getByRole("button",{name:"Chăm sóc & Tín hiệu"}));
+    expect(screen.queryByRole("heading",{name:"Cơ hội"})).toBeNull();
+    expect(screen.getByRole("heading",{name:"Tương tác"})).toBeVisible();
+    fireEvent.click(within(tabs).getByRole("button",{name:"Kinh doanh"}));
+    expect(screen.getByRole("heading",{name:"Cơ hội"})).toBeVisible();
+    expect(screen.getByText("Sản phẩm/dịch vụ quan tâm")).toBeVisible();
+    expect(screen.getByText("Người phụ trách (Owner)")).toBeVisible();
+    expect(screen.queryByRole("heading",{name:"Tương tác"})).toBeNull();
+  });
   it("identifies system interactions and tasks",async()=>{
     const profile=buildProfile();profile.interactions.items[0].recordedByUserId=null;profile.interactions.items[0].recordedByName=null;profile.interactions.items[0].recordedByActorType="SYSTEM";
     profile.tasks.items[0].createdByUserId=null;profile.tasks.items[0].createdByActorType="SYSTEM";state.profile=profile;show(<Customer360Profile/>);
@@ -534,6 +549,24 @@ function buildSampleSuggestion(overrides: Partial<CopilotSuggestion> = {}): Copi
 }
 
 describe("AI Copilot and Customer owner reassignment", () => {
+  it("filters suggestion sections and expands sources per point", async () => {
+    state.permissions.push("ai.assist.use"); state.aiStatus={enabled:true,provider:"mock"};
+    state.suggestions=[buildSampleSuggestion({content:JSON.stringify({sections:[
+      {heading:"Nhu cầu",points:[{text:"Ý thứ nhất",sources:["OPPORTUNITY:one","OPPORTUNITY:two","TASK:three"]}]},
+      {heading:"Việc tiếp theo",points:[{text:"Ý thứ hai",sources:["PROFILE"]}]},
+    ]})})];
+    show(<Customer360Profile />);
+    const tabs=await screen.findByRole("group",{name:"Mục gợi ý Copilot"});
+    expect(within(tabs).getByRole("button",{name:"Tất cả"})).toHaveAttribute("aria-pressed","true");
+    expect(screen.getByRole("button",{name:"Nguồn: Cơ hội #1"})).toBeVisible();
+    expect(screen.getByRole("button",{name:"Nguồn: Cơ hội #2"})).toBeVisible();
+    fireEvent.click(screen.getByRole("button",{name:"+1 nguồn"}));
+    expect(screen.getByRole("button",{name:"Nguồn: Nhiệm vụ"})).toBeVisible();
+    fireEvent.click(screen.getByRole("button",{name:"Thu gọn nguồn"}));
+    expect(screen.queryByRole("button",{name:"Nguồn: Nhiệm vụ"})).toBeNull();
+    fireEvent.click(within(tabs).getByRole("button",{name:"Việc tiếp theo"}));
+    expect(screen.queryByText("Ý thứ nhất")).toBeNull(); expect(screen.getByText("Ý thứ hai")).toBeVisible();
+  });
   it("hides Copilot when AI is disabled, missing ai.assist.use, or user has DATA_STAFF role", async () => {
     state.permissions = ["customer_360.read", "ai.assist.use"];
     state.aiStatus = { enabled: false, provider: "mock" };
@@ -595,11 +628,12 @@ describe("AI Copilot and Customer owner reassignment", () => {
     expect(screen.getByText("(Sử dụng gợi ý đề xuất gần nhất)")).toBeVisible();
     expect(screen.getByText(/Đã lọc 1 ý thiếu nguồn hợp lệ/)).toBeVisible();
 
+    fireEvent.click(within(screen.getByRole("group", { name: "Hiển thị phần" })).getByRole("button", { name: "Tổng quan & AI" }));
     const interactionChips = screen.getAllByRole("button", { name: "Nguồn: Tương tác" });
     fireEvent.click(interactionChips[0]);
-    const focusedSource = document.activeElement as HTMLElement | null;
-    expect(focusedSource?.getAttribute("data-c360-source")).toBe("INTERACTION:inter-1");
+    await waitFor(() => expect((document.activeElement as HTMLElement | null)?.getAttribute("data-c360-source")).toBe("INTERACTION:inter-1"));
 
+    fireEvent.click(screen.getByRole("button", { name: "+1 nguồn" }));
     const missingOppChip = screen.getByRole("button", { name: "Nguồn: Cơ hội" });
     fireEvent.click(missingOppChip);
     expect(await screen.findByText("Nguồn không khả dụng trên trang hiển thị (Cơ hội).")).toBeVisible();
