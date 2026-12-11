@@ -25,3 +25,11 @@ it("requests previous-period comparisons only for E04 and labels snapshots as cu
   const previous=new URLSearchParams(requests[1].split("?")[1]);
   expect(previous.get("metricIds")).toBe("E04_FIRST_MESSAGE_RESPONSE_TIME");
 });
+it("places the four current metrics before first-response time in reading order",async()=>{
+  state.metrics=[metric("E01_OVERDUE_LEAD_RESPONSE",2),metric("E02_UNATTENDED_OPPORTUNITY_VALUE",100,"AVAILABLE_SNAPSHOT",{currency:"VND"}),metric("B02_OVERDUE_OPEN_TASKS",3),metric("A01_TOTAL_LEADS",5),metric("E04_FIRST_MESSAGE_RESPONSE_TIME",60)];
+  view();
+  await screen.findByText("Thời gian phản hồi đầu tiên");
+  const region=screen.getByRole("region",{name:"Chỉ số tổng quan"});
+  const labels=Array.from(region.querySelectorAll(".pose-stat-label"),element=>element.textContent);
+  expect(labels).toEqual(["Lead quá hạn phản hồi","Giá trị cơ hội chưa chăm sóc","Nhiệm vụ quá hạn","Tổng Lead","Thời gian phản hồi đầu tiên"]);
+});

@@ -24,8 +24,8 @@ const cards = [
   { id: "E01_OVERDUE_LEAD_RESPONSE", label: "Lead quá hạn phản hồi", href: "/app/bao-cao", tone: "default" as const, icon: ExclamationCircleIcon },
   { id: "E02_UNATTENDED_OPPORTUNITY_VALUE", label: "Giá trị cơ hội chưa chăm sóc", href: "/app/bao-cao", tone: "accent" as const, icon: CurrencyDollarIcon },
   { id: "B02_OVERDUE_OPEN_TASKS", label: "Nhiệm vụ quá hạn", href: "/app/nhiem-vu", tone: "danger" as const, icon: ClockIcon },
-  { id: "E04_FIRST_MESSAGE_RESPONSE_TIME", label: "Thời gian phản hồi đầu tiên", href: "/app/bao-cao", tone: "default" as const, icon: ChatBubbleLeftRightIcon },
   { id: "A01_TOTAL_LEADS", label: "Tổng Lead", href: "/app/bao-cao", tone: "default" as const, icon: UsersIcon },
+  { id: "E04_FIRST_MESSAGE_RESPONSE_TIME", label: "Thời gian phản hồi đầu tiên", href: "/app/bao-cao", tone: "default" as const, icon: ChatBubbleLeftRightIcon },
 ];
 const panelMetricIds = ["A02_LEAD_STATUS_DISTRIBUTION", "A03_QUALIFIED_LEAD_RATE", "A04_LEAD_TO_CUSTOMER_CONVERSION", "D01_INTERACTIONS_BY_CHANNEL"];
 function dashboardParams(preset: string) {
