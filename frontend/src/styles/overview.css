@@ -97,13 +97,14 @@
 /* Conversations, shortcuts */
 .overview-shortcuts, .overview-conversations { list-style: none; display: grid; gap: var(--space-2); padding: 0; margin: 0; }
 .overview-shortcuts a, .overview-shortcuts a { display: flex; gap: var(--space-3); align-items: center; padding: var(--space-2); border-radius: var(--radius-control); }
-.overview-conversations .conversation-link { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: var(--space-3); align-items: start; padding: var(--space-2); border-radius: var(--radius-control); overflow-wrap: anywhere; }
+.overview-conversations .conversation-link { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--space-3); align-items: start; padding: var(--space-2); border-radius: var(--radius-control); overflow-wrap: anywhere; }
 .overview-conversations a:hover, .overview-shortcuts a:hover { background: var(--pose-primary-subtle); }
 .inbox-conversation-meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); color: var(--pose-text-muted); font-size: var(--font-small); }
 .overview-shortcuts svg { width: var(--space-5); height: var(--space-5); }
 
 /* Conversation card parts (shared by inbox list and overview) */
 .conversation-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-1); min-width: 0; overflow: hidden; }
+.conversation-first-line { display: flex; justify-content: space-between; gap: var(--space-2); min-width: 0; }
 .overview-conversations .channel-chip { max-inline-size: 100%; white-space: normal; }
 .overview-conversations .channel-chip svg { flex-shrink: 0; }
 .conversation-preview { color: var(--pose-text); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
