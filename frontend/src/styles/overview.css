@@ -139,6 +139,9 @@
 .c360-hero > div:first-of-type { flex: 1 1 14rem; min-width: 0; }
 .c360-hero .avatar { width: var(--space-14); height: var(--space-14); font-size: var(--font-section); }
 .c360-hero .offering-detail-actions { margin-left: auto; }
+.c360-hero h1:focus:not(:focus-visible) { outline: none; }
+.c360-hero h1:focus-visible { outline: 2px solid var(--pose-primary); outline-offset: 2px; }
+@media (min-width: 1100px) { #c360-source-profile .offering-detail-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 .c360-icon { display: inline-block; vertical-align: -0.2em; width: var(--space-5); height: var(--space-5); margin-right: var(--space-2); color: var(--pose-primary); }
 [aria-labelledby="c360-copilot-title"] { border-left: var(--space-1) solid var(--pose-accent); background: var(--pose-accent-subtle); }
 

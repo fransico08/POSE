@@ -190,7 +190,7 @@ export function CustomerCopilotSection({ customerId, handoverTriggerCount = 0 }:
         </div>
         <div className="offering-detail-actions">
           <Button
-            variant="secondary"
+            variant="primary"
             disabled={isBusy || reviewMutation.isPending}
             onClick={() => {
               setLastKind("C360_SUMMARY");
@@ -211,7 +211,7 @@ export function CustomerCopilotSection({ customerId, handoverTriggerCount = 0 }:
           </Button>
           {currentSuggestion && currentSuggestion.status === "PROPOSED" && (
             <Button
-              variant="secondary"
+              variant="ghost"
               disabled={isBusy || reviewMutation.isPending}
               onClick={() => {
                 const kind =
