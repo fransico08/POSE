@@ -27,6 +27,10 @@
 .pose-stat-featured .pose-stat-value { color: var(--pose-feature-value); }
 .pose-stat-featured .pose-stat-icon { background: var(--pose-sidebar-hover-bg); color: var(--pose-feature-value); }
 .overview-metrics .pose-stat-value { font-size: clamp(1.25rem, 1.05rem + .5vw, 1.5rem); }
+.overview-metrics .pose-stat-value { font-variant-numeric: tabular-nums; overflow-wrap: normal; word-break: keep-all; }
+.overview-metrics .pose-stat-value > span { white-space: nowrap; font-size: clamp(1rem, 1vw + .6rem, 1.5rem); }
+.overview-response-card { grid-column: 1 / -1; }
+@media (min-width: 1100px) { .overview-metrics { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 .stat-value-label { display: block; font-family: var(--font-body); font-size: var(--font-small); font-weight: 600; color: var(--pose-text-muted); }
 .pose-stat-featured .stat-value-label { color: var(--pose-feature-muted); }
 .stat-compare { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-1); font-size: var(--font-small); font-weight: 600; }

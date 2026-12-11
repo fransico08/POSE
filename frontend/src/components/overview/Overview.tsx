@@ -81,7 +81,7 @@ export function Overview() {
           const word = result!.direction === "up" ? "Tăng" : result!.direction === "down" ? "Giảm" : "Không đổi";
           return <li key={String(metric.dimensions.channelType)} className={`stat-compare-${tone}`}><TrendIcon aria-hidden="true" />{channelLabel(String(metric.dimensions.channelType))}: {word} {result!.percent.toLocaleString("vi-VN", { maximumFractionDigits: 1 })}% so với kỳ trước</li>;
         })}</ul>;
-        return <StatCard key={card.id} label={card.label} value={<>{values.map((metric, index) => <span key={index}>{metricValue(metric)}</span>)}</>} tone={card.tone} featured={card.id === "E02_UNATTENDED_OPPORTUNITY_VALUE"} href={href} hint={isE04 ? "Trong kỳ đã chọn" : "Hiện tại"} compare={compare || undefined} icon={<Icon aria-hidden="true" />} />;
+        return <StatCard key={card.id} className={isE04 ? "overview-response-card" : undefined} label={card.label} value={<>{values.map((metric, index) => <span key={index}>{metricValue(metric)}</span>)}</>} tone={card.tone} featured={card.id === "E02_UNATTENDED_OPPORTUNITY_VALUE"} href={href} hint={isE04 ? "Trong kỳ đã chọn" : "Hiện tại"} compare={compare || undefined} icon={<Icon aria-hidden="true" />} />;
       })}
     </section>}
     <div className="overview-grid">
