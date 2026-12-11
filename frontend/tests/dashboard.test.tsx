@@ -103,8 +103,10 @@ describe("dashboard semantics", () => {
       metric("E03_UNCONTACTED_AFTER_HANDOVER", null, {}, "NO_DATA_IN_PERIOD"),
       metric("E04_FIRST_MESSAGE_RESPONSE_TIME", null, {}, "NO_DATA_IN_PERIOD"),
       { ...metric("E05_AI_SUGGESTION_ACCEPTANCE_RATE", 0.75, { kind: "C360_SUMMARY" }), unit: "ratio" });
-    state.response = data; view(); await screen.findByRole("heading", { name: "Giá trị và rò rỉ" });
-    expect(screen.getByText("120.000.000 VND")).toBeInTheDocument();
+    state.response = data; const { container } = view(); await screen.findByRole("heading", { name: "Giá trị và rò rỉ" });
+    const e02 = container.querySelector('[data-metric="E02"]')!;
+    expect(e02.querySelector(".dashboard-single-value")).toHaveTextContent("120.000.000 VND");
+    expect(e02.querySelector(".sr-only table")).toBeInTheDocument();
     expect(screen.getByText("75%")).toBeInTheDocument();
     expect(screen.getAllByText("Không có dữ liệu trong kỳ đã chọn").length).toBeGreaterThanOrEqual(2);
     const group = screen.getByRole("region", { name: "Giá trị và rò rỉ" });

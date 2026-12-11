@@ -339,7 +339,7 @@ export function ChannelAccounts() {
                       {formatInstantAsDdMmYyyyHhMm(account.updatedAt)}
                     </td>
                     <td className="cell-actions">
-                      <Button variant="secondary" onClick={() => openEdit(account)}>
+                      <Button variant="secondary" className="button-sm" onClick={() => openEdit(account)}>
                         Chỉnh sửa
                       </Button>
                     </td>

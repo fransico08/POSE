@@ -358,7 +358,7 @@ export function AuditLogViewer() {
                         </StatusPill>
                       </td>
                       <td className="cell-actions">
-                        <Button variant="secondary" onClick={() => setSelectedEvent(item)}>
+                        <Button variant="secondary" className="button-sm" onClick={() => setSelectedEvent(item)}>
                           Chi tiết
                         </Button>
                       </td>

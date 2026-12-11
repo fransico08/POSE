@@ -94,6 +94,7 @@ function MetricPanel({ code, metrics, names, self, mayRead, all }: { code: strin
   }
   const rows = code === "A06" && !message ? engagementRows(items) : items.filter(item => !unavailable(item)).map(item => ({ name: dimension(item, names, self, mayRead, all), value: item.value! }));
   const hasChart = ["A02", "A06", "B03", "D01"].includes(code);
+  const singleValue = !hasChart && items.length === 1 && Object.keys(items[0].dimensions).every(key => key === "currency");
   let chartRows: { name: string; [key: string]: string | number }[] = rows;
   let series = ["value"], stacked = false;
   if (code === "A06" || code === "D01") {
@@ -107,8 +108,8 @@ function MetricPanel({ code, metrics, names, self, mayRead, all }: { code: strin
   return <article className="dashboard-panel" data-metric={code}><h3>{titles[code]}</h3>
     {message ? <><p>{message}</p><PeriodHint metric={first} /></> : <>
       {hasChart && rows.length > 0 && <Chart rows={chartRows} series={series} stacked={stacked} />}
-      {!hasChart && items.length === 1 && Object.keys(items[0].dimensions).length === 0 && <p className="dashboard-single-value">{formatMetric(items[0])}{items[0].denominator !== null && items[0].numerator !== null && <span className="dashboard-note">Mẫu số: {items[0].numerator}/{items[0].denominator}</span>}</p>}
-      <div className={!hasChart && items.length === 1 && Object.keys(items[0].dimensions).length === 0 ? "sr-only" : "dashboard-table-wrap"}><table className="dashboard-table"><caption className="sr-only">Số liệu {titles[code]}</caption><thead><tr><th>Phân loại</th><th>Giá trị</th></tr></thead><tbody>
+      {singleValue && <p className="dashboard-single-value">{formatMetric(items[0])}{items[0].denominator !== null && items[0].numerator !== null && <span className="dashboard-note">Mẫu số: {items[0].numerator}/{items[0].denominator}</span>}</p>}
+      <div className={singleValue ? "sr-only" : "dashboard-table-wrap"}><table className="dashboard-table"><caption className="sr-only">Số liệu {titles[code]}</caption><thead><tr><th>Phân loại</th><th>Giá trị</th></tr></thead><tbody>
         {code === "A06" ? rows.map(row => <tr key={row.name}><td>{row.name}</td><td>{row.value.toLocaleString("vi-VN")}</td></tr>) : items.map((item, index) => <tr key={index}><td>{dimension(item, names, self, mayRead, all)}</td><td>{formatMetric(item)}{item.denominator !== null && item.numerator !== null && ` (${item.numerator}/${item.denominator})`}</td></tr>)}
       </tbody></table></div>
     </>}

@@ -45,13 +45,18 @@
   .inbox-layout.inbox-has-selection .inbox-detail { display: grid; gap: var(--space-4); align-content: start; height: 100%; max-height: 100%; overflow-y: auto; overscroll-behavior: contain; min-width: 0; }
   .inbox-layout.inbox-has-selection .inbox-thread, .inbox-layout.inbox-has-selection .inbox-profile { height: auto; max-height: none; overflow-y: visible; }
 }
+@media (min-width: 1000px) and (max-width: 1200px) {
+  .inbox-layout.inbox-has-selection { grid-template-columns: minmax(19rem, 1fr) minmax(0, 1.8fr); }
+}
 @media (max-width: 700px) { .inbox-layout, .inbox-layout.inbox-has-selection { grid-template-columns: minmax(0,1fr); height: auto; min-height: 0; } .inbox-pagination { flex-wrap: wrap; } .inbox-thread, .inbox-profile { display: none; } .inbox-has-selection .inbox-list { display: none; } .inbox-has-selection .inbox-thread, .inbox-has-selection .inbox-profile { display: block; grid-column: 1; } .inbox-back { display: inline-flex; margin-bottom: var(--space-3); } }
 .inbox-create-dialog { max-height: 90dvh; overflow-y: auto; overflow-wrap: anywhere; }
 .inbox-create-dialog .button { max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
 
 /* UI-02: conversation cards */
-.inbox-conversation-card { grid-template-columns: auto minmax(0, 1fr); align-items: start; gap: var(--space-3); border-left: var(--space-1) solid transparent; }
+.inbox-conversation-card { grid-template-columns: auto minmax(0, 1fr); align-items: start; gap: var(--space-2); padding: var(--space-2); border-left: var(--space-1) solid transparent; }
 .inbox-conversation-card .conversation-body { min-width: 0; }
+.inbox-conversation.inbox-conversation-card .channel-chip { font-size: .75rem; white-space: nowrap; flex-shrink: 0; }
+.inbox-conversation.inbox-conversation-card .pose-status { font-size: .75rem; padding: var(--space-1); }
 .inbox-conversation-card .conversation-first-line { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-2); min-width: 0; }
 .inbox-conversation-card .conversation-preview { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .inbox-conversation-card .conversation-linked { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -59,7 +64,7 @@
 .inbox-conversation .conversation-waiting { color: var(--pose-accent); font-weight: 700; }
 .inbox-conversation .conversation-time { white-space: nowrap; justify-self: end; }
 .inbox-conversation .conversation-linked { font-size: var(--font-small); }
-.inbox-conversation .avatar { width: var(--space-8); height: var(--space-8); font-size: var(--font-small); }
+.inbox-conversation .avatar { width: var(--space-6); height: var(--space-6); font-size: var(--font-small); }
 /* UI-02: profile card */
 .inbox-profile-card { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-3); border: 1px solid var(--pose-border); border-radius: var(--radius-card); background: var(--pose-canvas); margin-bottom: var(--space-2); }
 .inbox-profile-card p { margin: 0; }
