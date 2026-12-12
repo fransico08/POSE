@@ -101,7 +101,8 @@
       box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
     }
     .card h2 { margin: 0 0 12px; font-size: 1.2rem; }
-    .timeline-table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
+    .table-wrap { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    .timeline-table { width: 100%; min-width: 620px; border-collapse: collapse; font-size: 0.92rem; }
     .timeline-table th, .timeline-table td {
       padding: 9px 10px;
       border-bottom: 1px solid var(--border);
@@ -151,6 +152,7 @@
     .badge-thang { background: var(--thang-bg); color: var(--thang); }
     .badge-nhi { background: var(--nhi-bg); color: var(--nhi); }
     .badge-tag { background: #f1f5f9; color: #334155; font-weight: 600; }
+    .badge-slide { background: #ede9fe; color: #5b21b6; font-weight: 700; }
 
     .screen-box {
       background: #f8fafc;
@@ -213,7 +215,7 @@
   <header class="hero">
     <div class="container">
       <h1>Kịch bản Video Báo cáo &amp; Demo 30 phút — POSE CRM.AI</h1>
-      <p>Định dạng hội đồng • 3 thành viên: <strong>Huỳnh Minh Tài</strong> (~13p) • <strong>Nguyễn Đức Thắng</strong> (~9p) • <strong>Văn Phạm Thảo Nhi</strong> (~8p) • Mốc khóa W17 (11/12/2026)</p>
+      <p>Định dạng hội đồng • 3 thành viên: <strong>Huỳnh Minh Tài</strong> (~12p) • <strong>Nguyễn Đức Thắng</strong> (~9p30) • <strong>Văn Phạm Thảo Nhi</strong> (~8p30) • Khớp bộ slide Canva <code>CRM_AI</code> (10 slide) • Mốc khóa W17 (11/12/2026)</p>
       <div class="pillars">
         <div class="pillar">
           <strong>1. Phần mềm làm gì?</strong>
@@ -235,9 +237,9 @@
     <div class="container toolbar-inner">
       <div class="btn-group" role="group" aria-label="Lọc theo thành viên">
         <button type="button" data-filter="all" aria-pressed="true">Tất cả (30 phút)</button>
-        <button type="button" data-filter="tai" aria-pressed="false">Tài (~13 phút)</button>
-        <button type="button" data-filter="thang" aria-pressed="false">Thắng (~9 phút)</button>
-        <button type="button" data-filter="nhi" aria-pressed="false">Nhi (~8 phút)</button>
+        <button type="button" data-filter="tai" aria-pressed="false">Tài (12 phút)</button>
+        <button type="button" data-filter="thang" aria-pressed="false">Thắng (9p30)</button>
+        <button type="button" data-filter="nhi" aria-pressed="false">Nhi (8p30)</button>
       </div>
       <div class="btn-group">
         <button type="button" id="toggle-teleprompter" aria-pressed="false">Chữ to (Đọc quay)</button>
@@ -261,7 +263,8 @@
 
     <!-- Bảng phân bổ 30 phút -->
     <section class="card">
-      <h2>Bảng phân bổ thời lượng 30 phút (6 clip)</h2>
+      <h2>Bảng phân bổ thời lượng 30 phút (6 clip • Khớp 10/10 slide Canva <code>CRM_AI</code>)</h2>
+      <div class="table-wrap">
       <table class="timeline-table">
         <thead>
           <tr>
@@ -269,30 +272,34 @@
             <th>Mốc giờ</th>
             <th>Thời lượng</th>
             <th>Người nói</th>
+            <th>Slide Canva</th>
             <th>Nội dung chính</th>
           </tr>
         </thead>
         <tbody>
           <tr>
             <td><strong>Clip 1</strong></td>
-            <td>00:00 – 05:30</td>
-            <td>5p30</td>
+            <td>00:00 – 05:00</td>
+            <td>5p00</td>
             <td><span class="badge badge-tai">Tài</span></td>
-            <td>Mở đầu, bài toán rò rỉ giá trị, kiến trúc 6 tầng, Multi-tenant, RBAC &amp; AI Gateway</td>
+            <td><span class="badge badge-slide">Slide 1–4</span></td>
+            <td>Mở đầu, bài toán rò rỉ giá trị (6/10, 2 ngày, 8 hồ sơ), tổng quan CRM Core, bàn giao &amp; 21-KPI dashboard</td>
           </tr>
           <tr>
             <td><strong>Clip 2</strong></td>
-            <td>05:30 – 08:00</td>
+            <td>05:00 – 07:30</td>
             <td>2p30</td>
             <td><span class="badge badge-nhi">Nhi</span></td>
-            <td>Thiết kế dữ liệu đa ngành (6 tổ chức, 46 bảng V1–V18), bộ 300 hội thoại &amp; bộ nhãn AI-05</td>
+            <td><span class="badge badge-slide">Slide 5</span></td>
+            <td>Phân quyền 5 vai trò &amp; phạm vi dữ liệu backend + Thiết kế dữ liệu đa ngành (6 tổ chức, 46 bảng V1–V18, 300 hội thoại AI-05)</td>
           </tr>
           <tr>
             <td><strong>Clip 3</strong></td>
-            <td>08:00 – 10:00</td>
-            <td>2p00</td>
+            <td>07:30 – 10:00</td>
+            <td>2p30</td>
             <td><span class="badge badge-thang">Thắng</span></td>
-            <td>Thiết kế 19 Use Case, tích hợp kênh thật (Telegram, Messenger dev mode, Zalo mô phỏng) &amp; Workflow Outbox</td>
+            <td><span class="badge badge-slide">Slide 6–8</span></td>
+            <td>Kiến trúc 6 tầng (ACID / Decoupled / Pluggable), Kênh thật &amp; Outbox, AI có kiểm soát 5 bước &amp; lộ trình 7 bước demo</td>
           </tr>
           <tr>
             <td><strong>Clip 4</strong></td>
@@ -303,7 +310,8 @@
               <span class="badge badge-thang">Thắng (4p)</span>
               <span class="badge badge-nhi">Nhi (3p)</span>
             </td>
-            <td><strong>DEMO TRỰC TIẾP XUYÊN SUỐT:</strong> Tổng quan &amp; 5 màn quản trị → Hội thoại &amp; Lõi CRM → Tín hiệu &amp; KPI E01–E05 → AI Copilot, Bàn giao &amp; Quản trị AI</td>
+            <td><span class="badge badge-tag">Live Demo</span></td>
+            <td><strong>DEMO TRỰC TIẾP 7 BƯỚC:</strong> Tổng quan &amp; 5 màn quản trị → Capture (Hội thoại, Workflow, Lead, Cơ hội) → Assist &amp; Monitor (Tín hiệu, KPI E01–E05) → Handover (Copilot 360, Đổi phụ trách, Quản trị AI)</td>
           </tr>
           <tr>
             <td><strong>Clip 5</strong></td>
@@ -313,93 +321,106 @@
               <span class="badge badge-nhi">Nhi (3p)</span>
               <span class="badge badge-thang">Thắng (3p)</span>
             </td>
-            <td>Đánh giá AI-10 (197 mẫu, F1, kappa DEC-39) &amp; Kiểm thử bản khóa W17 (506 H2, PG Verified, 460 Vitest, 50 E2E, `-Scale`)</td>
+            <td><span class="badge badge-slide">Slide 8</span></td>
+            <td>Kết quả đo trên Slide 8: Đánh giá AI-10 (84,3% Sentiment / 69,5% Intent / $0.0154/100 tin, DEC-39) &amp; Kiểm thử W17 (472 H2 + PG Verified, 460 Vitest, 50+1 E2E, <code>-Scale</code>)</td>
           </tr>
           <tr>
             <td><strong>Clip 6</strong></td>
             <td>27:00 – 30:00</td>
             <td>3p00</td>
             <td><span class="badge badge-tai">Tài</span></td>
-            <td>CI/Docker/Deploy Online thật (<code>pose-crm.vercel.app</code>), Giới hạn đã biết &amp; Hướng phát triển KLTN</td>
+            <td><span class="badge badge-slide">Slide 9–10</span></td>
+            <td>Deploy Online thật (<code>pose-crm.vercel.app</code>) + CI/Docker, Kết luận (Delivered / Limits / Thesis next — KLTN) &amp; Q&amp;A</td>
           </tr>
         </tbody>
       </table>
+      </div>
     </section>
 
     <!-- CLIP 1 -->
     <article class="segment" data-speaker="tai">
       <div class="seg-head">
-        <h3 class="seg-title">CLIP 1 — Mở đầu, Bài toán gốc &amp; Kiến trúc hệ thống POSE CRM.AI</h3>
+        <h3 class="seg-title">CLIP 1 — Mở đầu, Bài toán Rò rỉ giá trị &amp; Tổng quan CRM Core</h3>
         <div class="badges">
-          <span class="badge badge-time">00:00 – 05:30 (5p30)</span>
+          <span class="badge badge-time">00:00 – 05:00 (5p00)</span>
           <span class="badge badge-tai">Huỳnh Minh Tài</span>
+          <span class="badge badge-slide">Slide 1 → 4 / 10</span>
           <span class="badge badge-tag">Làm gì? • Nổi bật?</span>
         </div>
       </div>
       <div class="screen-box">
-        <strong>Màn hình trình chiếu (Slide 1 → Slide 4):</strong>
+        <strong>Màn hình trình chiếu (Canva <code>CRM_AI</code> — bấm tiến đều từ Slide 1 → Slide 4):</strong>
         <ol>
-          <li>Slide bìa tên đề tài &amp; 3 thành viên.</li>
-          <li>Slide bài toán <strong>Rò rỉ giá trị khách hàng</strong> + 6 ngành demo (EDU, REA, TECH, RET, LOG, CLI).</li>
-          <li>Slide <strong>Kiến trúc tổng thể 6 tầng</strong> (Next.js 16 BFF → Spring Boot 3.5 / Java 21 → PostgreSQL 18 + Flyway V1–V18 + Workflow Outbox + AI Gateway).</li>
-          <li>Slide <strong>AI có kiểm soát (Human-in-the-loop)</strong>: Che PII → Claude API → Lọc đầu ra theo nguồn → Hạn mức USD → Con người duyệt.</li>
+          <li><strong>Slide 1/10 (Title):</strong> <em>DEVELOPING A CUSTOMER RELATIONSHIP MANAGEMENT (CRM) SYSTEM FOR BUSINESS — POSE CRM.AI — Turning every conversation into a governed customer data asset</em> (GVHD: PhD. Nguyen Duc Khoan; 3 thành viên).</li>
+          <li><strong>Slide 2/10 (Table of contents):</strong> 5 phần — <code>01 Introduction</code> · <code>02 System overview</code> · <code>03 Architecture</code> · <code>04 Demo &amp; AI</code> · <code>05 Conclusion</code>.</li>
+          <li><strong>Slide 3/10 (01 · INTRODUCTION — Where customer value is lost):</strong> Dẫn trực tiếp 3 con số trên slide (dữ liệu demo Giáo dục 09/2026): <code>6/10 leads received a reply</code> · <code>2 days average response delay</code> · <code>8 profiles without interactions</code>.</li>
+          <li><strong>Slide 4/10 (02 · SYSTEM OVERVIEW · CRM CORE — One workspace for customer operations):</strong> Chỉ 3 khối chính — <em>Core CRM workflow</em>, <em>Controlled customer handover</em>, <em>21-KPI dashboard (16 core KPIs + 5 value and AI metrics E01–E05)</em> + ảnh chụp Dashboard &amp; footer <em>Multi-industry offerings · time-bound sales scopes</em>.</li>
         </ol>
       </div>
       <div class="script-box">
-        <p><span class="cue">00:00 Mở đầu</span> Kính chào thầy Khoan và hội đồng. Em là Huỳnh Minh Tài, cùng hai bạn Nguyễn Đức Thắng và Văn Phạm Thảo Nhi xin trình bày Tiểu luận chuyên ngành: <strong>Xây dựng hệ thống POSE CRM.AI</strong> — nền tảng quản trị và chăm sóc khách hàng đa ngành có tích hợp lớp AI kiểm soát chặt chẽ.</p>
-        <p><span class="cue">00:45 Bài toán</span> Trong thực tế doanh nghiệp SME, vấn đề không chỉ là thiếu nơi lưu danh bạ mà là <strong>rò rỉ giá trị khách hàng</strong>: khách nhắn tin qua Telegram, Messenger nhưng phản hồi chậm làm nguội Lead; thông tin nằm rời rạc ở nhiều nhân viên nên khi bàn giao khách hàng bị mất ngữ cảnh; và quản lý không đo được giá trị cơ hội đang bị bỏ quên là bao nhiêu. POSE CRM.AI giải quyết bài toán đó trên kiến trúc đa tổ chức (multi-tenant), được nhóm kiểm chứng trên 6 mô hình ngành khác nhau từ Giáo dục, Bất động sản, Công nghệ đến Bán lẻ, Logistics và Phòng khám.</p>
-        <p><span class="cue">02:15 Kiến trúc</span> Về mặt kỹ thuật, hệ thống xây dựng theo kiến trúc phân lớp rõ ràng: Frontend dùng Next.js 16, TypeScript, Tailwind và TanStack Query với mô hình <strong>BFF (Backend-for-Frontend)</strong> — toàn bộ JWT và Refresh Token xoay vòng đều được giữ trong cookie HttpOnly phía server, trình duyệt không bao giờ chạm trực tiếp vào token. Backend là Spring Boot 3.5 (Java 21) kết hợp PostgreSQL 18 quản lý lược đồ bằng Flyway từ V1 đến V18, có module <code>workflow-core</code> xử lý sự kiện bất đồng bộ theo mẫu Outbox chống trùng lặp.</p>
-        <p><span class="cue">03:45 Điểm nổi bật về AI</span> Khác với cách gắn chatbot trả lời tự động dễ bịa thông tin, lớp <strong>AI Gateway</strong> của POSE tuân thủ nguyên tắc <strong>Human-in-the-loop</strong>: trước khi gửi ngữ cảnh ra mô hình Claude API, hệ thống tự động dựng ngữ cảnh đúng theo phạm vi RBAC của người đang gọi và <strong>che dữ liệu định danh (PII redaction)</strong>. Kết quả trả về bắt buộc theo JSON có cấu trúc; bộ lọc đầu ra của backend sẽ <strong>loại bỏ mọi ý không có mã nguồn đối chiếu hợp lệ</strong>. Mọi lệnh gọi đều bị khống chế hạn mức chi phí USD theo tổ chức và ghi nhật ký quản trị, đồng thời AI <strong>tuyệt đối không tự gửi tin nhắn ra khách hàng</strong>.</p>
+        <p><span class="cue">00:00 Slide 1–2</span> Kính chào thầy Khoan và hội đồng. Em là Huỳnh Minh Tài, cùng hai bạn Văn Phạm Thảo Nhi và Nguyễn Đức Thắng xin trình bày Tiểu luận chuyên ngành: <strong>POSE CRM.AI</strong> — với định hướng <em>biến mọi hội thoại khách hàng thành tài sản dữ liệu được quản trị chặt chẽ</em>. Bài trình bày gồm 5 phần từ bài toán, tổng quan hệ thống, kiến trúc 6 tầng, demo trực tiếp tích hợp AI có kiểm soát cho tới kết quả kiểm chứng và định hướng khóa luận.</p>
+        <p><span class="cue">01:00 Slide 3 — Bài toán</span> Trong thực tế vận hành doanh nghiệp SME, điểm nghẽn không nằm ở việc thiếu nơi lưu danh bạ mà là <strong>rò rỉ giá trị khách hàng</strong>: khách nhắn tin nhưng bị bỏ sót follow-up, bàn giao nhân sự bị mất ngữ cảnh, và quản lý không rõ đâu là ưu tiên lớn nhất. Ngay trên bộ dữ liệu mẫu ngành Giáo dục (09/2026) mà nhóm phân tích ở Slide 3, chỉ <strong>6 trên 10 Lead nhận được phản hồi</strong>, độ trễ phản hồi trung bình lên tới <strong>2 ngày</strong>, và có tới <strong>8 hồ sơ chưa ghi nhận bất kỳ tương tác nào</strong>.</p>
+        <p><span class="cue">02:45 Slide 4 — Tổng quan CRM Core</span> Để giải bài toán này, POSE CRM.AI hợp nhất toàn bộ vận hành vào một không gian làm việc duy nhất cho <strong>6 mô hình ngành khác nhau</strong> (Giáo dục, Bất động sản, Công nghệ, Bán lẻ, Logistics và Phòng khám) với cơ chế phân công sản phẩm theo phạm vi thời gian. Hệ thống cung cấp đầy đủ lõi CRM từ Lead, Khách hàng, Cơ hội bán hàng nhiều dòng, Tương tác đến Nhiệm vụ; cơ chế <strong>bàn giao khách hàng có kiểm soát</strong> (đổi người phụ trách kèm hồ sơ bàn giao AI có trích dẫn nguồn); và bảng điều khiển gồm <strong>21 chỉ số KPI</strong> (16 KPI vận hành lõi cộng thêm 5 chỉ số đo giá trị và rò rỉ <strong>E01–E05</strong>).</p>
       </div>
-      <div class="handoff">Chuyển lời: "Tiếp theo, bạn Thảo Nhi sẽ trình bày về thiết kế dữ liệu đa ngành và bộ dữ liệu đánh giá AI."</div>
+      <div class="handoff">Chuyển lời: "Tiếp theo, bạn Thảo Nhi sẽ trình bày về cơ chế phân quyền theo vai trò ở Slide 5 và thiết kế dữ liệu đa ngành của hệ thống."</div>
     </article>
 
     <!-- CLIP 2 -->
     <article class="segment" data-speaker="nhi">
       <div class="seg-head">
-        <h3 class="seg-title">CLIP 2 — Thiết kế Dữ liệu đa ngành &amp; Bộ dữ liệu hội thoại AI-05</h3>
+        <h3 class="seg-title">CLIP 2 — Phân quyền 5 vai trò &amp; Thiết kế Dữ liệu đa ngành (AI-05)</h3>
         <div class="badges">
-          <span class="badge badge-time">05:30 – 08:00 (2p30)</span>
+          <span class="badge badge-time">05:00 – 07:30 (2p30)</span>
           <span class="badge badge-nhi">Văn Phạm Thảo Nhi</span>
+          <span class="badge badge-slide">Slide 5 / 10</span>
           <span class="badge badge-tag">Làm gì? • Nổi bật?</span>
         </div>
       </div>
       <div class="screen-box">
-        <strong>Màn hình trình chiếu (Slide 5 → Slide 6):</strong>
+        <strong>Màn hình trình chiếu (Canva <code>CRM_AI</code> — Slide 5/10):</strong>
         <ol>
-          <li>Slide sơ đồ dữ liệu &amp; cô lập đa tổ chức (46 bảng qua 18 phiên bản Flyway V1–V18, 6 tổ chức, 36 tài khoản demo chuẩn).</li>
-          <li>Slide quy mô bộ dữ liệu &amp; bộ 300 hội thoại tiếng Việt (1.927 tin nhắn, 197 mẫu split <code>test</code> có nhãn chuẩn 7 ý định / 3 cảm xúc).</li>
+          <li><strong>Slide 5/10 (02 · SYSTEM OVERVIEW · OPERATIONAL ROLES — Role-based access and data scope):</strong>
+            <ul>
+              <li>3 vai trò vận hành: <strong>Sales</strong> (tạo/gắn Lead, chuyển đổi, quản lý sản phẩm được giao), <strong>Customer Care</strong> (hỗ trợ khách được giao bằng Copilot; ghi chú bán hàng nhạy cảm bị ẩn), <strong>Data Staff</strong> (kiểm tra KPI &amp; metadata; không xem nội dung tin nhắn và không dùng AI nội dung).</li>
+              <li>2 vai trò quản trị ở chân slide: <strong>Admin</strong> (tổ chức, truy cập &amp; cấu hình AI) và <strong>Manager</strong> (đội nhóm, phân công &amp; báo cáo).</li>
+              <li>Nhấn mạnh câu chốt trên slide: <em>"Permissions are enforced at the backend, not just hidden in the UI."</em></li>
+            </ul>
+          </li>
+          <li>Lồng ghép thuyết minh quy mô dữ liệu: <strong>46 bảng</strong> (Flyway V1–V18), 6 tổ chức, 36 tài khoản demo, bộ hội thoại tiếng Việt <strong>AI-05</strong> (6 kênh, 300 hội thoại, 1.927 tin nhắn, 197 mẫu test chuẩn 7 ý định / 3 cảm xúc).</li>
         </ol>
       </div>
       <div class="script-box">
-        <p><span class="cue">05:30 Dữ liệu đa ngành</span> Em là Thảo Nhi, phụ trách khối Dữ liệu và Đánh giá AI. Để chứng minh hệ thống vận hành đa ngành mà vẫn cô lập tuyệt đối giữa các doanh nghiệp, nhóm xây dựng mô hình dữ liệu gồm <strong>46 bảng</strong> qua 18 migration Flyway (V1 đến V18), với <code>organization_id</code> làm khóa phân tách xuyên suốt từ người dùng, sản phẩm, Lead, Khách hàng, Cơ hội nhiều dòng cho tới Hội thoại, Tín hiệu và Nhật ký gọi AI.</p>
-        <p><span class="cue">06:30 Bộ dữ liệu demo &amp; AI-05</span> Toàn bộ dữ liệu đều là dữ liệu tổng hợp sạch, không dùng thông tin cá nhân thật. Bên cạnh gói nền V2 phục vụ 6 tổ chức và 36 tài khoản mẫu theo đúng 5 vai trò RBAC, nhóm đã thiết kế riêng bộ dữ liệu hội thoại tiếng Việt đa ngành <strong>AI-05</strong> gồm <strong>6 kênh, 300 hội thoại và 1.927 tin nhắn</strong> để vừa chạy demo thực tế, vừa tách tập <strong>197 tin nhắn <code>INBOUND</code></strong> có bộ nhãn chuẩn gồm <strong>7 nhãn ý định</strong> (Hỏi thông tin, Hỏi giá, Đặt lịch, Sẵn sàng mua, Khiếu nại, Hỗ trợ, Khác) và <strong>3 nhãn cảm xúc</strong> (Tích cực, Trung tính, Tiêu cực) làm cơ sở đo chất lượng AI một cách khách quan.</p>
+        <p><span class="cue">05:00 Slide 5 — 5 vai trò &amp; phạm vi</span> Em là Thảo Nhi, phụ trách khối Dữ liệu và Đánh giá AI. Trên Slide 5 là mô hình phân quyền 5 vai trò gắn chặt với phạm vi dữ liệu của POSE CRM.AI. Ở tuyến vận hành, <strong>Sales</strong> tạo hoặc gắn Lead, chuyển đổi thành Khách hàng và quản lý đúng sản phẩm được phân công; <strong>Customer Care</strong> chăm sóc khách hàng được giao cùng trợ lý Copilot nhưng hoàn toàn không thấy các ghi chú nội bộ riêng của bộ phận kinh doanh; còn <strong>Data Staff</strong> chỉ kiểm tra KPI và metadata, không được đọc nội dung tin nhắn cũng như không gọi AI nội dung. Phía trên là <strong>Manager</strong> phụ trách đội ngũ, phân công, báo cáo và <strong>Admin</strong> quản trị tổ chức, quyền truy cập cùng cấu hình AI. Điểm cốt lõi là <strong>mọi quyền đều được cưỡng chế trực tiếp tại backend</strong> chứ không chỉ ẩn nút trên giao diện.</p>
+        <p><span class="cue">06:15 Dữ liệu đa ngành &amp; AI-05</span> Để vận hành mô hình này an toàn cho nhiều doanh nghiệp, nhóm thiết kế lược đồ <strong>46 bảng</strong> qua 18 migration Flyway (V1 đến V18) tách bạch hoàn toàn theo <code>organization_id</code>. Toàn bộ dữ liệu demo đều là dữ liệu tổng hợp sạch cho 6 tổ chức với 36 tài khoản mẫu. Riêng cho phần hội thoại và đánh giá AI, nhóm xây dựng bộ dữ liệu tiếng Việt đa ngành <strong>AI-05</strong> gồm <strong>6 kênh, 300 hội thoại và 1.927 tin nhắn</strong>, trong đó tách riêng <strong>197 tin nhắn <code>INBOUND</code></strong> gắn nhãn chuẩn <strong>7 ý định và 3 cảm xúc</strong> để đo lường chất lượng AI một cách khách quan.</p>
       </div>
-      <div class="handoff">Chuyển lời: "Sau đây bạn Đức Thắng sẽ trình bày phần phân tích Use Case, tích hợp kênh thật và cơ chế Workflow."</div>
+      <div class="handoff">Chuyển lời: "Sau đây bạn Đức Thắng sẽ trình bày kiến trúc 6 tầng ở Slide 6, quy trình AI có kiểm soát ở Slide 7 và giới thiệu lộ trình demo."</div>
     </article>
 
     <!-- CLIP 3 -->
     <article class="segment" data-speaker="thang">
       <div class="seg-head">
-        <h3 class="seg-title">CLIP 3 — 19 Use Case, Tích hợp Kênh thật &amp; Workflow Outbox</h3>
+        <h3 class="seg-title">CLIP 3 — Kiến trúc 6 tầng, AI có kiểm soát 5 bước &amp; Lộ trình Demo</h3>
         <div class="badges">
-          <span class="badge badge-time">08:00 – 10:00 (2p00)</span>
+          <span class="badge badge-time">07:30 – 10:00 (2p30)</span>
           <span class="badge badge-thang">Nguyễn Đức Thắng</span>
-          <span class="badge badge-tag">Làm gì? • Nổi bật?</span>
+          <span class="badge badge-slide">Slide 6 → 8 / 10</span>
+          <span class="badge badge-tag">Nổi bật? • AI thế nào?</span>
         </div>
       </div>
       <div class="screen-box">
-        <strong>Màn hình trình chiếu (Slide 7 → Slide 8):</strong>
+        <strong>Màn hình trình chiếu (Canva <code>CRM_AI</code> — bấm tiến từ Slide 6 → 7 → nửa trên Slide 8):</strong>
         <ol>
-          <li>Slide tổng quan 19 Use Case &amp; phân quyền 5 vai trò (Admin, Manager, Sales, Customer Care, Data Staff).</li>
-          <li>Slide luồng tích hợp kênh thật (Telegram Bot API, Facebook Messenger dev mode, Zalo mô phỏng) + Outbox Worker tạo Task tự động &amp; chống trùng webhook.</li>
+          <li><strong>Slide 6/10 (03 · ARCHITECTURE — Six layers, one modular backend):</strong> Đi lần lượt 6 tầng từ dưới lên: <code>1 Inbound</code> (Telegram · Messenger dev · Zalo simulated) → <code>2 CRM core</code> (Spring Boot 3.5 · Java 21 · PostgreSQL) → <code>3 Event backbone</code> (workflow-core · Outbox · Idempotency · Retry) → <code>4 Intelligence</code> (Claude Haiku &amp; Sonnet · Signals · Copilot) → <code>5 Governance</code> (AI Gateway · PII redactor · Audit log) → <code>6 Experience</code> (Next.js 16 · React 19 · BFF cookie). Chỉ 3 trụ cột: <strong>ACID</strong> · <strong>Decoupled</strong> · <strong>Pluggable</strong>.</li>
+          <li><strong>Slide 7/10 (04 · DEMO &amp; AI · GOVERNED AI — Governed AI: from request to human review):</strong> Chỉ 5 bước kiểm soát: <code>1 RBAC + scope</code> → <code>2 PII masking</code> → <code>3 LLM call</code> → <code>4 Validate output</code> → <code>5 Human review</code>; 4 năng lực AI (Signal extraction, Customer 360 summary, Handover brief, Reply draft) và hàng rào chân slide (<em>AI off by default · organization budget limits · invocation audit logs · no autonomous actions</em>).</li>
+          <li><strong>Slide 8/10 (nửa trên — Live demo flow):</strong> Điểm nhanh 7 bước demo: <code>1–2 Capture</code> → <code>3–4 Assist</code> → <code>5–6 Handover</code> → <code>7 Monitor</code> rồi chuyển màn hình sang ứng dụng thật!</li>
         </ol>
       </div>
       <div class="script-box">
-        <p><span class="cue">08:00 Use Case &amp; Kênh</span> Em là Đức Thắng, phụ trách tích hợp kênh và đảm bảo chất lượng. Hệ thống bao phủ <strong>19 Use Case cốt lõi</strong> xoay quanh 5 vai trò: Quản trị viên, Quản lý, Nhân viên kinh doanh, Chăm sóc khách hàng và Nhân viên dữ liệu. Mọi thao tác hiển thị và API đều kiểm soát quyền động ở backend, không chỉ ẩn menu ở giao diện.</p>
-        <p><span class="cue">08:50 Tích hợp kênh &amp; Workflow</span> Điểm nổi bật ở tầng tích hợp là hệ thống đã nối thông <strong>hai chiều thật</strong> với <strong>Telegram Bot API</strong> và <strong>Facebook Messenger (chế độ phát triển)</strong>, kèm kênh <strong>Zalo mô phỏng</strong> để kiểm thử và dự phòng. Khi có tin nhắn đến qua webhook, backend xác thực chữ ký, chống trùng theo mã tin ngoài, lưu hội thoại, ghi nhận Interaction và đẩy sự kiện vào bảng <code>outbox_events</code> trong cùng một transaction. Worker nền xử lý outbox để tự động tạo nhiệm vụ <em>"Phản hồi đầu tiên"</em> và <em>"Theo dõi Lead đủ điều kiện"</em> — đảm bảo ngay cả khi worker gặp sự cố giữa chừng thì giao dịch vẫn rollback sạch và chạy lại được không mất dữ liệu.</p>
+        <p><span class="cue">07:30 Slide 6 — Kiến trúc 6 tầng</span> Em là Đức Thắng, phụ trách tích hợp kênh và đảm bảo chất lượng. Trên Slide 6 là kiến trúc modular monolith <strong>6 tầng</strong> của hệ thống. Tầng 1 <strong>Inbound</strong> nối hai chiều thật với Telegram Bot API, Facebook Messenger (chế độ phát triển) và kênh Zalo mô phỏng. Tầng 2 <strong>CRM core</strong> dùng Spring Boot 3.5, Java 21 và PostgreSQL 18. Tầng 3 <strong>Event backbone</strong> tách module <code>workflow-core</code> chạy mẫu Outbox chống trùng lặp và thử lại an toàn, tự động tạo nhiệm vụ phản hồi khi có sự kiện mới. Tầng 4 là lớp <strong>Intelligence</strong> (Claude Haiku và Sonnet), bao bọc bởi Tầng 5 <strong>Governance</strong> (AI Gateway, che PII và Audit log), và Tầng 6 <strong>Experience</strong> dùng Next.js 16, React 19 với BFF cookie HttpOnly. Kiến trúc đảm bảo 3 nguyên tắc: <strong>ACID</strong> (chuyển đổi Lead trong một giao dịch), <strong>Decoupled</strong> (tách riêng module workflow và đánh giá AI) và <strong>Pluggable</strong> (dễ thay adapter kênh hoặc nhà cung cấp AI).</p>
+        <p><span class="cue">08:45 Slide 7 — AI có kiểm soát</span> Sang Slide 7, mọi yêu cầu AI đều phải đi qua đúng <strong>5 bước bắt buộc</strong>: kiểm tra RBAC và phạm vi dữ liệu → che thông tin định danh PII → gọi mô hình LLM → kiểm chứng JSON đầu ra và loại bỏ ý không có nguồn → và cuối cùng là <strong>con người duyệt</strong>. Hệ thống phục vụ 4 năng lực thực dụng: trích xuất tín hiệu (7 ý định, 3 cảm xúc kèm bằng chứng), tóm tắt Hồ sơ 360, soạn hồ sơ bàn giao và gợi ý bản nháp trả lời để nhân viên chỉnh và tự bấm gửi. Mặc định AI luôn tắt, có hạn mức chi phí theo tổ chức, ghi đầy đủ nhật ký gọi và <strong>tuyệt đối không có hành động tự trị</strong>.</p>
+        <p><span class="cue">09:40 Slide 8 — Vào Demo</span> Bây giờ nhóm xin chuyển sang phần quan trọng nhất: Demo trực tiếp theo đúng 7 bước trên Slide 8 — từ Thu nhận hội thoại, Hỗ trợ AI, Bàn giao cho đến Theo dõi KPI — bắt đầu từ bạn Tài.</p>
       </div>
-      <div class="handoff">Chuyển lời: "Ngay bây giờ nhóm xin chuyển sang phần quan trọng nhất: Demo trực tiếp toàn bộ phần mềm POSE CRM.AI, bắt đầu từ bạn Tài."</div>
+      <div class="handoff">Chuyển lời: "Mời bạn Tài mở giao diện thực tế để bắt đầu phần Demo trực tiếp."</div>
     </article>
 
     <!-- CLIP 4A: DEMO TÀI (QUẢN TRỊ + TỔNG QUAN) -->
@@ -522,19 +543,20 @@
         <div class="badges">
           <span class="badge badge-time">21:00 – 24:00 (3p00)</span>
           <span class="badge badge-nhi">Văn Phạm Thảo Nhi</span>
+          <span class="badge badge-slide">Slide 8 / 10 (phải)</span>
           <span class="badge badge-tag">AI thế nào? • Minh chứng</span>
         </div>
       </div>
       <div class="screen-box">
-        <strong>Màn hình trình chiếu (Slide 9 → Slide 11):</strong>
+        <strong>Màn hình trình chiếu (Quay lại Canva <code>CRM_AI</code> — Slide 8/10, 2 thẻ kết quả bên phải):</strong>
         <ol>
-          <li>Slide bảng kết quả <strong>AI-10 trên 197 tin test</strong> (Claude Haiku 5.5, prompt đã pin): Intent Accuracy <code>69,5%</code> / Macro-F1 <code>0,651</code> / Coverage <code>93,9%</code>; Sentiment Accuracy <code>84,3%</code> / Macro-F1 <code>0,703</code> / Coverage <code>92,9%</code>.</li>
-          <li>Slide phân tích lỗi &amp; tính trung thực khoa học: lớp mạnh (<code>ASK_PRICE</code> F1 0,841; <code>NEUTRAL</code> F1 0,903), lớp khó/mẫu hiếm (<code>SUPPORT</code> 2 mẫu, <code>POSITIVE</code> 2 mẫu, nhầm giữa <code>OTHER</code> và <code>ASK_INFO</code>); ghi rõ độ đồng thuận kappa vòng 2 (0,433 / 0,534) là lượt gán mù có hỗ trợ AI (DEC-39), không khẳng định là 2 người gán độc lập.</li>
-          <li>Slide đối soát độc lập SQL–API cho KPI nhóm E: khớp <strong>30/30</strong> trong phạm vi toàn tổ chức, ghi rõ E05 là <code>N/A</code> khi chưa có dữ liệu duyệt trong kỳ.</li>
+          <li>Thẻ 3 trên Slide 8: <strong><code>84.3% Sentiment · intent 69.5%</code></strong> (197 synthetic messages — benchmark AI-10 ngày 02/12/2026, Claude Haiku 5.5, Macro-F1 Intent <code>0,651</code> / Sentiment <code>0,703</code>, Coverage <code>93,9%</code> / <code>92,9%</code>).</li>
+          <li>Thẻ 4 trên Slide 8: <strong><code>$0.0154 Est. Haiku signal cost per 100 messages</code></strong> — chứng minh chi phí vận hành AI thực tế rất thấp và kiểm soát được.</li>
+          <li>Phân tích lỗi &amp; tính trung thực khoa học: lớp mạnh (<code>ASK_PRICE</code> F1 0,841; <code>NEUTRAL</code> F1 0,903), lớp hiếm (<code>SUPPORT</code> 2 mẫu, <code>POSITIVE</code> 2 mẫu); ghi rõ kappa vòng 2 (0,433 / 0,534) là lượt gán mù có hỗ trợ AI (DEC-39); đối soát độc lập SQL–API cho KPI nhóm E khớp <strong>30/30</strong> (E05 là <code>N/A</code> khi chưa có dữ liệu duyệt trong kỳ).</li>
         </ol>
       </div>
       <div class="script-box">
-        <p><span class="cue">21:00 Kết quả AI-10</span> Thay vì chỉ demo vài câu ví dụ đẹp, nhóm xây dựng công cụ đánh giá định lượng <strong>AI-10</strong> chạy cố định trên toàn bộ <strong>197 tin nhắn tập test</strong> bằng mô hình Claude Haiku 5.5 và kiểm toán tính lại độc lập bằng Python khớp sai số bằng 0. Kết quả đạt: phân loại <strong>Ý định</strong> Accuracy <strong>69,5%</strong>, Macro-F1 <strong>0,651</strong> (trong đó nhóm <em>Hỏi giá</em> đạt F1 0,841, <em>Hỏi thông tin</em> đạt 0,792); phân loại <strong>Cảm xúc</strong> Accuracy <strong>84,3%</strong>, Macro-F1 <strong>0,703</strong>.</p>
+        <p><span class="cue">21:00 Slide 8 — Kết quả AI-10 &amp; Chi phí</span> Thay vì chỉ demo vài câu ví dụ đẹp, nhóm xây dựng công cụ đánh giá định lượng <strong>AI-10</strong> chạy cố định trên toàn bộ <strong>197 tin nhắn tập test</strong> bằng mô hình Claude Haiku 5.5 và kiểm toán tính lại độc lập bằng Python khớp sai số bằng 0. Như thể hiện ở hai thẻ bên phải của Slide 8: phân loại <strong>Cảm xúc</strong> đạt Accuracy <strong>84,3%</strong> (Macro-F1 0,703), phân loại <strong>Ý định</strong> đạt <strong>69,5%</strong> (Macro-F1 0,651, trong đó <em>Hỏi giá</em> đạt F1 0,841), với <strong>chi phí ước tính chỉ 0,0154 USD cho mỗi 100 tin nhắn</strong> — rất khả thi cho doanh nghiệp SME.</p>
         <p><span class="cue">22:30 Trung thực giới hạn &amp; Đối soát</span> Nhóm cũng báo cáo thẳng các giới hạn: một số lớp rất ít mẫu như <em>Hỗ trợ</em> (2 mẫu) hay <em>Tích cực</em> (2 mẫu) kéo Macro-F1 xuống; đồng thời lượt gán mù vòng 2 có sử dụng công cụ AI hỗ trợ theo quyết định DEC-39 nên nhóm không xem đây là độ đồng thuận giữa hai người gán độc lập. Chính vì kết quả chưa đạt mức tự động hóa tuyệt đối, kiến trúc <strong>bắt buộc con người duyệt mọi tín hiệu và gợi ý AI</strong> là lựa chọn thiết kế đúng đắn. Về số liệu KPI nhóm E, nhóm đã chạy đối soát SQL độc lập với API và khớp <strong>30/30</strong> chỉ số trong phạm vi đối soát.</p>
       </div>
       <div class="handoff">Chuyển lời: "Tiếp theo bạn Thắng sẽ báo cáo kết quả kiểm thử tự động, an toàn AI và đo hiệu năng hệ thống."</div>
@@ -547,20 +569,16 @@
         <div class="badges">
           <span class="badge badge-time">24:00 – 27:00 (3p00)</span>
           <span class="badge badge-thang">Nguyễn Đức Thắng</span>
+          <span class="badge badge-slide">Slide 8 / 10 (trái)</span>
           <span class="badge badge-tag">Nổi bật? • Minh chứng</span>
         </div>
       </div>
       <div class="screen-box">
-        <strong>Màn hình trình chiếu (Slide 12 → Slide 13):</strong>
+        <strong>Màn hình trình chiếu (Giữ nguyên Canva <code>CRM_AI</code> — Slide 8/10, 2 thẻ kiểm thử bên trái):</strong>
         <ol>
-          <li>Slide <strong>Bảng tổng kiểm khóa phiên bản W17 (11/12/2026)</strong>: Backend H2 <code>506</code> test (472 đạt, 34 PostgreSQL-only), PostgreSQL 18 cô lập <code>Verified</code>, <code>workflow-core</code> 1/1, Frontend Vitest <code>460/460</code>, Playwright E2E <code>50/50</code> + <code>@workflow</code> 1/1, 0 lỗi TypeScript/ESLint.</li>
-          <li>Slide <strong>Kiểm thử An toàn AI &amp; Chịu tải (W17)</strong>:
-            <ul>
-              <li>Test âm chống rò rỉ chéo vai trò (Data Staff bị chặn nội dung AI/Hội thoại, Care không đọc được tương tác SALES_ONLY).</li>
-              <li>Chống deadlock PostgreSQL (<code>FOR NO KEY UPDATE</code>), chống gửi trùng webhook và chống prompt injection (DEC-27/35).</li>
-              <li>Đo hiệu năng ở cả dữ liệu demo lẫn quy mô lớn <code>-Scale</code> (5.000 Lead, 5.000 Customer, 20.000 Interaction, 40.900 tin nhắn): toàn bộ API chính và Webhook ACK đều thấp hơn xa ngưỡng SRS 2.0 (API &lt; 3 giây, Webhook ACK &lt; 2 giây).</li>
-            </ul>
-          </li>
+          <li>Thẻ 1 trên Slide 8 (mốc W17, 11/12/2026): <strong><code>472 H2 passed · 34 skipped / PostgreSQL verified</code></strong> (tổng 506 test backend + <code>workflow-core</code> 1/1).</li>
+          <li>Thẻ 2 trên Slide 8: <strong><code>460/460 Vitest passed / E2E: 50 + 1 passed</code></strong> (50 kịch bản Playwright + 1 kịch bản <code>@workflow</code> có worker nền, 0 lỗi TypeScript/ESLint).</li>
+          <li>Thuyết minh thêm chiều sâu kiểm thử: test âm chống rò rỉ chéo vai trò, chống deadlock PostgreSQL (<code>FOR NO KEY UPDATE</code>), chống gửi trùng webhook và đo hiệu năng quy mô lớn <code>-Scale</code> (5.000 Lead, 5.000 Customer, 20.000 Interaction, 40.900 tin nhắn — tất cả dưới ngưỡng SRS 2.0: API &lt; 3s, Webhook ACK &lt; 2s).</li>
         </ol>
       </div>
       <div class="script-box">
@@ -577,21 +595,28 @@
         <div class="badges">
           <span class="badge badge-time">27:00 – 30:00 (3p00)</span>
           <span class="badge badge-tai">Huỳnh Minh Tài</span>
+          <span class="badge badge-slide">Slide 9 → 10 / 10</span>
           <span class="badge badge-tag">Nổi bật? • Kết luận</span>
         </div>
       </div>
       <div class="screen-box">
-        <strong>Thao tác màn hình (30 giây live + Slide 14–15):</strong>
+        <strong>Thao tác màn hình (30 giây live + Canva <code>CRM_AI</code> Slide 9 → Slide 10):</strong>
         <ol>
-          <li>Chuyển sang tab trình duyệt đã mở sẵn <strong><code>https://pose-crm.vercel.app</code></strong> (chỉ rõ thanh địa chỉ HTTPS thật, trang Tổng quan đang chạy nối với Render Backend + Render Postgres).</li>
-          <li>Chuyển sang Slide <strong>CI/CD &amp; Đóng gói</strong>: GitHub Actions CI tự động kiểm Frontend + Backend H2 + PostgreSQL 18 + Docker build; Docker Compose chạy local chỉ bằng 1 lệnh.</li>
-          <li>Slide cuối: <strong>Giới hạn hiện tại &amp; Lộ trình Khóa luận tốt nghiệp (KLTN)</strong> (Data Mart, phân khúc RFM, dự báo CLV, nhận diện phong cách giao tiếp DISC, Next Best Action, Zalo OA chính thức).</li>
+          <li>Chuyển sang tab trình duyệt đã mở sẵn <strong><code>https://pose-crm.vercel.app</code></strong> (chỉ rõ thanh địa chỉ HTTPS thật, trang Tổng quan đang chạy nối với Render Backend + Render Postgres; nhắc GitHub Actions CI &amp; Docker Compose 1 lệnh).</li>
+          <li><strong>Slide 9/10 (05 · CONCLUSION — A working CRM.AI foundation):</strong> Bám đúng 3 cột trên slide của nhóm:
+            <ul>
+              <li><strong>Delivered:</strong> Inbox → CRM → KPI loop · Scoped AI, masked data, human review · AI metrics independently recomputed.</li>
+              <li><strong>Limits:</strong> Zalo is simulated · 197 synthetic test messages · Business impact not yet measured.</li>
+              <li><strong>Thesis next (KLTN):</strong> Official Zalo OA, real-time · RFM segments, predictive CLV · DISC, Next Best Action.</li>
+            </ul>
+          </li>
+          <li><strong>Slide 10/10 (Live demo &amp; Q&amp;A):</strong> <em>From conversation to customer value.</em> — 3 thành viên, Supervisor: Dr. Nguyen Duc Khoan, <code>POSE431479E · PROJECT ON SOFTWARE ENGINEERING</code>.</li>
         </ol>
       </div>
       <div class="script-box">
-        <p><span class="cue">27:00 Triển khai thực tế</span> Ngoài môi trường chạy cục bộ bằng một lệnh Docker Compose và quy trình kiểm thử tự động trên GitHub Actions CI, nhóm đã triển khai bản demo online hoàn chỉnh tại địa chỉ <strong><code>https://pose-crm.vercel.app</code></strong> — Frontend chạy trên Vercel, Backend Docker chạy trên Render kết nối PostgreSQL 18 — thầy có thể truy cập trực tiếp để trải nghiệm.</p>
-        <p><span class="cue">28:00 Giới hạn &amp; KLTN</span> Nhìn nhận thẳng thắn, phiên bản Tiểu luận chuyên ngành vẫn có một số giới hạn có chủ đích để giữ vững chất lượng: Zalo mới dừng ở kênh mô phỏng do yêu cầu đăng ký doanh nghiệp của Zalo OA; phân trang cho danh sách tín hiệu và danh sách chi tiết từng lượt gọi AI được ghi nhận để mở rộng ở giai đoạn sau; và cơ chế outbox đa instance sẽ nâng cấp thêm claim/lease ở mức cơ sở dữ liệu. Đây cũng chính là nền tảng vững chắc để nhóm phát triển lên <strong>Khóa luận tốt nghiệp</strong> với trọng tâm phân tích dữ liệu sâu: xây dựng Data Mart, phân khúc khách hàng RFM, dự báo giá trị vòng đời khách hàng (CLV), phân tích phong cách giao tiếp DISC và gợi ý hành động tiếp theo (Next Best Action).</p>
-        <p><span class="cue">29:30 Kết thúc</span> Nhóm xin chân thành cảm ơn thầy Khoan đã lắng nghe phần trình bày và demo của hệ thống POSE CRM.AI. Nhóm rất mong nhận được các góp ý quý báu từ thầy để hoàn thiện tốt hơn cho buổi bảo vệ sắp tới.</p>
+        <p><span class="cue">27:00 Deploy Online &amp; CI/Docker</span> Ngoài môi trường chạy cục bộ bằng một lệnh Docker Compose và quy trình kiểm thử tự động trên GitHub Actions CI, nhóm đã triển khai bản demo online hoàn chỉnh tại địa chỉ <strong><code>https://pose-crm.vercel.app</code></strong> — Frontend chạy trên Vercel, Backend Docker chạy trên Render kết nối PostgreSQL 18 — thầy có thể truy cập trực tiếp để trải nghiệm.</p>
+        <p><span class="cue">28:00 Slide 9 — Kết luận &amp; KLTN</span> Tổng kết lại ở Slide 9, phiên bản Tiểu luận chuyên ngành đã bàn giao trọn vẹn vòng khép kín <strong>Hội thoại → CRM → KPI</strong>, lớp AI kiểm soát theo phạm vi quyền có che dữ liệu và con người duyệt, cùng bộ đo lường AI được tính toán đối chiếu độc lập. Nhóm cũng thẳng thắn ghi nhận 3 giới hạn hiện tại: kênh Zalo đang ở mức mô phỏng, tập đánh giá AI-10 gồm 197 tin nhắn tổng hợp, và tác động kinh doanh thực tế chưa được đo trên doanh nghiệp thật. Đây chính là nền tảng để nhóm phát triển tiếp lên <strong>Khóa luận tốt nghiệp</strong> với 3 hướng rõ ràng: tích hợp <strong>Zalo OA chính thức theo thời gian thực</strong>, phân tích chuyên sâu <strong>phân khúc RFM và dự báo giá trị vòng đời khách hàng (CLV)</strong>, cùng nhận diện phong cách <strong>DISC và gợi ý hành động tiếp theo (Next Best Action)</strong>.</p>
+        <p><span class="cue">29:30 Slide 10 — Kết thúc</span> Xin chân thành cảm ơn thầy Khoan đã lắng nghe phần báo cáo và demo của nhóm POSE CRM.AI. Nhóm rất mong nhận được các góp ý quý báu từ thầy để hoàn thiện tốt hơn cho buổi bảo vệ sắp tới.</p>
       </div>
     </article>
 
