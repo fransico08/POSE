@@ -7,7 +7,7 @@ import { useParams } from "next/navigation";
 import { useSession } from "@/components/session/SessionGate";
 import { Alert } from "@/components/ui/Alert";
 import { Badge } from "@/components/ui/Badge";
-import { Button } from "@/components/ui/Button";
+import { Button, ButtonLink } from "@/components/ui/Button";
 import { Dialog } from "@/components/ui/Dialog";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { api } from "@/lib/api";
@@ -52,7 +52,7 @@ export function OfferingDetail() {
 
   if (!allowed) return <section className="offering-section"><EmptyState headingLevel="h1" title="Bạn chưa có quyền xem danh mục">Liên hệ quản trị viên để được cấp quyền phù hợp.</EmptyState></section>;
   if (detail.isPending) return <section className="offering-section" aria-busy="true"><p role="status">Đang tải thông tin sản phẩm hoặc dịch vụ…</p><div className="offering-skeleton" /><div className="offering-skeleton" /></section>;
-  if (detail.isError) return <section className="offering-section"><Alert>{offeringErrorMessage(detail.error)}</Alert><div className="offering-detail-actions"><Button variant="secondary" onClick={() => void detail.refetch()}>Thử tải lại</Button><Link className="button button-ghost" href="/app/san-pham">Về danh sách</Link></div></section>;
+  if (detail.isError) return <section className="offering-section"><Alert>{offeringErrorMessage(detail.error)}</Alert><div className="offering-detail-actions"><Button variant="secondary" onClick={() => void detail.refetch()}>Thử tải lại</Button><ButtonLink variant="ghost" href="/app/san-pham">Về danh sách</ButtonLink></div></section>;
 
   const offering = detail.data;
   return <div className="offering-page offering-narrow">
@@ -61,7 +61,7 @@ export function OfferingDetail() {
     {statusMutation.isError && <Alert>{offeringErrorMessage(statusMutation.error)}</Alert>}
     <header className="offering-detail-heading">
       <div><div className="offering-detail-title"><h1>{offering.name}</h1><Badge tone={offering.active ? "success" : "warning"}>{offering.active ? "Đang hoạt động" : "Ngừng hoạt động"}</Badge></div><p>{offering.kind === "PRODUCT" ? "Sản phẩm" : "Dịch vụ"} · {offering.teamName ?? "Chưa gán team"}</p></div>
-      <div className="offering-detail-actions"><Link className="button button-secondary" href="/app/san-pham">Danh sách</Link>{offering.active && canCreateCrm(user, "lead") && <Link className="button button-primary" href={`/app/lead/them?offeringId=${encodeURIComponent(offering.id)}`}>Tạo Lead cho sản phẩm này</Link>}{manager && <><Link className="button button-secondary" href={`/app/san-pham/${offering.id}/chinh-sua`}>Chỉnh sửa</Link><Button variant={offering.active ? "danger" : "primary"} onClick={() => setConfirmation(offering.active ? "deactivate" : "activate")}>{offering.active ? "Ngừng kích hoạt" : "Kích hoạt"}</Button></>}</div>
+      <div className="offering-detail-actions"><ButtonLink variant="secondary" href="/app/san-pham">Danh sách</ButtonLink>{offering.active && canCreateCrm(user, "lead") && <ButtonLink variant="primary" shape="pill" arrow href={`/app/lead/them?offeringId=${encodeURIComponent(offering.id)}`}>Tạo Lead cho sản phẩm này</ButtonLink>}{manager && <><ButtonLink variant="secondary" href={`/app/san-pham/${offering.id}/chinh-sua`}>Chỉnh sửa</ButtonLink><Button variant={offering.active ? "danger" : "primary"} onClick={() => setConfirmation(offering.active ? "deactivate" : "activate")}>{offering.active ? "Ngừng kích hoạt" : "Kích hoạt"}</Button></>}</div>
     </header>
     <section className="offering-section" aria-labelledby="offering-detail-general"><h2 id="offering-detail-general">Thông tin chung</h2><dl className="offering-detail-grid">
       <div><dt>Mã</dt><dd>{offering.code}</dd></div><div><dt>Loại</dt><dd>{offering.kind === "PRODUCT" ? "Sản phẩm" : "Dịch vụ"}</dd></div>

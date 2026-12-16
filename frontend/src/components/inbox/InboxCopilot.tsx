@@ -6,6 +6,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useSession } from "@/components/session/SessionGate";
 import { Button } from "@/components/ui/Button";
 import { Alert } from "@/components/ui/Alert";
+import { SparklesIcon } from "@heroicons/react/20/solid";
 import { AiBadge } from "@/components/ui/AiBadge";
 import { api } from "@/lib/api";
 import { aiStatusKey, canUseAiCopilot, copilotErrorMessage,
@@ -93,7 +94,7 @@ export function InboxCopilot({ conversationId, currentReply, onUse }: Props) {
   };
   return <section className="inbox-copilot" aria-labelledby="inbox-copilot-heading">
     <h3 id="inbox-copilot-heading"><AiBadge />Copilot</h3>
-    <Button variant="secondary" busy={invoke.isPending} disabled={review.isPending} onClick={() => invoke.mutate()}>Soạn bản nháp</Button>
+    <Button variant="ai" shape="pill" leadingIcon={<SparklesIcon className="button-icon" aria-hidden="true" />} busy={invoke.isPending} disabled={review.isPending} onClick={() => invoke.mutate()}>Soạn bản nháp</Button>
     {invoke.isPending && <p role="status">Đang tạo bản nháp…</p>}
     {invoke.isError && <div className="offering-inline-error"><Alert>Chưa có gợi ý. {copilotErrorMessage(invoke.error)}</Alert><Button variant="secondary" onClick={() => invoke.mutate()}>Thử lại</Button></div>}
     {suggestions.isError && <Alert>{copilotErrorMessage(suggestions.error)}</Alert>}

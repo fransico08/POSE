@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { SparklesIcon } from "@heroicons/react/20/solid";
 import { useSession } from "@/components/session/SessionGate";
 import { Alert } from "@/components/ui/Alert";
 import { Button } from "@/components/ui/Button";
@@ -38,7 +39,7 @@ export function CustomerSignalsSection({customerId,subjectType="CUSTOMER"}:{cust
     {canExtract && status.isError && <Alert>{copilotErrorMessage(status.error)}</Alert>}
     {canExtract && status.data && !status.data.enabled && <p>AI chưa được bật; bạn vẫn có thể thêm tín hiệu thủ công.</p>}
     {((canExtract && status.data?.enabled) || (canReview && !adding)) && <div className="signals-actions">
-      {canExtract && status.data?.enabled && <Button onClick={()=>extract.mutate()} busy={extract.isPending}>Trích tín hiệu</Button>}
+      {canExtract && status.data?.enabled && <Button variant="ai" shape="pill" leadingIcon={<SparklesIcon className="button-icon" aria-hidden="true" />} onClick={()=>extract.mutate()} busy={extract.isPending}>Trích tín hiệu</Button>}
       {canReview && !adding && <Button variant="secondary" onClick={()=>setAdding(true)}>Thêm tín hiệu</Button>}
     </div>}
     {adding && <form className="offering-form" onSubmit={event=>{event.preventDefault();if(!create.isPending)create.mutate();}}>
@@ -49,8 +50,8 @@ export function CustomerSignalsSection({customerId,subjectType="CUSTOMER"}:{cust
         <label htmlFor="human-signal-evidence">Đoạn trích (không bắt buộc)</label><textarea className="input offering-textarea" id="human-signal-evidence" maxLength={500} value={evidence} onChange={event=>setEvidence(event.target.value)} aria-invalid={!!fieldErrors.evidenceText} aria-describedby={fieldErrors.evidenceText?"human-evidence-error":undefined}/>{fieldErrors.evidenceText && <p id="human-evidence-error" role="alert">{fieldErrors.evidenceText}</p>}
       </>}
       <div className="signals-actions">
-        {!messages.isPending && !messages.isError && messages.data && messages.data.length > 0 && <Button type="submit" busy={create.isPending}>Lưu tín hiệu</Button>}
         <Button type="button" variant="secondary" onClick={()=>{setAdding(false);heading.current?.focus();}} disabled={create.isPending}>Hủy</Button>
+        {!messages.isPending && !messages.isError && messages.data && messages.data.length > 0 && <Button type="submit" busy={create.isPending}>Lưu tín hiệu</Button>}
       </div>
       {create.isPending && <p role="status">Đang lưu tín hiệu…</p>}{create.isError && <Alert>{create.error instanceof ApiError && create.error.code==="AI_SIGNAL_DUPLICATE"?"Tin nhắn này đã có tín hiệu cùng loại do nhân viên thêm.":copilotErrorMessage(create.error)}</Alert>}
     </form>}
@@ -66,7 +67,7 @@ export function CustomerSignalsSection({customerId,subjectType="CUSTOMER"}:{cust
       <p>{signal.source==="AI"?<>Do AI tạo — cần kiểm tra. </>:<>Nhân viên thêm. </>}{statuses[signal.status]??signal.status}{signal.confidence!==null?` · Độ tin cậy ${Math.round(signal.confidence*100)}%`:""}</p>
       {signal.evidenceText && <blockquote className="copilot-point">{signal.evidenceText}</blockquote>}
       {canReview && signal.source==="AI" && signal.status==="PROPOSED" && <div className="signals-review">
-        {editing===signal.id?<><label htmlFor={`signal-${signal.id}`}>Giá trị tín hiệu</label><select className="input" id={`signal-${signal.id}`} value={draft} onChange={event=>setDraft(event.target.value)}>{(values[signal.signalType]??[]).map(value=><option key={value} value={value}>{labels[value]}</option>)}</select><div className="signals-actions"><Button onClick={()=>review.mutate({id:signal.id,action:"edit",value:draft})} busy={review.isPending}>Lưu chỉnh sửa</Button><Button variant="secondary" onClick={()=>{setEditing(null);heading.current?.focus();}}>Hủy</Button></div></>:<div className="signals-actions"><Button onClick={()=>review.mutate({id:signal.id,action:"accept"})} busy={review.isPending}>Chấp nhận</Button><Button variant="secondary" onClick={()=>{setDraft(signal.value);setEditing(signal.id);}}>Sửa</Button><Button variant="secondary" onClick={()=>review.mutate({id:signal.id,action:"reject"})} busy={review.isPending}>Từ chối</Button></div>}
+        {editing===signal.id?<><label htmlFor={`signal-${signal.id}`}>Giá trị tín hiệu</label><select className="input" id={`signal-${signal.id}`} value={draft} onChange={event=>setDraft(event.target.value)}>{(values[signal.signalType]??[]).map(value=><option key={value} value={value}>{labels[value]}</option>)}</select><div className="signals-actions"><Button variant="secondary" onClick={()=>{setEditing(null);heading.current?.focus();}}>Hủy</Button><Button onClick={()=>review.mutate({id:signal.id,action:"edit",value:draft})} busy={review.isPending}>Lưu chỉnh sửa</Button></div></>:<div className="signals-actions"><Button onClick={()=>review.mutate({id:signal.id,action:"accept"})} busy={review.isPending}>Chấp nhận</Button><Button variant="secondary" onClick={()=>{setDraft(signal.value);setEditing(signal.id);}}>Sửa</Button><Button variant="secondary" onClick={()=>review.mutate({id:signal.id,action:"reject"})} busy={review.isPending}>Từ chối</Button></div>}
       </div>}
     </li>)}</ul>}
     {review.isError && <Alert>{copilotErrorMessage(review.error)}</Alert>}
