@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>POSE CRM.AI — Demo Hệ thống Button (Đề xuất Pha B)</title>
+  <style>
+    @font-face {
+      font-family: "Be Vietnam Pro";
+      src: url("../../../../frontend/src/fonts/be-vietnam-pro/BeVietnamPro-Regular.ttf") format("truetype");
+      font-weight: 400; font-style: normal; font-display: swap;
+    }
+    @font-face {
+      font-family: "Be Vietnam Pro";
+      src: url("../../../../frontend/src/fonts/be-vietnam-pro/BeVietnamPro-Medium.ttf") format("truetype");
+      font-weight: 500; font-style: normal; font-display: swap;
+    }
+    @font-face {
+      font-family: "Be Vietnam Pro";
+      src: url("../../../../frontend/src/fonts/be-vietnam-pro/BeVietnamPro-SemiBold.ttf") format("truetype");
+      font-weight: 600; font-style: normal; font-display: swap;
+    }
+    @font-face {
+      font-family: "Be Vietnam Pro";
+      src: url("../../../../frontend/src/fonts/be-vietnam-pro/BeVietnamPro-Bold.ttf") format("truetype");
+      font-weight: 700; font-style: normal; font-display: swap;
+    }
+
+    :root {
+      /* Existing POSE tokens */
+      --pose-primary: #2563eb;
+      --pose-primary-hover: #1d4ed8;
+      --pose-on-primary: #ffffff;
+      --pose-primary-subtle: #eff6ff;
+      --pose-sidebar-workspace: #0b1220;
+      --pose-canvas-workspace: #f3f6fb;
+      --pose-surface: #ffffff;
+      --pose-border: #e2e8f0;
+      --pose-control-border: #64748b;
+      --pose-text: #0f172a;
+      --pose-text-muted: #475569;
+      --pose-focus-sidebar: #bfdbfe;
+      --pose-danger: #b91c1c;
+      --pose-danger-hover: #991b1b;
+      --pose-accent: #b45309;
+      --radius-control: 0.5rem;
+      --radius-pill: 9999px;
+      --radius-panel: 1rem;
+      --duration-fast: 150ms;
+      --duration-normal: 200ms;
+
+      /* Proposed UI-03 Button & Motion Tokens */
+      --pose-primary-gradient: linear-gradient(135deg, #2563eb 0%, #4f46e5 100%);
+      --pose-primary-gradient-hover: linear-gradient(135deg, #1d4ed8 0%, #4338ca 100%);
+      --pose-ai-gradient: linear-gradient(135deg, #6d28d9 0%, #2563eb 100%);
+      --pose-ai-gradient-hover: linear-gradient(135deg, #5b21b6 0%, #1d4ed8 100%);
+      --pose-glow-primary: 0 6px 18px rgb(37 99 235 / 0.28), 0 1px 3px rgb(15 23 42 / 0.10);
+      --pose-glow-ai: 0 6px 20px rgb(109 40 217 / 0.30), 0 1px 3px rgb(15 23 42 / 0.10);
+      --pose-glow-dark: 0 0 0 1px rgb(147 197 253 / 0.35), 0 6px 18px rgb(37 99 235 / 0.28);
+      --pose-glass-bg: rgb(255 255 255 / 0.10);
+      --pose-glass-bg-hover: rgb(255 255 255 / 0.16);
+      --pose-glass-border: rgb(148 163 184 / 0.55);
+      --pose-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 28px;
+      font-family: "Be Vietnam Pro", system-ui, sans-serif;
+      background: var(--pose-canvas-workspace);
+      color: var(--pose-text);
+      line-height: 1.5;
+    }
+    .wrap { max-width: 1120px; margin: 0 auto; display: grid; gap: 24px; }
+    .panel {
+      background: var(--pose-surface);
+      border: 1px solid var(--pose-border);
+      border-radius: var(--radius-panel);
+      padding: 24px 28px;
+      box-shadow: 0 1px 2px rgb(15 23 42 / 0.06);
+    }
+    .panel-dark {
+      background: linear-gradient(135deg, #0b1220 0%, #131f38 100%);
+      border-color: rgb(148 163 184 / 0.22);
+      color: #f8fafc;
+    }
+    h1 { margin: 0 0 6px; font-size: 1.5rem; font-weight: 700; }
+    h2 { margin: 0 0 16px; font-size: 1.05rem; font-weight: 700; }
+    .sub { margin: 0 0 18px; font-size: 0.875rem; color: var(--pose-text-muted); }
+    .panel-dark .sub { color: #cbd5e1; }
+    .grid-rows { display: grid; gap: 16px; }
+    .row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+    .row-label {
+      width: 136px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--pose-text-muted);
+      flex-shrink: 0;
+    }
+    .panel-dark .row-label { color: #cbd5e1; }
+
+    /* Unified POSE Button System */
+    .btn {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      font-family: inherit;
+      font-weight: 600;
+      line-height: 1.35;
+      white-space: nowrap;
+      border: 1px solid transparent;
+      border-radius: var(--radius-control);
+      cursor: pointer;
+      user-select: none;
+      text-decoration: none;
+      transition: transform var(--duration-fast) var(--pose-ease-out),
+                  box-shadow var(--duration-normal) var(--pose-ease-out),
+                  background-position var(--duration-normal) var(--pose-ease-out),
+                  border-color var(--duration-fast) ease,
+                  opacity var(--duration-fast) ease;
+    }
+    .btn-sm { min-height: 2rem; padding: 0.25rem 0.75rem; font-size: 0.875rem; }
+    .btn-md { min-height: 2.5rem; padding: 0.5rem 1.125rem; font-size: 0.9375rem; }
+    .btn-lg { min-height: 2.75rem; padding: 0.625rem 1.375rem; font-size: 1rem; }
+    .btn-pill { border-radius: var(--radius-pill); }
+
+    .btn-icon { width: 1.125rem; height: 1.125rem; flex-shrink: 0; transition: transform var(--duration-fast) var(--pose-ease-out); }
+    .btn-sm .btn-icon { width: 1rem; height: 1rem; }
+
+    /* Primary: blue-600 -> indigo-600 + soft blue glow on hover */
+    .btn-primary {
+      background: var(--pose-primary-gradient);
+      background-size: 160% 160%;
+      background-position: 0% 50%;
+      color: var(--pose-on-primary);
+      box-shadow: 0 1px 2px rgb(15 23 42 / 0.10);
+    }
+    .btn-primary:hover:not(:disabled), .btn-primary.is-hover {
+      background: var(--pose-primary-gradient-hover);
+      background-position: 100% 50%;
+      box-shadow: var(--pose-glow-primary);
+      transform: translateY(-1px);
+    }
+
+    /* Secondary: crisp white surface, border shifts to gradient on hover */
+    .btn-secondary {
+      background: var(--pose-surface);
+      color: var(--pose-text);
+      border-color: var(--pose-control-border);
+    }
+    .btn-secondary:hover:not(:disabled), .btn-secondary.is-hover {
+      background: linear-gradient(#f8fafc, #f8fafc) padding-box, var(--pose-primary-gradient) border-box;
+      border-color: transparent;
+      box-shadow: 0 2px 8px rgb(37 99 235 / 0.14);
+      transform: translateY(-1px);
+    }
+
+    /* Ghost */
+    .btn-ghost {
+      background: transparent;
+      color: var(--pose-text);
+      border-color: transparent;
+    }
+    .btn-ghost:hover:not(:disabled), .btn-ghost.is-hover {
+      background: var(--pose-primary-subtle);
+      color: var(--pose-primary);
+    }
+
+    /* Danger */
+    .btn-danger {
+      background: var(--pose-danger);
+      color: var(--pose-on-primary);
+    }
+    .btn-danger:hover:not(:disabled), .btn-danger.is-hover {
+      background: var(--pose-danger-hover);
+      box-shadow: 0 4px 12px rgb(185 28 28 / 0.26);
+      transform: translateY(-1px);
+    }
+
+    /* AI Copilot: violet-700 -> blue-600 + subtle glow */
+    .btn-ai {
+      background: var(--pose-ai-gradient);
+      background-size: 160% 160%;
+      background-position: 0% 50%;
+      color: var(--pose-on-primary);
+      box-shadow: 0 1px 3px rgb(109 40 217 / 0.22);
+    }
+    .btn-ai:hover:not(:disabled), .btn-ai.is-hover {
+      background: var(--pose-ai-gradient-hover);
+      background-position: 100% 50%;
+      box-shadow: var(--pose-glow-ai);
+      transform: translateY(-1px);
+    }
+
+    /* On-dark: glass surface for dark sidebar & dark overview banner */
+    .btn-on-dark {
+      background: var(--pose-glass-bg);
+      color: #f8fafc;
+      border-color: var(--pose-glass-border);
+      backdrop-filter: blur(8px);
+    }
+    .btn-on-dark:hover:not(:disabled), .btn-on-dark.is-hover {
+      background: var(--pose-glass-bg-hover);
+      border-color: #93c5fd;
+      box-shadow: var(--pose-glow-dark);
+      transform: translateY(-1px);
+    }
+
+    /* Active press */
+    .btn:active:not(:disabled), .btn.is-active {
+      transform: translateY(1px) scale(0.985);
+    }
+
+    /* Focus-visible */
+    .btn:focus-visible, .btn.is-focus {
+      outline: 2px solid var(--pose-primary);
+      outline-offset: 2px;
+    }
+    .panel-dark .btn:focus-visible, .panel-dark .btn.is-focus {
+      outline: 2px solid var(--pose-focus-sidebar);
+      outline-offset: 2px;
+    }
+
+    /* Arrow icon slide 2-3px on hover */
+    .btn:hover:not(:disabled) .btn-arrow, .btn.is-hover .btn-arrow {
+      transform: translateX(3px);
+    }
+
+    /* Disabled vs Busy */
+    .btn:disabled {
+      opacity: 0.48;
+      cursor: not-allowed;
+      box-shadow: none;
+      transform: none;
+    }
+    .btn[aria-busy="true"] {
+      opacity: 0.85;
+      cursor: progress;
+    }
+    .btn-label-hidden { visibility: hidden; }
+    .btn-spinner {
+      position: absolute;
+      width: 1rem;
+      height: 1rem;
+      border: 2px solid currentColor;
+      border-right-color: transparent;
+      border-radius: 9999px;
+      animation: pose-spin 0.7s linear infinite;
+    }
+    @keyframes pose-spin { to { transform: rotate(360deg); } }
+
+    /* IconButton */
+    .icon-btn { min-width: 2.5rem; padding: 0.5rem; }
+    .icon-btn.btn-sm { min-width: 2rem; padding: 0.25rem; }
+    .icon-btn.btn-lg { min-width: 2.75rem; padding: 0.625rem; }
+
+    .badge-chip {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 2px 10px; border-radius: 9999px; font-size: 0.75rem; font-weight: 600;
+      background: #eff6ff; color: #1d4ed8;
+    }
+    .panel-dark .badge-chip { background: rgb(59 130 246 / 0.20); color: #bfdbfe; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <!-- LIGHT SURFACE DEMO -->
+    <section class="panel" id="demo-light">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:4px;">
+        <h1>POSE CRM.AI — Hệ thống Button đề xuất (Nền sáng <code>--pose-canvas</code>)</h1>
+        <span class="badge-chip">Be Vietnam Pro • AA ≥ 4.5:1 mọi đầu gradient</span>
+      </div>
+      <p class="sub">CTA chính dùng bo pill (<code>--radius-pill</code>) + glow mềm; nút trong form/bảng dùng <code>--radius-control</code> (8px). Mỗi màn hình tối đa 1–2 điểm glow.</p>
+
+      <div class="grid-rows">
+        <div class="row">
+          <span class="row-label">Biến thể (Default)</span>
+          <button class="btn btn-md btn-pill btn-primary">
+            <span>Thêm khách hàng</span>
+            <svg class="btn-icon btn-arrow" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M3 10a.75.75 0 01.75-.75h10.638L10.23 5.29a.75.75 0 111.04-1.08l5.5 5.25a.75.75 0 010 1.08l-5.5 5.25a.75.75 0 11-1.04-1.08l4.158-3.96H3.75A.75.75 0 013 10z" clip-rule="evenodd"/></svg>
+          </button>
+          <button class="btn btn-md btn-secondary">Chỉnh sửa</button>
+          <button class="btn btn-md btn-ghost">Quay lại</button>
+          <button class="btn btn-md btn-danger">Thu hồi phân công</button>
+          <button class="btn btn-md btn-pill btn-ai">
+            <svg class="btn-icon" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M10.868 2.884c-.321-.772-1.415-.772-1.736 0l-1.83 4.401-4.753.381c-.833.067-1.171 1.107-.536 1.651l3.62 3.102-1.106 4.637c-.194.813.691 1.456 1.405 1.02L10 15.591l4.069 2.485c.713.436 1.598-.207 1.404-1.02l-1.106-4.637 3.62-3.102c.635-.544.297-1.584-.536-1.65l-4.752-.382-1.831-4.401z"/></svg>
+            <span>Tóm tắt hồ sơ</span>
+          </button>
+        </div>
+
+        <div class="row">
+          <span class="row-label">Hover (mô phỏng)</span>
+          <button class="btn btn-md btn-pill btn-primary is-hover">
+            <span>Thêm khách hàng</span>
+            <svg class="btn-icon btn-arrow" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M3 10a.75.75 0 01.75-.75h10.638L10.23 5.29a.75.75 0 111.04-1.08l5.5 5.25a.75.75 0 010 1.08l-5.5 5.25a.75.75 0 11-1.04-1.08l4.158-3.96H3.75A.75.75 0 013 10z" clip-rule="evenodd"/></svg>
+          </button>
+          <button class="btn btn-md btn-secondary is-hover">Chỉnh sửa</button>
+          <button class="btn btn-md btn-ghost is-hover">Quay lại</button>
+          <button class="btn btn-md btn-danger is-hover">Thu hồi phân công</button>
+          <button class="btn btn-md btn-pill btn-ai is-hover">
+            <svg class="btn-icon" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M10.868 2.884c-.321-.772-1.415-.772-1.736 0l-1.83 4.401-4.753.381c-.833.067-1.171 1.107-.536 1.651l3.62 3.102-1.106 4.637c-.194.813.691 1.456 1.405 1.02L10 15.591l4.069 2.485c.713.436 1.598-.207 1.404-1.02l-1.106-4.637 3.62-3.102c.635-.544.297-1.584-.536-1.65l-4.752-.382-1.831-4.401z"/></svg>
+            <span>Tóm tắt hồ sơ</span>
+          </button>
+        </div>
+
+        <div class="row">
+          <span class="row-label">Trạng thái</span>
+          <button class="btn btn-md btn-primary is-active">Active (nhấn lún)</button>
+          <button class="btn btn-md btn-primary is-focus">Focus-visible</button>
+          <button class="btn btn-md btn-primary" disabled>Disabled (not-allowed)</button>
+          <button class="btn btn-md btn-secondary" disabled>Secondary Disabled</button>
+          <button class="btn btn-md btn-primary" aria-busy="true" disabled>
+            <span class="btn-spinner" aria-hidden="true"></span>
+            <span class="btn-label-hidden">Đang lưu thay đổi</span>
+          </button>
+        </div>
+
+        <div class="row">
+          <span class="row-label">Kích thước &amp; IconButton</span>
+          <button class="btn btn-sm btn-secondary">Bảng (sm 32px)</button>
+          <button class="btn btn-md btn-primary">Tiêu chuẩn (md 40px)</button>
+          <button class="btn btn-lg btn-pill btn-primary">CTA lớn (lg 44px)</button>
+          <button class="btn btn-md btn-secondary icon-btn" aria-label="Đóng">
+            <svg class="btn-icon" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M6.28 5.22a.75.75 0 00-1.06 1.06L8.94 10l-3.72 3.72a.75.75 0 101.06 1.06L10 11.06l3.72 3.72a.75.75 0 101.06-1.06L11.06 10l3.72-3.72a.75.75 0 00-1.06-1.06L10 8.94 6.28 5.22z"/></svg>
+          </button>
+          <button class="btn btn-md btn-pill btn-primary">
+            <svg class="btn-icon" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M3.105 2.289a.75.75 0 00-.826.95l1.414 4.925A1.5 1.5 0 005.135 9.25h6.115a.75.75 0 010 1.5H5.135a1.5 1.5 0 00-1.442 1.086l-1.414 4.926a.75.75 0 00.826.95 28.896 28.896 0 0015.293-7.154.75.75 0 000-1.115A28.897 28.897 0 003.105 2.289z"/></svg>
+            <span>Gửi trả lời</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- DARK SURFACE DEMO (Sidebar & Overview Dark Banner) -->
+    <section class="panel panel-dark" id="demo-dark">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:4px;">
+        <h2>Biến thể <code>on-dark</code> (Sidebar tối <code>#0b1220</code> &amp; Banner Tổng quan)</h2>
+        <span class="badge-chip">Glass nhẹ • Tương phản chữ 13.79:1 / 11.25:1</span>
+      </div>
+      <p class="sub">Chỉ dùng trên vùng nền tối có sẵn (sidebar, banner chào), không dùng glassmorphism đại trà trên nền sáng.</p>
+
+      <div class="grid-rows">
+        <div class="row">
+          <span class="row-label">on-dark States</span>
+          <button class="btn btn-md btn-pill btn-on-dark">
+            <span>Thu gọn menu</span>
+            <svg class="btn-icon btn-arrow" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M3 10a.75.75 0 01.75-.75h10.638L10.23 5.29a.75.75 0 111.04-1.08l5.5 5.25a.75.75 0 010 1.08l-5.5 5.25a.75.75 0 11-1.04-1.08l4.158-3.96H3.75A.75.75 0 013 10z" clip-rule="evenodd"/></svg>
+          </button>
+          <button class="btn btn-md btn-pill btn-on-dark is-hover">
+            <span>Hover (glass + blue edge glow)</span>
+            <svg class="btn-icon btn-arrow" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M3 10a.75.75 0 01.75-.75h10.638L10.23 5.29a.75.75 0 111.04-1.08l5.5 5.25a.75.75 0 010 1.08l-5.5 5.25a.75.75 0 11-1.04-1.08l4.158-3.96H3.75A.75.75 0 013 10z" clip-rule="evenodd"/></svg>
+          </button>
+          <button class="btn btn-md btn-pill btn-on-dark is-focus">Focus-visible</button>
+          <button class="btn btn-md btn-pill btn-on-dark" disabled>Disabled</button>
+          <button class="btn btn-md btn-on-dark icon-btn" aria-label="Thu gọn thanh bên">
+            <svg class="btn-icon" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M12.79 5.23a.75.75 0 01-.02 1.06L8.832 10l3.938 3.71a.75.75 0 11-1.04 1.08l-4.5-4.25a.75.75 0 010-1.08l4.5-4.25a.75.75 0 011.06.02z" clip-rule="evenodd"/></svg>
+          </button>
+        </div>
+      </div>
+    </section>
+  </div>
+</body>
+</html>
