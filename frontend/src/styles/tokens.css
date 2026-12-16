@@ -83,6 +83,19 @@
   --measure-checking: 64rem;
   --radius-control: 0.5rem;
   --radius-card: 0.75rem;
+  --radius-pill: 9999px;
+  --pose-primary-gradient: linear-gradient(135deg, #2563eb 0%, #4f46e5 100%);
+  --pose-primary-gradient-hover: linear-gradient(135deg, #1d4ed8 0%, #4338ca 100%);
+  --pose-ai-gradient: linear-gradient(135deg, #6d28d9 0%, #2563eb 100%);
+  --pose-ai-gradient-hover: linear-gradient(135deg, #5b21b6 0%, #1d4ed8 100%);
+  --pose-danger-hover: #991b1b;
+  --pose-glow-primary: 0 8px 22px rgb(37 99 235 / 0.34), 0 2px 6px rgb(79 70 229 / 0.20);
+  --pose-glow-ai: 0 8px 24px rgb(109 40 217 / 0.36), 0 2px 6px rgb(37 99 235 / 0.22);
+  --pose-glow-dark: 0 0 0 1px rgb(147 197 253 / 0.42), 0 6px 20px rgb(37 99 235 / 0.30);
+  --pose-glass-bg: rgb(255 255 255 / 0.10);
+  --pose-glass-bg-hover: rgb(255 255 255 / 0.16);
+  --pose-glass-border: rgb(148 163 184 / 0.55);
+  --pose-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --font-body: var(--font-be-vietnam-pro), system-ui, sans-serif;
   --font-small: 0.875rem;
   --font-base: 1rem;
@@ -91,5 +104,6 @@
   --font-title: 2rem;
   --duration-fast: 150ms;
   --duration-normal: 200ms;
+  --duration-shimmer: 600ms;
   --sticky-offset: 0px;
 }

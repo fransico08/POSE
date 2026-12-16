@@ -108,7 +108,8 @@ dialog::backdrop { background: var(--pose-overlay); }
 }
 @media (max-height: 500px) { .topbar { position: relative; } .sidebar { overflow-y: auto; } }
 
-.ai-badge { display: inline-flex; align-items: center; padding: 0 var(--space-2); border-radius: var(--radius-control); background: var(--pose-accent); color: var(--pose-on-primary); font-size: var(--font-small); font-weight: 700; line-height: 1.5; }
+.ai-badge { display: inline-flex; align-items: center; gap: var(--space-1); padding: 0 var(--space-2); border-radius: var(--radius-control); background: var(--pose-ai-gradient); color: var(--pose-on-primary); font-size: var(--font-small); font-weight: 700; line-height: 1.5; }
+.ai-badge-icon { width: 0.875rem; height: 0.875rem; flex-shrink: 0; }
 /* UI-02: signals as cards */
 .signals-list > li { padding: var(--space-3); border: 1px solid var(--pose-border); border-left: var(--space-1) solid var(--pose-accent); border-radius: var(--radius-card); background: var(--pose-surface); }
 .signals-list h3 { margin: 0 0 var(--space-1); font-size: var(--font-base); }

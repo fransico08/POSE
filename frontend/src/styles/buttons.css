@@ -1,11 +1,159 @@
-.button, .icon-button { min-height: var(--space-11); display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2); border-radius: var(--radius-control); font-weight: 600; transition: background var(--duration-fast); }
+.button, .icon-button {
+  position: relative;
+  min-height: var(--space-11);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  border-radius: var(--radius-control);
+  font-family: var(--font-body);
+  font-weight: 600;
+  line-height: 1.35;
+  white-space: nowrap;
+  user-select: none;
+  text-decoration: none;
+}
 .button { padding: var(--space-2) var(--space-5); border: 1px solid transparent; }
 .button.button-sm { min-height: var(--space-8); padding: var(--space-1) var(--space-3); font-size: var(--font-small); }
+.button.button-md { min-height: var(--space-10); padding: var(--space-2) var(--space-4); }
+.button.button-lg { min-height: var(--space-11); padding: var(--space-2) var(--space-6); }
+.button.button-pill, .icon-button.button-pill { border-radius: var(--radius-pill); }
+
+.button-icon { width: 1.125rem; height: 1.125rem; flex-shrink: 0; }
+.button-sm .button-icon { width: 1rem; height: 1rem; }
+
+/* Base variants (outside .app-shell: login & error pages stay unchanged) */
 .button-primary { background: var(--pose-primary); color: var(--pose-on-primary); }
-.button-primary:hover { background: var(--pose-primary-hover); }
+.button-primary:hover:not(:disabled) { background: var(--pose-primary-hover); }
 .button-secondary { background: var(--pose-surface); color: var(--pose-text); border-color: var(--pose-control-border); }
-.button-secondary:hover, .button-ghost:hover, .icon-button:hover { background: var(--pose-primary-subtle); }
+.button-secondary:hover:not(:disabled), .button-ghost:hover:not(:disabled), .icon-button:hover:not(:disabled) { background: var(--pose-primary-subtle); }
 .button-danger { background: var(--pose-danger); color: var(--pose-on-primary); }
+.button-danger:hover:not(:disabled) { background: var(--pose-danger-hover); }
 .button-ghost, .icon-button { background: transparent; color: inherit; border: 1px solid transparent; }
-.button:disabled { opacity: 1; cursor: wait; }
+
+/* AI Copilot variant (violet-700 -> blue-600, AA >= 5.17:1) */
+.button-ai {
+  background-image:
+    linear-gradient(115deg, transparent 32%, rgb(255 255 255 / 0.24) 50%, transparent 68%),
+    var(--pose-ai-gradient);
+  background-size: 240% 100%, 100% 100%;
+  background-position: 130% 0, 0 0;
+  background-repeat: no-repeat;
+  color: var(--pose-on-primary);
+  box-shadow: 0 1px 3px rgb(109 40 217 / 0.22);
+}
+.button-ai:hover:not(:disabled) {
+  background-image:
+    linear-gradient(115deg, transparent 32%, rgb(255 255 255 / 0.24) 50%, transparent 68%),
+    var(--pose-ai-gradient-hover);
+  background-position: -50% 0, 0 0;
+  box-shadow: var(--pose-glow-ai);
+}
+
+/* On-dark glass variant (sidebar & dark overview banner only) */
+.button-on-dark {
+  background: var(--pose-glass-bg);
+  color: var(--pose-feature-text);
+  border: 1px solid var(--pose-glass-border);
+  backdrop-filter: blur(8px);
+}
+.button-on-dark:hover:not(:disabled) {
+  background: var(--pose-glass-bg-hover);
+  border-color: var(--pose-focus-sidebar);
+  box-shadow: var(--pose-glow-dark);
+}
+.button-on-dark:focus-visible { outline: 2px solid var(--pose-focus-sidebar); outline-offset: 2px; }
+
+/* Workspace (.app-shell) enhanced primary & secondary buttons */
+.app-shell .button-primary {
+  background-image:
+    linear-gradient(115deg, transparent 32%, rgb(255 255 255 / 0.24) 50%, transparent 68%),
+    var(--pose-primary-gradient);
+  background-size: 240% 100%, 100% 100%;
+  background-position: 130% 0, 0 0;
+  background-repeat: no-repeat;
+  color: var(--pose-on-primary);
+  box-shadow: 0 1px 2px rgb(15 23 42 / 0.10);
+}
+.app-shell .button-primary:hover:not(:disabled) {
+  background-image:
+    linear-gradient(115deg, transparent 32%, rgb(255 255 255 / 0.24) 50%, transparent 68%),
+    var(--pose-primary-gradient-hover);
+  background-position: -50% 0, 0 0;
+  box-shadow: var(--pose-glow-primary);
+}
+.app-shell .button-secondary:hover:not(:disabled) {
+  background:
+    linear-gradient(var(--pose-primary-subtle), var(--pose-primary-subtle)) padding-box,
+    var(--pose-primary-gradient) border-box;
+  border-color: transparent;
+  box-shadow: 0 2px 8px rgb(37 99 235 / 0.14);
+}
+.app-shell .button-danger:hover:not(:disabled) {
+  box-shadow: 0 4px 12px rgb(185 28 28 / 0.24);
+}
+
+/* Motion (strictly gated on prefers-reduced-motion: no-preference) */
+@media (prefers-reduced-motion: no-preference) {
+  .button, .icon-button {
+    transition:
+      transform var(--duration-fast) var(--pose-ease-out),
+      box-shadow var(--duration-normal) var(--pose-ease-out),
+      background-color var(--duration-fast) ease,
+      border-color var(--duration-fast) ease,
+      opacity var(--duration-fast) ease;
+  }
+  .app-shell .button-primary,
+  .button-ai {
+    transition:
+      transform var(--duration-fast) var(--pose-ease-out),
+      box-shadow var(--duration-normal) var(--pose-ease-out),
+      background-position var(--duration-shimmer) var(--pose-ease-out),
+      opacity var(--duration-fast) ease;
+  }
+  .app-shell .button-primary:hover:not(:disabled),
+  .app-shell .button-secondary:hover:not(:disabled),
+  .app-shell .button-danger:hover:not(:disabled),
+  .button-ai:hover:not(:disabled),
+  .button-on-dark:hover:not(:disabled) {
+    transform: translateY(-1px);
+  }
+  .button:active:not(:disabled),
+  .icon-button:active:not(:disabled) {
+    transform: translateY(1px) scale(0.985);
+  }
+  .button-icon-arrow {
+    transition: transform var(--duration-fast) var(--pose-ease-out);
+  }
+  .button:hover:not(:disabled) .button-icon-arrow {
+    transform: translateX(3px);
+  }
+}
+
+/* Disabled vs Busy: preserve exact size & position, change only opacity & cursor */
+.button:disabled, .icon-button:disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
+  box-shadow: none;
+  transform: none;
+}
+.button[aria-busy="true"], .icon-button[aria-busy="true"] {
+  opacity: 0.88;
+  cursor: progress;
+}
+.button-spinner {
+  width: 1rem;
+  height: 1rem;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: var(--radius-pill);
+  flex-shrink: 0;
+  animation: pose-button-spin 0.7s linear infinite;
+}
+@keyframes pose-button-spin {
+  to { transform: rotate(360deg); }
+}
+
 .icon-button { min-width: var(--space-11); padding: var(--space-2); }
+.icon-button.button-sm { min-width: var(--space-8); min-height: var(--space-8); padding: var(--space-1); }
+.icon-button.button-md { min-width: var(--space-10); min-height: var(--space-10); padding: var(--space-2); }
