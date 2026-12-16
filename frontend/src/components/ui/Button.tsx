@@ -59,7 +59,7 @@ export function Button({
       aria-busy={busy || undefined}
     >
       {busy ? <span className="button-spinner" aria-hidden="true" /> : leadingIcon}
-      <span>{busy && busyLabel ? busyLabel : children}</span>
+      <span className="button-content">{busy && busyLabel ? busyLabel : children}</span>
       {!busy && trailingIcon}
       {!busy && arrow && <ArrowRightIcon className="button-icon button-icon-arrow" aria-hidden="true" />}
     </button>
@@ -85,7 +85,7 @@ export function ButtonLink({
   return (
     <Link {...props} className={buttonClassName("button", variant, size, shape, className)}>
       {leadingIcon}
-      <span>{children}</span>
+      <span className="button-content">{children}</span>
       {trailingIcon}
       {arrow && <ArrowRightIcon className="button-icon button-icon-arrow" aria-hidden="true" />}
     </Link>

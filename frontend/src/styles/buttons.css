@@ -20,6 +20,7 @@
 .button.button-pill, .icon-button.button-pill { border-radius: var(--radius-pill); }
 
 .button-icon { width: 1.125rem; height: 1.125rem; flex-shrink: 0; }
+.button-content { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2); }
 .button-sm .button-icon { width: 1rem; height: 1rem; }
 
 /* Base variants (outside .app-shell: login & error pages stay unchanged) */
