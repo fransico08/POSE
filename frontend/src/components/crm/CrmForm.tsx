@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useSession } from "@/components/session/SessionGate";
 import { Alert } from "@/components/ui/Alert";
-import { Button } from "@/components/ui/Button";
+import { Button, ButtonLink } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { ApiError } from "@/lib/api/client";
 import { getLead, getLeadOwnerCandidates, saveLead } from "@/lib/leads";
@@ -99,6 +99,6 @@ export function CrmForm({ kind, id }: { kind: CrmKind; id: string | null }) {
       {!id && manager && <div className="field"><label htmlFor="crm-ownerUserId">Người phụ trách *</label><select className="input" id="crm-ownerUserId" value={values.ownerUserId} required {...attrs("ownerUserId")} onChange={e => update("ownerUserId", e.target.value)}><option value="">Chọn người phụ trách</option>{owners.data?.map(owner => <option key={owner.id} value={owner.id}>{owner.fullName}</option>)}</select>{error("ownerUserId")}{owners.isPending && values.offeringId && <p role="status">Đang tải người phụ trách…</p>}{owners.data && !owners.data.length && <p>Chưa có Sales đủ điều kiện cho sản phẩm này</p>}{owners.isError && <><Alert>Không tải được người phụ trách.</Alert><Button variant="secondary" onClick={() => void owners.refetch()}>Thử lại</Button></>}</div>}
       {kind === "customer" && <div className="field"><label htmlFor="crm-address">Địa chỉ</label><input id="crm-address" className="input" value={values.address} maxLength={500} {...attrs("address")} onChange={e => update("address", e.target.value)} />{error("address")}</div>}
       <div className="field offering-field-full"><label htmlFor="crm-notes">Ghi chú</label><textarea id="crm-notes" className="input offering-textarea" rows={4} maxLength={4000} value={values.notes} {...attrs("notes")} onChange={e => update("notes", e.target.value)} />{error("notes")}</div>
-    </div><footer className="offering-form-actions"><Link className="button button-secondary" href={id ? `${crmBase(kind)}/${id}` : crmBase(kind)}>Hủy</Link><Button type="submit" busy={mutation.isPending} disabled={(canChooseOffering && (offerings.isPending || offerings.isError)) || (!canChooseOffering && !id)}>{mutation.isPending ? "Đang lưu…" : id ? "Lưu thay đổi" : kind === "lead" ? "Tạo Lead" : "Tạo khách hàng"}</Button></footer></form>
+    </div><footer className="offering-form-actions"><ButtonLink variant="secondary" href={id ? `${crmBase(kind)}/${id}` : crmBase(kind)}>Hủy</ButtonLink><Button type="submit" busy={mutation.isPending} disabled={(canChooseOffering && (offerings.isPending || offerings.isError)) || (!canChooseOffering && !id)}>{mutation.isPending ? "Đang lưu…" : id ? "Lưu thay đổi" : kind === "lead" ? "Tạo Lead" : "Tạo khách hàng"}</Button></footer></form>
   </div>;
 }

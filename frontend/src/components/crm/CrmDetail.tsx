@@ -6,7 +6,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useSession } from "@/components/session/SessionGate";
 import { Alert } from "@/components/ui/Alert";
 import { Badge } from "@/components/ui/Badge";
-import { Button } from "@/components/ui/Button";
+import { Button, ButtonLink } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { useModal } from "@/components/ui/use-modal";
 import { ConvertLeadDialog } from "@/components/crm/ConvertLeadDialog";
@@ -74,12 +74,16 @@ export function CrmDetail({ kind }: { kind: CrmKind }) {
     ["Ghi chú", item.notes], ["Ngày tạo", item.createdAt ? formatInstantAsDdMmYyyyHhMm(item.createdAt) : null], ["Cập nhật lần cuối", item.updatedAt ? formatInstantAsDdMmYyyyHhMm(item.updatedAt) : null],
   ];
   return <div className="offering-page offering-narrow"><p className="eyebrow"><Link href={crmBase(kind)}>{crmTitle(kind)}</Link> / Chi tiết</p>{notice && <p className="offering-notice" role="status">{notice}</p>}{transition.isError && !open && !qualifyOpen && <div className="offering-inline-error"><Alert>{crmErrorMessage(transition.error)}</Alert><Button variant="secondary" onClick={() => void detail.refetch()}>Tải lại</Button></div>}
-    <header className="offering-detail-heading"><div><div className="offering-detail-title"><h1>{item.displayName}</h1><Badge>{(kind === "lead" ? leadStatuses : customerStatuses)[item.status] ?? item.status}</Badge></div></div><div className="offering-detail-actions"><Link className="button button-secondary" href={crmBase(kind)}>Danh sách</Link>{write && !closed && <Link className="button button-secondary" href={`${crmBase(kind)}/${id}/chinh-sua`}>Chỉnh sửa</Link>}{kind === "lead" && write && item.status === "NEW" && <Button busy={transition.isPending} onClick={() => setQualifyOpen(true)}>Xác nhận đủ điều kiện</Button>}{kind === "lead" && write && ["NEW", "QUALIFIED"].includes(item.status) && <Button variant="secondary" onClick={() => setOpen(true)}>Không đủ điều kiện</Button>}</div></header>
-    {kind === "customer" && user.permissions.includes("customer_360.read") && <Link className="button button-secondary" href={`/app/khach-hang-360/${encodeURIComponent(id)}`}>Xem hồ sơ 360</Link>}
-    {kind === "customer" && canCreateOpportunity(user) && <Link className="button button-primary" href={`/app/co-hoi/them?customerId=${encodeURIComponent(id)}`}>Thêm cơ hội</Link>}
-    {!closed && canCreateInteraction(user) && <Link className="button button-secondary" href={`/app/tuong-tac/them?${kind === "customer" ? "customerId" : "leadId"}=${encodeURIComponent(id)}`}>Thêm tương tác</Link>}
-    {!closed && canCreateTask(user) && <Link className="button button-secondary" href={`/app/nhiem-vu/them?${kind === "customer" ? "customerId" : "leadId"}=${encodeURIComponent(id)}`}>Thêm nhiệm vụ</Link>}
-    {kind === "lead" && item.status === "QUALIFIED" && user.permissions.includes("lead.write") && user.permissions.includes("customer.write") && user.roles.some(role => ["MANAGER", "SALES_REP"].includes(role)) && <Button onClick={() => setConvertOpen(true)}>Chuyển thành khách hàng</Button>}
+    <header className="offering-detail-heading"><div><div className="offering-detail-title"><h1>{item.displayName}</h1><Badge>{(kind === "lead" ? leadStatuses : customerStatuses)[item.status] ?? item.status}</Badge></div></div><div className="offering-detail-actions"><ButtonLink variant="secondary" href={crmBase(kind)}>Danh sách</ButtonLink>{write && !closed && <ButtonLink variant="secondary" href={`${crmBase(kind)}/${id}/chinh-sua`}>Chỉnh sửa</ButtonLink>}{kind === "lead" && write && item.status === "NEW" && <Button shape="pill" busy={transition.isPending} onClick={() => setQualifyOpen(true)}>Xác nhận đủ điều kiện</Button>}{kind === "lead" && write && ["NEW", "QUALIFIED"].includes(item.status) && <Button variant="secondary" onClick={() => setOpen(true)}>Không đủ điều kiện</Button>}</div></header>
+    {(kind === "customer" && (user.permissions.includes("customer_360.read") || canCreateOpportunity(user)) || (!closed && (canCreateInteraction(user) || canCreateTask(user))) || (kind === "lead" && item.status === "QUALIFIED" && user.permissions.includes("lead.write") && user.permissions.includes("customer.write") && user.roles.some(role => ["MANAGER", "SALES_REP"].includes(role)))) && (
+      <div className="offering-detail-actions" role="group" aria-label="Thao tác nhanh">
+        {kind === "customer" && user.permissions.includes("customer_360.read") && <ButtonLink variant="secondary" href={`/app/khach-hang-360/${encodeURIComponent(id)}`}>Xem hồ sơ 360</ButtonLink>}
+        {kind === "customer" && canCreateOpportunity(user) && <ButtonLink variant="primary" shape="pill" arrow href={`/app/co-hoi/them?customerId=${encodeURIComponent(id)}`}>Thêm cơ hội</ButtonLink>}
+        {!closed && canCreateInteraction(user) && <ButtonLink variant="secondary" href={`/app/tuong-tac/them?${kind === "customer" ? "customerId" : "leadId"}=${encodeURIComponent(id)}`}>Thêm tương tác</ButtonLink>}
+        {!closed && canCreateTask(user) && <ButtonLink variant="secondary" href={`/app/nhiem-vu/them?${kind === "customer" ? "customerId" : "leadId"}=${encodeURIComponent(id)}`}>Thêm nhiệm vụ</ButtonLink>}
+        {kind === "lead" && item.status === "QUALIFIED" && user.permissions.includes("lead.write") && user.permissions.includes("customer.write") && user.roles.some(role => ["MANAGER", "SALES_REP"].includes(role)) && <Button shape="pill" arrow onClick={() => setConvertOpen(true)}>Chuyển thành khách hàng</Button>}
+      </div>
+    )}
     <section className="offering-section" aria-labelledby="crm-detail-title"><h2 id="crm-detail-title">Thông tin hồ sơ</h2><dl className="offering-detail-grid">{rows.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{displayValue(value)}</dd></div>)}</dl></section>
     {kind === "lead" && <CustomerSignalsSection customerId={id} subjectType="LEAD" />}
     <DisqualifyDialog open={open} busy={transition.isPending} failure={transition.error} onClose={() => { setOpen(false); transition.reset(); }} onEdit={() => { if (transition.isError) transition.reset(); }} onReload={() => { setOpen(false); transition.reset(); void detail.refetch(); }} onConfirm={reason => transition.mutate({ action: "disqualify", reason })} />

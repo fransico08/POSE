@@ -330,7 +330,7 @@ export function UserManagement() {
         description={`Quản lý tài khoản và phân vai trò trong tổ chức ${user.organization.name}.`}
         actions={
           canCreateUsers ? (
-            <Button onClick={openCreateModal}>Thêm người dùng</Button>
+            <Button shape="pill" arrow onClick={openCreateModal}>Thêm người dùng</Button>
           ) : undefined
         }
       />
@@ -433,16 +433,16 @@ export function UserManagement() {
                         <td className="cell-num">{item.teamIds.length}</td>
                         <td className="cell-actions">
                           <div className="admin-actions">
-                            <Button variant="secondary" className="button-sm" onClick={() => setDetailUser(item)}>
+                            <Button variant="secondary" size="sm" onClick={() => setDetailUser(item)}>
                               Chi tiết
                             </Button>
                             {canManageUsers && (
-                              <Button variant="secondary" className="button-sm" onClick={() => openEditModal(item)}>
+                              <Button variant="secondary" size="sm" onClick={() => openEditModal(item)}>
                                 Chỉnh sửa
                               </Button>
                             )}
                             {canManageRoles && !isSelf && (
-                              <Button variant="secondary" className="button-sm" onClick={() => openRoleModal(item)}>
+                              <Button variant="secondary" size="sm" onClick={() => openRoleModal(item)}>
                                 Gán vai trò
                               </Button>
                             )}

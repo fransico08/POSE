@@ -18,7 +18,7 @@
 .offering-result-count { margin: 0 0 var(--space-4); color: var(--pose-text-muted); font-size: var(--font-small); }
 .offering-table-scroll { overflow-x: auto; }
 .offering-table { width: 100%; min-width: var(--measure-list-table-min); border-collapse: collapse; text-align: left; }
-.offering-table th, .offering-table td { padding: var(--space-3); border-bottom: 1px solid var(--pose-border); vertical-align: middle; }
+.offering-table th, .offering-table td { padding: var(--space-3); border-bottom: 1px solid var(--pose-border); vertical-align: middle; font-variant-numeric: tabular-nums; }
 .offering-table thead th { color: var(--pose-text-muted); font-size: var(--font-small); font-weight: 600; white-space: nowrap; }
 .offering-table tbody tr { height: var(--space-12); }
 .offering-table tbody tr:hover { background: var(--pose-canvas); }
@@ -182,7 +182,7 @@
   .offering-pagination > div { width: 100%; }
   .offering-pagination .button { flex: 1; }
   .offering-detail-actions { width: 100%; }
-  .offering-detail-actions .button { flex: 1; }
+  .offering-detail-actions .button { flex: 0 1 auto; max-width: 100%; }
   .task-detail-heading { align-items: stretch; }
   .task-detail-heading-copy { width: 100%; }
   .task-detail-grid > .task-detail-wide { grid-column: 1; }
@@ -196,6 +196,7 @@
   .offering-search-control .button { min-height: var(--space-12); }
   .offering-form-actions { flex-direction: column-reverse; align-items: stretch; }
   .offering-form-actions .button { width: 100%; }
+  .offering-detail-actions .button { white-space: normal; text-align: center; }
   .task-action-dialog { width: calc(100% - var(--space-4)); padding: var(--space-4); }
   .task-action-dialog .dialog-actions { flex-direction: column-reverse; align-items: stretch; }
 }

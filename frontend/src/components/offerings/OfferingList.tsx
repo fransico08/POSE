@@ -10,7 +10,7 @@ import { Alert } from "@/components/ui/Alert";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { StatusPill } from "@/components/ui/StatusPill";
 import { SegmentedTabs } from "@/components/ui/SegmentedTabs";
-import { Button } from "@/components/ui/Button";
+import { Button, ButtonLink } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { canManageOfferings, canReadOfferings, formatOfferingPrice, offeringListUrl, offeringErrorMessage, type Offering, type OfferingCategory, type OfferingFilters, type OfferingPage, type OfferingTeamPage } from "@/lib/offerings";
 
@@ -61,7 +61,7 @@ export function OfferingList() {
   const hasFilters = Boolean(filters.search || filters.kind || filters.categoryId || filters.active || filters.teamId);
 
   return <div className="offering-page">
-    <PageHeader eyebrow="Danh mục bán hàng" title="Sản phẩm & dịch vụ" description={manager ? "Tra cứu và quản lý danh mục trong phạm vi quyền truy cập của bạn." : "Xem sản phẩm, dịch vụ đang được phân công và còn hiệu lực cho bạn."} actions={manager && <Link className="button button-primary offering-add" href="/app/san-pham/them"><PlusIcon aria-hidden="true" />Thêm sản phẩm hoặc dịch vụ</Link>} />
+    <PageHeader eyebrow="Danh mục bán hàng" title="Sản phẩm & dịch vụ" description={manager ? "Tra cứu và quản lý danh mục trong phạm vi quyền truy cập của bạn." : "Xem sản phẩm, dịch vụ đang được phân công và còn hiệu lực cho bạn."} actions={manager && <ButtonLink variant="primary" shape="pill" className="offering-add" leadingIcon={<PlusIcon className="button-icon" aria-hidden="true" />} href="/app/san-pham/them">Thêm sản phẩm hoặc dịch vụ</ButtonLink>} />
 
     <section className="offering-section" aria-label="Tìm kiếm và lọc danh mục">
       <form className="offering-filters" onSubmit={submitSearch}>
@@ -82,7 +82,7 @@ export function OfferingList() {
     {list.isError && <section className="offering-section"><Alert>{offeringErrorMessage(list.error)}</Alert><Button className="offering-retry" variant="secondary" onClick={() => void list.refetch()}><ArrowPathIcon aria-hidden="true" />Thử lại</Button></section>}
     {list.data && list.data.items.length === 0 && <section className="offering-section">{hasFilters
       ? <EmptyState title="Không tìm thấy kết quả">Thử đổi từ khóa hoặc xóa bớt bộ lọc đang áp dụng.</EmptyState>
-      : <EmptyState title="Chưa có sản phẩm hoặc dịch vụ" action={manager ? <Link className="button button-primary" href="/app/san-pham/them">Thêm mục đầu tiên</Link> : undefined}>{manager ? "Thêm mục đầu tiên để bắt đầu xây dựng danh mục bán hàng." : "Danh mục được phân công cho bạn hiện chưa có mục đang hoạt động."}</EmptyState>}</section>}
+      : <EmptyState title="Chưa có sản phẩm hoặc dịch vụ" action={manager ? <ButtonLink variant="primary" shape="pill" arrow href="/app/san-pham/them">Thêm mục đầu tiên</ButtonLink> : undefined}>{manager ? "Thêm mục đầu tiên để bắt đầu xây dựng danh mục bán hàng." : "Danh mục được phân công cho bạn hiện chưa có mục đang hoạt động."}</EmptyState>}</section>}
 
     {list.data && list.data.items.length > 0 && <section className="offering-section offering-results" aria-label="Kết quả danh mục">
       <p className="offering-result-count">{list.data.totalItems} sản phẩm/dịch vụ</p>
@@ -98,7 +98,7 @@ export function OfferingList() {
       <div className="offering-mobile-cards">{list.data.items.map((offering: Offering) => <article className="offering-mobile-card" key={offering.id}>
         <header><div><Link href={`/app/san-pham/${offering.id}`} className="offering-name">{offering.name}</Link><small className="offering-code">{offering.code}</small></div><StatusPill tone={offering.active ? "success" : "accent"}>{offering.active ? "Đang hoạt động" : "Ngừng hoạt động"}</StatusPill></header>
         <dl><div><dt>Loại</dt><dd>{offering.kind === "PRODUCT" ? "Sản phẩm" : "Dịch vụ"}</dd></div><div><dt>Danh mục</dt><dd>{offering.categoryName ?? "Chưa có danh mục"}</dd></div><div><dt>Giá tham khảo</dt><dd>{formatOfferingPrice(offering.referencePrice, offering.currencyCode)}</dd></div><div><dt>Team</dt><dd>{offering.teamName ?? "Chưa gán team"}</dd></div></dl>
-        <footer><Link className="button button-secondary" href={`/app/san-pham/${offering.id}`} aria-label={`Xem chi tiết ${offering.name}`}>Xem chi tiết</Link>{manager && <Link className="button button-secondary" href={`/app/san-pham/${offering.id}/chinh-sua`} aria-label={`Chỉnh sửa ${offering.name}`}>Chỉnh sửa</Link>}</footer>
+        <footer><ButtonLink variant="secondary" href={`/app/san-pham/${offering.id}`} aria-label={`Xem chi tiết ${offering.name}`}>Xem chi tiết</ButtonLink>{manager && <ButtonLink variant="secondary" href={`/app/san-pham/${offering.id}/chinh-sua`} aria-label={`Chỉnh sửa ${offering.name}`}>Chỉnh sửa</ButtonLink>}</footer>
       </article>)}</div>
       <footer className="offering-pagination"><p>Trang {list.data.page + 1} / {Math.max(list.data.totalPages, 1)}</p><div><Button variant="secondary" disabled={list.data.page <= 0 || list.isFetching} onClick={() => setFilters(current => ({ ...current, page: current.page - 1 }))}>Trước</Button><Button variant="secondary" disabled={list.data.page + 1 >= list.data.totalPages || list.isFetching} onClick={() => setFilters(current => ({ ...current, page: current.page + 1 }))}>Sau</Button></div></footer>
     </section>}

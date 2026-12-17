@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kịch bản Video Báo cáo &amp; Demo 30 phút — POSE CRM.AI</title>
+  <style>
+    :root {
+      --bg: #f3f6fb;
+      --surface: #ffffff;
+      --navy: #0b1220;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #e2e8f0;
+      --tai: #2563eb;
+      --tai-bg: #eff6ff;
+      --thang: #15803d;
+      --thang-bg: #f0fdf4;
+      --nhi: #b45309;
+      --nhi-bg: #fffbeb;
+      --radius: 12px;
+      --font-scale: 1;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Be Vietnam Pro", "Segoe UI", system-ui, -apple-system, sans-serif;
+      font-size: calc(16px * var(--font-scale));
+      line-height: 1.65;
+    }
+    body.teleprompter { --font-scale: 1.25; }
+    .hero {
+      background: linear-gradient(135deg, #0b1220 0%, #172554 100%);
+      color: #f8fafc;
+      padding: 28px 24px 24px;
+    }
+    .container { max-width: 1040px; margin: 0 auto; padding: 0 20px; }
+    .hero h1 { margin: 0 0 8px; font-size: 1.75rem; line-height: 1.3; }
+    .hero p { margin: 0; color: #cbd5e1; font-size: 0.95rem; }
+    .pillars {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      margin-top: 18px;
+    }
+    .pillar {
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.14);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 0.9rem;
+    }
+    .pillar strong { display: block; color: #fbbf24; margin-bottom: 4px; }
+
+    .toolbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(255,255,255,0.96);
+      backdrop-filter: blur(6px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 0;
+    }
+    .toolbar-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .btn-group { display: flex; flex-wrap: wrap; gap: 8px; }
+    button {
+      font: inherit;
+      font-size: 0.875rem;
+      font-weight: 600;
+      padding: 7px 13px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+    }
+    button:hover { border-color: #94a3b8; }
+    button[aria-pressed="true"] {
+      background: var(--navy);
+      color: #fff;
+      border-color: var(--navy);
+    }
+    button[data-filter="tai"][aria-pressed="true"] { background: var(--tai); border-color: var(--tai); }
+    button[data-filter="thang"][aria-pressed="true"] { background: var(--thang); border-color: var(--thang); }
+    button[data-filter="nhi"][aria-pressed="true"] { background: var(--nhi); border-color: var(--nhi); }
+
+    main { padding: 24px 0 64px; display: grid; gap: 20px; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px 22px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+    }
+    .card h2 { margin: 0 0 12px; font-size: 1.2rem; }
+    .table-wrap { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    .timeline-table { width: 100%; min-width: 620px; border-collapse: collapse; font-size: 0.92rem; }
+    .timeline-table th, .timeline-table td {
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      vertical-align: top;
+    }
+    .timeline-table th { background: var(--bg); color: var(--muted); font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.03em; }
+    .checklist { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+    .checklist label { display: flex; align-items: flex-start; gap: 10px; cursor: pointer; }
+    .checklist input { margin-top: 5px; width: 16px; height: 16px; flex-shrink: 0; }
+    .checklist input:checked + span { text-decoration: line-through; color: var(--muted); }
+
+    .segment {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 5px solid var(--tai);
+      border-radius: var(--radius);
+      padding: 20px 22px;
+      display: grid;
+      gap: 14px;
+    }
+    .segment[data-speaker="thang"] { border-left-color: var(--thang); }
+    .segment[data-speaker="nhi"] { border-left-color: var(--nhi); }
+    .segment.hidden { display: none; }
+
+    .seg-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+    }
+    .seg-title { margin: 0; font-size: 1.15rem; }
+    .badges { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+    .badge-time { background: #e2e8f0; color: var(--navy); font-variant-numeric: tabular-nums; }
+    .badge-tai { background: var(--tai-bg); color: var(--tai); }
+    .badge-thang { background: var(--thang-bg); color: var(--thang); }
+    .badge-nhi { background: var(--nhi-bg); color: var(--nhi); }
+    .badge-tag { background: #f1f5f9; color: #334155; font-weight: 600; }
+    .badge-slide { background: #ede9fe; color: #5b21b6; font-weight: 700; }
+
+    .screen-box {
+      background: #f8fafc;
+      border: 1px dashed #94a3b8;
+      border-radius: 8px;
+      padding: 12px 14px;
+      font-size: 0.92rem;
+    }
+    .screen-box strong { color: var(--navy); }
+    .screen-box ol, .screen-box ul { margin: 6px 0 0; padding-left: 20px; }
+    .screen-box li { margin-bottom: 4px; }
+
+    .script-box {
+      background: #ffffff;
+      border-left: 3px solid #cbd5e1;
+      padding: 4px 0 4px 16px;
+    }
+    .script-box p { margin: 0 0 10px; }
+    .script-box p:last-child { margin-bottom: 0; }
+    .cue {
+      display: inline-block;
+      background: #fef3c7;
+      color: #92400e;
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 1px 7px;
+      border-radius: 4px;
+      margin-right: 4px;
+    }
+    .handoff {
+      background: #eff6ff;
+      color: #1e3a8a;
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+    .warn-box {
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-radius: 8px;
+      padding: 12px 14px;
+      font-size: 0.92rem;
+    }
+    code {
+      background: #f1f5f9;
+      padding: 1px 5px;
+      border-radius: 4px;
+      font-size: 0.88em;
+    }
+    @media print {
+      .toolbar { display: none; }
+      body { background: #fff; font-size: 12pt; }
+      .segment, .card { break-inside: avoid; box-shadow: none; }
+      .segment.hidden { display: grid !important; }
+    }
+  </style>
+</head>
+<body>
+  <header class="hero">
+    <div class="container">
+      <h1>Kịch bản Video Báo cáo &amp; Demo 30 phút — POSE CRM.AI</h1>
+      <p>Định dạng hội đồng • 3 thành viên: <strong>Huỳnh Minh Tài</strong> (~12p) • <strong>Nguyễn Đức Thắng</strong> (~9p30) • <strong>Văn Phạm Thảo Nhi</strong> (~8p30) • Khớp bộ slide Canva <code>CRM_AI</code> (10 slide) • Mốc khóa W17 (11/12/2026)</p>
+      <div class="pillars">
+        <div class="pillar">
+          <strong>1. Phần mềm làm gì?</strong>
+          CRM đa ngành (6 tổ chức) xử lý bài toán rò rỉ giá trị khách hàng, lõi CRM đầy đủ + phân quyền RBAC 5 vai trò + 5 màn quản trị.
+        </div>
+        <div class="pillar">
+          <strong>2. Có gì nổi bật?</strong>
+          Luồng xuyên suốt từ Hội thoại đa kênh → Workflow tự động → Lead → Customer 360 → Opportunity nhiều dòng → KPI Giá trị &amp; Rò rỉ (E01–E05) + CI/Docker/Deploy Online.
+        </div>
+        <div class="pillar">
+          <strong>3. Áp dụng AI thế nào?</strong>
+          AI có kiểm soát (Human-in-the-loop): AI Gateway che PII, hạn mức USD, lọc đầu ra có trích dẫn nguồn, đánh giá định lượng AI-10 trên 197 mẫu.
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <nav class="toolbar" aria-label="Bộ lọc người nói và chế độ đọc">
+    <div class="container toolbar-inner">
+      <div class="btn-group" role="group" aria-label="Lọc theo thành viên">
+        <button type="button" data-filter="all" aria-pressed="true">Tất cả (30 phút)</button>
+        <button type="button" data-filter="tai" aria-pressed="false">Tài (12 phút)</button>
+        <button type="button" data-filter="thang" aria-pressed="false">Thắng (9p30)</button>
+        <button type="button" data-filter="nhi" aria-pressed="false">Nhi (8p30)</button>
+      </div>
+      <div class="btn-group">
+        <button type="button" id="toggle-teleprompter" aria-pressed="false">Chữ to (Đọc quay)</button>
+        <button type="button" onclick="window.print()">In / Lưu PDF</button>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container">
+    <!-- Checklist chuẩn bị -->
+    <section class="card">
+      <h2>Checklist chuẩn bị 15 phút trước khi bấm quay (OBS 1920×1080, 30fps)</h2>
+      <ul class="checklist">
+        <li><label><input type="checkbox" /><span>Bật môi trường demo cục bộ có đủ 300 hội thoại &amp; gợi ý Claude thật đã lưu sẵn: <code>powershell -File .\scripts\dev.ps1 -Database pose_dev_w13_demo -NoBrowser</code> (chờ sẵn sàng ở <code>http://localhost:3000</code>).</span></label></li>
+        <li><label><input type="checkbox" /><span>Mở sẵn <strong>2 cửa sổ trình duyệt riêng</strong> (profile 1 đăng nhập sẵn <code>EDU / edu.admin@example.com</code> hoặc <code>edu.mgr@example.com</code>; profile 2 đăng nhập sẵn <code>EDU / edu.s01@example.com</code> hoặc <code>edu.care@example.com</code>) — <strong>không gõ hay để lộ mật khẩu trên màn hình quay</strong>.</span></label></li>
+        <li><label><input type="checkbox" /><span>Đánh thức trước bản online 2 phút bằng cách mở tab <code>https://pose-crm-backend.onrender.com/api/v1/auth/me</code> (thấy JSON 401), rồi mở sẵn tab <code>https://pose-crm.vercel.app</code> để trình diễn ở Clip 5.</span></label></li>
+        <li><label><input type="checkbox" /><span>Mở sẵn 1 hồ sơ Customer 360 có gợi ý Copilot Claude (ví dụ <em>Hoàng Ngọc Trâm</em> / <em>Phạm Anh Thư</em>) và 1 hội thoại có sẵn tin nhắn Telegram &amp; Zalo mô phỏng để không mất thời gian tìm lúc quay.</span></label></li>
+        <li><label><input type="checkbox" /><span><strong>Mẹo quay nhàn:</strong> Quay rời <strong>6 clip ngắn (3–6 phút/clip)</strong> theo đúng bảng dưới, sau đó ghép liền bằng CapCut/OBS. Cắt bỏ 2 giây loading nếu có.</span></label></li>
+      </ul>
+    </section>
+
+    <!-- Bảng phân bổ 30 phút -->
+    <section class="card">
+      <h2>Bảng phân bổ thời lượng 30 phút (6 clip • Khớp 10/10 slide Canva <code>CRM_AI</code>)</h2>
+      <div class="table-wrap">
+      <table class="timeline-table">
+        <thead>
+          <tr>
+            <th>Clip</th>
+            <th>Mốc giờ</th>
+            <th>Thời lượng</th>
+            <th>Người nói</th>
+            <th>Slide Canva</th>
+            <th>Nội dung chính</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Clip 1</strong></td>
+            <td>00:00 – 05:00</td>
+            <td>5p00</td>
+            <td><span class="badge badge-tai">Tài</span></td>
+            <td><span class="badge badge-slide">Slide 1–4</span></td>
+            <td>Mở đầu, bài toán rò rỉ giá trị (6/10, 2 ngày, 8 hồ sơ), tổng quan CRM Core, bàn giao &amp; 21-KPI dashboard</td>
+          </tr>
+          <tr>
+            <td><strong>Clip 2</strong></td>
+            <td>05:00 – 07:30</td>
+            <td>2p30</td>
+            <td><span class="badge badge-nhi">Nhi</span></td>
+            <td><span class="badge badge-slide">Slide 5</span></td>
+            <td>Phân quyền 5 vai trò &amp; phạm vi dữ liệu backend + Thiết kế dữ liệu đa ngành (6 tổ chức, 46 bảng V1–V18, 300 hội thoại AI-05)</td>
+          </tr>
+          <tr>
+            <td><strong>Clip 3</strong></td>
+            <td>07:30 – 10:00</td>
+            <td>2p30</td>
+            <td><span class="badge badge-thang">Thắng</span></td>
+            <td><span class="badge badge-slide">Slide 6–8</span></td>
+            <td>Kiến trúc 6 tầng (ACID / Decoupled / Pluggable), Kênh thật &amp; Outbox, AI có kiểm soát 5 bước &amp; lộ trình 7 bước demo</td>
+          </tr>
+          <tr>
+            <td><strong>Clip 4</strong></td>
+            <td>10:00 – 21:00</td>
+            <td>11p00</td>
+            <td>
+              <span class="badge badge-tai">Tài (4p)</span>
+              <span class="badge badge-thang">Thắng (4p)</span>
+              <span class="badge badge-nhi">Nhi (3p)</span>
+            </td>
+            <td><span class="badge badge-tag">Live Demo</span></td>
+            <td><strong>DEMO TRỰC TIẾP 7 BƯỚC:</strong> Tổng quan &amp; 5 màn quản trị → Capture (Hội thoại, Workflow, Lead, Cơ hội) → Assist &amp; Monitor (Tín hiệu, KPI E01–E05) → Handover (Copilot 360, Đổi phụ trách, Quản trị AI)</td>
+          </tr>
+          <tr>
+            <td><strong>Clip 5</strong></td>
+            <td>21:00 – 27:00</td>
+            <td>6p00</td>
+            <td>
+              <span class="badge badge-nhi">Nhi (3p)</span>
+              <span class="badge badge-thang">Thắng (3p)</span>
+            </td>
+            <td><span class="badge badge-slide">Slide 8</span></td>
+            <td>Kết quả đo trên Slide 8: Đánh giá AI-10 (84,3% Sentiment / 69,5% Intent / $0.0154/100 tin, DEC-39) &amp; Kiểm thử W17 (472 H2 + PG Verified, 460 Vitest, 50+1 E2E, <code>-Scale</code>)</td>
+          </tr>
+          <tr>
+            <td><strong>Clip 6</strong></td>
+            <td>27:00 – 30:00</td>
+            <td>3p00</td>
+            <td><span class="badge badge-tai">Tài</span></td>
+            <td><span class="badge badge-slide">Slide 9–10</span></td>
+            <td>Deploy Online thật (<code>pose-crm.vercel.app</code>) + CI/Docker, Kết luận (Delivered / Limits / Thesis next — KLTN) &amp; Q&amp;A</td>
+          </tr>
+        </tbody>
+      </table>
+      </div>
+    </section>
+
+    <!-- CLIP 1 -->
+    <article class="segment" data-speaker="tai">
+      <div class="seg-head">
+        <h3 class="seg-title">CLIP 1 — Mở đầu, Bài toán Rò rỉ giá trị &amp; Tổng quan CRM Core</h3>
+        <div class="badges">
+          <span class="badge badge-time">00:00 – 05:00 (5p00)</span>
+          <span class="badge badge-tai">Huỳnh Minh Tài</span>
+          <span class="badge badge-slide">Slide 1 → 4 / 10</span>
+          <span class="badge badge-tag">Làm gì? • Nổi bật?</span>
+        </div>
+      </div>
+      <div class="screen-box">
+        <strong>Màn hình trình chiếu (Canva <code>CRM_AI</code> — bấm tiến đều từ Slide 1 → Slide 4):</strong>
+        <ol>
+          <li><strong>Slide 1/10 (Title):</strong> <em>DEVELOPING A CUSTOMER RELATIONSHIP MANAGEMENT (CRM) SYSTEM FOR BUSINESS — POSE CRM.AI — Turning every conversation into a governed customer data asset</em> (GVHD: PhD. Nguyen Duc Khoan; 3 thành viên).</li>
+          <li><strong>Slide 2/10 (Table of contents):</strong> 5 phần — <code>01 Introduction</code> · <code>02 System overview</code> · <code>03 Architecture</code> · <code>04 Demo &amp; AI</code> · <code>05 Conclusion</code>.</li>
+          <li><strong>Slide 3/10 (01 · INTRODUCTION — Where customer value is lost):</strong> Dẫn trực tiếp 3 con số trên slide (dữ liệu demo Giáo dục 09/2026): <code>6/10 leads received a reply</code> · <code>2 days average response delay</code> · <code>8 profiles without interactions</code>.</li>
+          <li><strong>Slide 4/10 (02 · SYSTEM OVERVIEW · CRM CORE — One workspace for customer operations):</strong> Chỉ 3 khối chính — <em>Core CRM workflow</em>, <em>Controlled customer handover</em>, <em>21-KPI dashboard (16 core KPIs + 5 value and AI metrics E01–E05)</em> + ảnh chụp Dashboard &amp; footer <em>Multi-industry offerings · time-bound sales scopes</em>.</li>
+        </ol>
+      </div>
+      <div class="script-box">
+        <p><span class="cue">00:00 Slide 1–2</span> Kính chào thầy Khoan và hội đồng. Em là Huỳnh Minh Tài, cùng hai bạn Văn Phạm Thảo Nhi và Nguyễn Đức Thắng xin trình bày Tiểu luận chuyên ngành: <strong>POSE CRM.AI</strong> — với định hướng <em>biến mọi hội thoại khách hàng thành tài sản dữ liệu được quản trị chặt chẽ</em>. Bài trình bày gồm 5 phần từ bài toán, tổng quan hệ thống, kiến trúc 6 tầng, demo trực tiếp tích hợp AI có kiểm soát cho tới kết quả kiểm chứng và định hướng khóa luận.</p>
+        <p><span class="cue">01:00 Slide 3 — Bài toán</span> Trong thực tế vận hành doanh nghiệp SME, điểm nghẽn không nằm ở việc thiếu nơi lưu danh bạ mà là <strong>rò rỉ giá trị khách hàng</strong>: khách nhắn tin nhưng bị bỏ sót follow-up, bàn giao nhân sự bị mất ngữ cảnh, và quản lý không rõ đâu là ưu tiên lớn nhất. Ngay trên bộ dữ liệu mẫu ngành Giáo dục (09/2026) mà nhóm phân tích ở Slide 3, chỉ <strong>6 trên 10 Lead nhận được phản hồi</strong>, độ trễ phản hồi trung bình lên tới <strong>2 ngày</strong>, và có tới <strong>8 hồ sơ chưa ghi nhận bất kỳ tương tác nào</strong>.</p>
+        <p><span class="cue">02:45 Slide 4 — Tổng quan CRM Core</span> Để giải bài toán này, POSE CRM.AI hợp nhất toàn bộ vận hành vào một không gian làm việc duy nhất cho <strong>6 mô hình ngành khác nhau</strong> (Giáo dục, Bất động sản, Công nghệ, Bán lẻ, Logistics và Phòng khám) với cơ chế phân công sản phẩm theo phạm vi thời gian. Hệ thống cung cấp đầy đủ lõi CRM từ Lead, Khách hàng, Cơ hội bán hàng nhiều dòng, Tương tác đến Nhiệm vụ; cơ chế <strong>bàn giao khách hàng có kiểm soát</strong> (đổi người phụ trách kèm hồ sơ bàn giao AI có trích dẫn nguồn); và bảng điều khiển gồm <strong>21 chỉ số KPI</strong> (16 KPI vận hành lõi cộng thêm 5 chỉ số đo giá trị và rò rỉ <strong>E01–E05</strong>).</p>
+      </div>
+      <div class="handoff">Chuyển lời: "Tiếp theo, bạn Thảo Nhi sẽ trình bày về cơ chế phân quyền theo vai trò ở Slide 5 và thiết kế dữ liệu đa ngành của hệ thống."</div>
+    </article>
+
+    <!-- CLIP 2 -->
+    <article class="segment" data-speaker="nhi">
+      <div class="seg-head">
+        <h3 class="seg-title">CLIP 2 — Phân quyền 5 vai trò &amp; Thiết kế Dữ liệu đa ngành (AI-05)</h3>
+        <div class="badges">
+          <span class="badge badge-time">05:00 – 07:30 (2p30)</span>
+          <span class="badge badge-nhi">Văn Phạm Thảo Nhi</span>
+          <span class="badge badge-slide">Slide 5 / 10</span>
+          <span class="badge badge-tag">Làm gì? • Nổi bật?</span>
+        </div>
+      </div>
+      <div class="screen-box">
+        <strong>Màn hình trình chiếu (Canva <code>CRM_AI</code> — Slide 5/10):</strong>
+        <ol>
+          <li><strong>Slide 5/10 (02 · SYSTEM OVERVIEW · OPERATIONAL ROLES — Role-based access and data scope):</strong>
+            <ul>
+              <li>3 vai trò vận hành: <strong>Sales</strong> (tạo/gắn Lead, chuyển đổi, quản lý sản phẩm được giao), <strong>Customer Care</strong> (hỗ trợ khách được giao bằng Copilot; ghi chú bán hàng nhạy cảm bị ẩn), <strong>Data Staff</strong> (kiểm tra KPI &amp; metadata; không xem nội dung tin nhắn và không dùng AI nội dung).</li>
+              <li>2 vai trò quản trị ở chân slide: <strong>Admin</strong> (tổ chức, truy cập &amp; cấu hình AI) và <strong>Manager</strong> (đội nhóm, phân công &amp; báo cáo).</li>
+              <li>Nhấn mạnh câu chốt trên slide: <em>"Permissions are enforced at the backend, not just hidden in the UI."</em></li>
+            </ul>
+          </li>
+          <li>Lồng ghép thuyết minh quy mô dữ liệu: <strong>46 bảng</strong> (Flyway V1–V18), 6 tổ chức, 36 tài khoản demo, bộ hội thoại tiếng Việt <strong>AI-05</strong> (6 kênh, 300 hội thoại, 1.927 tin nhắn, 197 mẫu test chuẩn 7 ý định / 3 cảm xúc).</li>
+        </ol>
+      </div>
+      <div class="script-box">
+        <p><span class="cue">05:00 Slide 5 — 5 vai trò &amp; phạm vi</span> Em là Thảo Nhi, phụ trách khối Dữ liệu và Đánh giá AI. Trên Slide 5 là mô hình phân quyền 5 vai trò gắn chặt với phạm vi dữ liệu của POSE CRM.AI. Ở tuyến vận hành, <strong>Sales</strong> tạo hoặc gắn Lead, chuyển đổi thành Khách hàng và quản lý đúng sản phẩm được phân công; <strong>Customer Care</strong> chăm sóc khách hàng được giao cùng trợ lý Copilot nhưng hoàn toàn không thấy các ghi chú nội bộ riêng của bộ phận kinh doanh; còn <strong>Data Staff</strong> chỉ kiểm tra KPI và metadata, không được đọc nội dung tin nhắn cũng như không gọi AI nội dung. Phía trên là <strong>Manager</strong> phụ trách đội ngũ, phân công, báo cáo và <strong>Admin</strong> quản trị tổ chức, quyền truy cập cùng cấu hình AI. Điểm cốt lõi là <strong>mọi quyền đều được cưỡng chế trực tiếp tại backend</strong> chứ không chỉ ẩn nút trên giao diện.</p>
+        <p><span class="cue">06:15 Dữ liệu đa ngành &amp; AI-05</span> Để vận hành mô hình này an toàn cho nhiều doanh nghiệp, nhóm thiết kế lược đồ <strong>46 bảng</strong> qua 18 migration Flyway (V1 đến V18) tách bạch hoàn toàn theo <code>organization_id</code>. Toàn bộ dữ liệu demo đều là dữ liệu tổng hợp sạch cho 6 tổ chức với 36 tài khoản mẫu. Riêng cho phần hội thoại và đánh giá AI, nhóm xây dựng bộ dữ liệu tiếng Việt đa ngành <strong>AI-05</strong> gồm <strong>6 kênh, 300 hội thoại và 1.927 tin nhắn</strong>, trong đó tách riêng <strong>197 tin nhắn <code>INBOUND</code></strong> gắn nhãn chuẩn <strong>7 ý định và 3 cảm xúc</strong> để đo lường chất lượng AI một cách khách quan.</p>
+      </div>
+      <div class="handoff">Chuyển lời: "Sau đây bạn Đức Thắng sẽ trình bày kiến trúc 6 tầng ở Slide 6, quy trình AI có kiểm soát ở Slide 7 và giới thiệu lộ trình demo."</div>
+    </article>
+
+    <!-- CLIP 3 -->
+    <article class="segment" data-speaker="thang">
+      <div class="seg-head">
+        <h3 class="seg-title">CLIP 3 — Kiến trúc 6 tầng, AI có kiểm soát 5 bước &amp; Lộ trình Demo</h3>
+        <div class="badges">
+          <span class="badge badge-time">07:30 – 10:00 (2p30)</span>
+          <span class="badge badge-thang">Nguyễn Đức Thắng</span>
+          <span class="badge badge-slide">Slide 6 → 8 / 10</span>
+          <span class="badge badge-tag">Nổi bật? • AI thế nào?</span>
+        </div>
+      </div>
+      <div class="screen-box">
+        <strong>Màn hình trình chiếu (Canva <code>CRM_AI</code> — bấm tiến từ Slide 6 → 7 → nửa trên Slide 8):</strong>
+        <ol>
+          <li><strong>Slide 6/10 (03 · ARCHITECTURE — Six layers, one modular backend):</strong> Đi lần lượt 6 tầng từ dưới lên: <code>1 Inbound</code> (Telegram · Messenger dev · Zalo simulated) → <code>2 CRM core</code> (Spring Boot 3.5 · Java 21 · PostgreSQL) → <code>3 Event backbone</code> (workflow-core · Outbox · Idempotency · Retry) → <code>4 Intelligence</code> (Claude Haiku &amp; Sonnet · Signals · Copilot) → <code>5 Governance</code> (AI Gateway · PII redactor · Audit log) → <code>6 Experience</code> (Next.js 16 · React 19 · BFF cookie). Chỉ 3 trụ cột: <strong>ACID</strong> · <strong>Decoupled</strong> · <strong>Pluggable</strong>.</li>
+          <li><strong>Slide 7/10 (04 · DEMO &amp; AI · GOVERNED AI — Governed AI: from request to human review):</strong> Chỉ 5 bước kiểm soát: <code>1 RBAC + scope</code> → <code>2 PII masking</code> → <code>3 LLM call</code> → <code>4 Validate output</code> → <code>5 Human review</code>; 4 năng lực AI (Signal extraction, Customer 360 summary, Handover brief, Reply draft) và hàng rào chân slide (<em>AI off by default · organization budget limits · invocation audit logs · no autonomous actions</em>).</li>
+          <li><strong>Slide 8/10 (nửa trên — Live demo flow):</strong> Điểm nhanh 7 bước demo: <code>1–2 Capture</code> → <code>3–4 Assist</code> → <code>5–6 Handover</code> → <code>7 Monitor</code> rồi chuyển màn hình sang ứng dụng thật!</li>
+        </ol>
+      </div>
+      <div class="script-box">
+        <p><span class="cue">07:30 Slide 6 — Kiến trúc 6 tầng</span> Em là Đức Thắng, phụ trách tích hợp kênh và đảm bảo chất lượng. Trên Slide 6 là kiến trúc modular monolith <strong>6 tầng</strong> của hệ thống. Tầng 1 <strong>Inbound</strong> nối hai chiều thật với Telegram Bot API, Facebook Messenger (chế độ phát triển) và kênh Zalo mô phỏng. Tầng 2 <strong>CRM core</strong> dùng Spring Boot 3.5, Java 21 và PostgreSQL 18. Tầng 3 <strong>Event backbone</strong> tách module <code>workflow-core</code> chạy mẫu Outbox chống trùng lặp và thử lại an toàn, tự động tạo nhiệm vụ phản hồi khi có sự kiện mới. Tầng 4 là lớp <strong>Intelligence</strong> (Claude Haiku và Sonnet), bao bọc bởi Tầng 5 <strong>Governance</strong> (AI Gateway, che PII và Audit log), và Tầng 6 <strong>Experience</strong> dùng Next.js 16, React 19 với BFF cookie HttpOnly. Kiến trúc đảm bảo 3 nguyên tắc: <strong>ACID</strong> (chuyển đổi Lead trong một giao dịch), <strong>Decoupled</strong> (tách riêng module workflow và đánh giá AI) và <strong>Pluggable</strong> (dễ thay adapter kênh hoặc nhà cung cấp AI).</p>
+        <p><span class="cue">08:45 Slide 7 — AI có kiểm soát</span> Sang Slide 7, mọi yêu cầu AI đều phải đi qua đúng <strong>5 bước bắt buộc</strong>: kiểm tra RBAC và phạm vi dữ liệu → che thông tin định danh PII → gọi mô hình LLM → kiểm chứng JSON đầu ra và loại bỏ ý không có nguồn → và cuối cùng là <strong>con người duyệt</strong>. Hệ thống phục vụ 4 năng lực thực dụng: trích xuất tín hiệu (7 ý định, 3 cảm xúc kèm bằng chứng), tóm tắt Hồ sơ 360, soạn hồ sơ bàn giao và gợi ý bản nháp trả lời để nhân viên chỉnh và tự bấm gửi. Mặc định AI luôn tắt, có hạn mức chi phí theo tổ chức, ghi đầy đủ nhật ký gọi và <strong>tuyệt đối không có hành động tự trị</strong>.</p>
+        <p><span class="cue">09:40 Slide 8 — Vào Demo</span> Bây giờ nhóm xin chuyển sang phần quan trọng nhất: Demo trực tiếp theo đúng 7 bước trên Slide 8 — từ Thu nhận hội thoại, Hỗ trợ AI, Bàn giao cho đến Theo dõi KPI — bắt đầu từ bạn Tài.</p>
+      </div>
+      <div class="handoff">Chuyển lời: "Mời bạn Tài mở giao diện thực tế để bắt đầu phần Demo trực tiếp."</div>
+    </article>
+
+    <!-- CLIP 4A: DEMO TÀI (QUẢN TRỊ + TỔNG QUAN) -->
+    <article class="segment" data-speaker="tai">
+      <div class="seg-head">
+        <h3 class="seg-title">CLIP 4A — DEMO: Tổng quan, Phân quyền RBAC &amp; 5 màn Quản trị</h3>
+        <div class="badges">
+          <span class="badge badge-time">10:00 – 12:00 (2p00)</span>
+          <span class="badge badge-tai">Huỳnh Minh Tài</span>
+          <span class="badge badge-tag">Demo trực tiếp</span>
+        </div>
+      </div>
+      <div class="screen-box">
+        <strong>Thao tác trên trình duyệt (<code>http://localhost:3000</code>, DB <code>pose_dev_w13_demo</code>):</strong>
+        <ol>
+          <li>Mở cửa sổ 1 (đã đăng nhập <code>EDU / edu.admin@example.com</code>) tại <strong>Tổng quan</strong> (<code>/app</code>): chỉ vào banner tổ chức <code>POSE Academy (EDU)</code>, bộ chọn kỳ 30 ngày, 4 thẻ KPI hiện tại (nổi bật thẻ E02 <code>21.297.820.000 VND</code>), thẻ ngang E04 theo kênh, bấm thử thanh lọc hiển thị UI-04 (<code>Chỉ số KPI</code> → <code>Tất cả</code>).</li>
+          <li>Lướt nhanh 3 màn quản trị tiêu biểu trên sidebar:
+            <ul>
+              <li><strong>Người dùng</strong> (<code>/app/nguoi-dung</code>): chỉ danh sách 6 tài khoản, nút <em>Chi tiết / Chỉnh sửa / Gán vai trò</em> (có hộp thoại xác nhận).</li>
+              <li><strong>Vai trò &amp; quyền</strong> (<code>/app/vai-tro</code>): chỉ vai trò <code>System Admin</code> bị khóa tự sửa, bấm sang <code>Sales Staff</code> thấy ma trận quyền theo nhóm.</li>
+              <li><strong>Kênh hội thoại</strong> (<code>/app/kenh</code>): chỉ <code>Telegram EDU demo</code> và <code>Zalo EDU AI-05 demo</code>, nhấn mạnh cột khóa kết nối luôn che thành <code>•••••••• (ENV)</code>.</li>
+            </ul>
+          </li>
+          <li>Chuyển nhanh sang cửa sổ 2 (đăng nhập <code>edu.care@example.com</code> hoặc <code>edu.data@example.com</code>) chỉ sidebar tự thu gọn theo quyền, không thấy nhóm Quản trị người dùng/kênh.</li>
+        </ol>
+      </div>
+      <div class="script-box">
+        <p><span class="cue">10:00 Tổng quan</span> Đây là không gian làm việc thực tế của tổ chức <strong>POSE Academy (EDU)</strong> khi đăng nhập bằng tài khoản Quản trị viên. Ngay tại trang Tổng quan, quản lý nắm ngay 4 chỉ số rò rỉ hiện tại — nổi bật là giá trị cơ hội chưa chăm sóc — cùng thời gian phản hồi đầu tiên tách riêng theo từng kênh Telegram và Zalo mô phỏng. Người dùng có thể dùng thanh bộ lọc phía trên để chỉ hiển thị đúng nhóm thông tin muốn tập trung mà không bị rối mắt.</p>
+        <p><span class="cue">10:50 Quản trị &amp; RBAC</span> Ở nhóm Quản trị, hệ thống có đủ 5 màn hình: Người dùng, Vai trò &amp; quyền, Nhật ký hệ thống, Kênh hội thoại và Quản trị AI. Như thầy thấy trên màn Vai trò &amp; quyền, tài khoản đang giữ vai trò nào sẽ bị chặn tự sửa quyền của chính mình để tránh tự leo thang đặc quyền. Tại màn Kênh hội thoại, toàn bộ token kết nối chỉ lưu tên biến môi trường trên máy chủ và luôn bị che trên giao diện. Khi chuyển sang tài khoản Nhân viên chăm sóc ở cửa sổ bên cạnh, thanh menu lập tức thu gọn đúng theo bộ <code>permissions</code> mà API <code>/auth/me</code> trả về.</p>
+      </div>
+      <div class="handoff">Chuyển lời: "Tiếp theo bạn Thắng sẽ demo luồng nghiệp vụ xuyên suốt từ Hộp thư đa kênh đến Lead, Khách hàng và Cơ hội."</div>
+    </article>
+
+    <!-- CLIP 4B: DEMO THẮNG (HỘP THƯ + LÕI CRM) -->
+    <article class="segment" data-speaker="thang">
+      <div class="seg-head">
+        <h3 class="seg-title">CLIP 4B — DEMO: Hộp thư đa kênh, Workflow &amp; Luồng lõi CRM</h3>
+        <div class="badges">
+          <span class="badge badge-time">12:00 – 16:00 (4p00)</span>
+          <span class="badge badge-thang">Nguyễn Đức Thắng</span>
+          <span class="badge badge-tag">Demo trực tiếp • Nổi bật?</span>
+        </div>
+      </div>
+      <div class="screen-box">
+        <strong>Thao tác trên trình duyệt (tài khoản Manager <code>edu.mgr@example.com</code>):</strong>
+        <ol>
+          <li>Mở <strong>Hội thoại</strong> (<code>/app/hoi-thoai</code>): chỉ bộ lọc Trạng thái + lọc <code>Hồ sơ trên trang này</code> (Chưa gắn / Đã gắn), bấm chọn 1 hội thoại <strong>Telegram EDU demo</strong> và 1 hội thoại <strong>Zalo EDU AI-05 demo</strong> — chỉ rõ luồng tin nhắn 2 màu (khách trắng, nhân viên xanh nhạt), khung <em>Hồ sơ liên quan</em> bên phải.</li>
+          <li>Ngay dưới luồng tin nhắn, bấm <strong>Soạn bản nháp</strong> trong khung <strong>AI Copilot</strong>: chỉ nhãn cảnh báo <code>Do AI tạo — cần kiểm tra trước khi dùng</code>, chip <code>Nguồn: Tin nhắn</code> và 3 nút <strong>Dùng bản nháp / Sửa / Từ chối</strong> → bấm <em>Dùng bản nháp</em> cho chữ đổ vào ô <em>Trả lời</em>, chỉnh nhẹ 1–2 chữ rồi nhân viên <strong>tự bấm Gửi</strong>.</li>
+          <li>Mở <strong>Nhiệm vụ</strong> (<code>/app/nhiem-vu</code>): mở 1 Task <em>"Phản hồi đầu tiên"</em> có người tạo là <code>Hệ thống</code> (chứng minh Workflow Outbox tự tạo).</li>
+          <li>Mở <strong>Lead</strong> (<code>/app/lead</code>) → mở 1 Lead <code>Đủ điều kiện</code> (ví dụ <em>Đinh Bảo Trân</em>) → chỉ nút <strong>Chuyển thành khách hàng</strong> (giải thích tính nguyên tử: chuyển cả hội thoại &amp; tín hiệu sang Customer).</li>
+          <li>Mở <strong>Cơ hội bán hàng</strong> (<code>/app/co-hoi</code>) → mở 1 Cơ hội nhiều dòng sản phẩm, chỉ bảng dòng Offering + chiết khấu + tổng giá trị.</li>
+        </ol>
+      </div>
+      <div class="script-box">
+        <p><span class="cue">12:00 Hộp thư đa kênh</span> Tại màn hình <strong>Hội thoại</strong>, nhân viên xử lý tập trung cả tin nhắn Telegram thật và Zalo mô phỏng trên một giao diện 3 cột cuộn độc lập. Phía bên trái có bộ lọc trạng thái và lọc nhanh các hội thoại chưa gắn hồ sơ. Khác với các hệ thống tự tạo Lead tràn lan gây rác dữ liệu, POSE cho nhân viên chủ động bấm <em>Tạo Lead từ hội thoại</em> hoặc gắn vào hồ sơ sẵn có ngay trên cột phải.</p>
+        <p><span class="cue">12:50 AI Copilot trong Hộp thư (Soạn bản nháp)</span> Ngay bên dưới luồng tin nhắn là khung <strong>AI Copilot</strong> hỗ trợ soạn câu trả lời nhanh. Khi bấm <em>Soạn bản nháp</em>, backend sẽ gom ngữ cảnh đúng theo phạm vi quyền của nhân viên, tự động <strong>che dữ liệu định danh (PII)</strong> như số điện thoại hay email trước khi gọi mô hình, rồi trả về gợi ý kèm nhãn <em>"Do AI tạo — cần kiểm tra trước khi dùng"</em> và chip <strong>Nguồn: Tin nhắn</strong> để đối chiếu. Đúng nguyên tắc <strong>Human-in-the-loop</strong>, AI <strong>tuyệt đối không tự gửi tin nhắn ra khách hàng</strong>: nhân viên phải chọn <em>Dùng bản nháp</em>, <em>Sửa</em> hoặc <em>Từ chối</em>; khi bấm <em>Dùng bản nháp</em>, nội dung chỉ đổ xuống ô <em>Trả lời</em> để nhân viên rà lại, chỉnh theo ngữ cảnh rồi tự bấm <strong>Gửi</strong>.</p>
+        <p><span class="cue">13:30 Workflow &amp; Lõi CRM</span> Ngay khi hội thoại mới phát sinh hoặc Lead được đánh dấu <em>Đủ điều kiện</em>, Workflow nền tự động tạo Nhiệm vụ <em>Phản hồi đầu tiên</em> ghi nhận người tạo là <strong>Hệ thống</strong>, kèm nhật ký kiểm toán đầy đủ. Khi Sales bấm <strong>Chuyển thành Khách hàng</strong>, backend thực thi trong một transaction nguyên tử: tạo bản ghi Customer, khóa Lead ở trạng thái <em>Đã chuyển đổi</em>, đồng thời di chuyển liên kết hội thoại và tín hiệu sang Customer mới để không đứt mạch chăm sóc. Từ đó nhân viên tạo Cơ hội bán hàng gồm nhiều dòng sản phẩm, tính tổng giá trị tự động và theo dõi toàn bộ vòng đời.</p>
+      </div>
+      <div class="handoff">Chuyển lời: "Bây giờ bạn Nhi sẽ demo tính năng Tín hiệu khách hàng và nhóm KPI Giá trị &amp; Rò rỉ."</div>
+    </article>
+
+    <!-- CLIP 4C: DEMO NHI (TÍN HIỆU + KPI NHÓM E) -->
+    <article class="segment" data-speaker="nhi">
+      <div class="seg-head">
+        <h3 class="seg-title">CLIP 4C — DEMO: Tín hiệu khách hàng &amp; Báo cáo Giá trị – Rò rỉ (E01–E05)</h3>
+        <div class="badges">
+          <span class="badge badge-time">16:00 – 19:00 (3p00)</span>
+          <span class="badge badge-nhi">Văn Phạm Thảo Nhi</span>
+          <span class="badge badge-tag">Demo trực tiếp • AI thế nào?</span>
+        </div>
+      </div>
+      <div class="screen-box">
+        <strong>Thao tác trên trình duyệt (Manager <code>edu.mgr@example.com</code>):</strong>
+        <ol>
+          <li>Trên cột phải <strong>Hội thoại</strong> (hoặc trang chi tiết Lead có sẵn tín hiệu): chỉ khối <strong>Tín hiệu khách hàng</strong> — đọc rõ Ý định (<em>Hỏi thông tin / Hỏi giá</em>), Cảm xúc, độ tin cậy %, câu trích dẫn nguyên văn từ tin nhắn khách hàng và 3 nút duyệt <strong>Chấp nhận / Sửa / Từ chối</strong> (bấm <em>Chấp nhận</em> 1 tín hiệu chờ duyệt nếu có).</li>
+          <li>Mở <strong>Báo cáo</strong> (<code>/app/bao-cao</code>): bấm tab <strong>Giá trị và rò rỉ</strong> → chỉ rõ thẻ số liệu lớn <code>E01 Lead quá hạn phản hồi</code>, <code>E02 Giá trị cơ hội chưa chăm sóc</code>, bảng <code>E04 Thời gian phản hồi tin nhắn đầu tiên</code> tách theo kênh Telegram và Zalo mô phỏng.</li>
+          <li>Quay nhẹ lại khối <strong>Việc hôm nay</strong> trên <code>/app</code>: bấm vào 1 nhiệm vụ quá hạn để nhảy thẳng tới chi tiết xử lý.</li>
+        </ol>
+      </div>
+      <div class="script-box">
+        <p><span class="cue">16:00 Tín hiệu khách hàng</span> Trong khối <strong>Tín hiệu khách hàng</strong> ngay cạnh hội thoại, AI phân tích tin nhắn của khách để trích xuất ý định như <em>Hỏi giá, Hỏi thông tin, Khiếu nại</em> và cảm xúc, luôn đi kèm <strong>câu trích dẫn bằng chứng nguyên văn</strong> và độ tin cậy. Mọi tín hiệu AI đề xuất đều ở trạng thái chờ duyệt để quản lý hoặc nhân viên bấm <em>Chấp nhận, Sửa hoặc Từ chối</em> — tránh tuyệt đối việc AI tự gán nhãn sai làm lệch báo cáo.</p>
+        <p><span class="cue">17:30 Báo cáo Giá trị &amp; Rò rỉ</span> Sang trang <strong>Báo cáo</strong>, nhóm thiết kế riêng nhóm chỉ số <strong>Giá trị và rò rỉ (E01 đến E05)</strong> bám sát bài toán đề tài: đo số Lead quá hạn phản hồi (E01), tổng giá trị tiền của các cơ hội đang bị bỏ quên (E02), khách hàng sau bàn giao chưa được liên hệ lại (E03), thời gian phản hồi tin nhắn đầu tiên theo từng kênh (E04) và tỷ lệ chấp nhận gợi ý AI (E05). Toàn bộ số liệu đều lọc theo đúng phạm vi quyền của người đang xem.</p>
+      </div>
+      <div class="handoff">Chuyển lời: "Phần demo tiếp theo, bạn Tài sẽ trình diễn điểm nhấn AI Copilot trên Hồ sơ 360, Bàn giao khách hàng và màn Quản trị AI."</div>
+    </article>
+
+    <!-- CLIP 4D: DEMO TÀI (COPILOT + BÀN GIAO + QUẢN TRỊ AI) -->
+    <article class="segment" data-speaker="tai">
+      <div class="seg-head">
+        <h3 class="seg-title">CLIP 4D — DEMO: AI Copilot có trích dẫn nguồn, Bàn giao &amp; Quản trị AI</h3>
+        <div class="badges">
+          <span class="badge badge-time">19:00 – 21:00 (2p00)</span>
+          <span class="badge badge-tai">Huỳnh Minh Tài</span>
+          <span class="badge badge-tag">Demo trực tiếp • AI thế nào?</span>
+        </div>
+      </div>
+      <div class="screen-box">
+        <strong>Thao tác trên trình duyệt:</strong>
+        <ol>
+          <li>Mở <strong>Hồ sơ khách hàng 360</strong> của khách có sẵn gợi ý Claude thật (ví dụ <em>Hoàng Ngọc Trâm</em> / <em>Phạm Anh Thư</em>): chỉ thanh lọc vùng hiển thị (<code>Tổng quan &amp; AI</code> / <code>Kinh doanh</code> / <code>Chăm sóc &amp; Tín hiệu</code>).</li>
+          <li>Tại khối <strong>AI Copilot</strong> (có nhãn <code>Do AI tạo — cần kiểm tra trước khi dùng</code>):
+            <ul>
+              <li>Chỉ thanh lọc mục theo heading (<code>Tất cả | Thông tin hồ sơ | Cơ hội kinh doanh | Tương tác gần đây | Công việc đang xử lý</code>).</li>
+              <li>Bấm nút <code>+2 nguồn</code> để mở rộng chip nguồn, rồi <strong>bấm trực tiếp 1 chip nguồn</strong> (ví dụ <code>Nguồn: Cơ hội #1</code>) cho thầy thấy trang tự cuộn và focus đúng vào bản ghi bằng chứng bên dưới!</li>
+              <li>Chỉ nút <strong>Đổi người phụ trách</strong> (trên đầu trang) và gợi ý <strong>Hồ sơ bàn giao</strong> (tổng hợp lý do bàn giao, Cơ hội/Task đã chuyển sang người mới).</li>
+            </ul>
+          </li>
+          <li>Chuyển sang <strong>Quản trị AI</strong> (<code>/app/quan-tri-ai</code> bằng Admin): chỉ rõ Trạng thái AI, Nhà cung cấp, <strong>Hạn mức tháng còn lại (USD)</strong>, Chi phí ước tính, Tổng token vào/ra, Tỷ lệ chấp nhận gợi ý và Độ trễ p50/p95 — nhấn mạnh <strong>không hiển thị prompt hay nội dung hội thoại thô</strong>.</li>
+        </ol>
+      </div>
+      <div class="script-box">
+        <p><span class="cue">19:00 Copilot &amp; Nguồn đối chiếu</span> Đây là phần ứng dụng AI nổi bật nhất của hệ thống trên <strong>Hồ sơ khách hàng 360</strong>. Khi quản lý hoặc nhân viên mới tiếp nhận hồ sơ, thay vì đọc hàng chục tương tác cũ, họ dùng <strong>Tóm tắt hồ sơ</strong> hoặc <strong>Soạn hồ sơ bàn giao</strong> do Claude tạo. Để chống rối mắt, kết quả được chia theo từng mục có thể lọc nhanh, và <strong>mỗi ý AI viết ra đều phải gắn chip trích dẫn nguồn cụ thể</strong>. Khi bấm vào chip <em>Nguồn: Cơ hội #1</em>, giao diện tự động cuộn và đánh dấu đúng bản ghi gốc trên hồ sơ để người dùng kiểm chứng trong 2 giây. Nếu AI tự suy diễn nội dung không có nguồn, lớp lọc phía backend sẽ tự động loại bỏ.</p>
+        <p><span class="cue">20:15 Quản trị AI</span> Cuối cùng, tại màn <strong>Quản trị AI</strong>, quản trị viên theo dõi toàn bộ trạng thái bật/tắt, nhà cung cấp, hạn mức ngân sách tháng còn lại tính bằng USD, chi phí ước tính, số token tiêu thụ và độ trễ p50/p95 theo từng nghiệp vụ AI — đảm bảo minh bạch chi phí và bảo mật tuyệt đối vì không lưu hay hiển thị nội dung nhạy cảm.</p>
+      </div>
+      <div class="handoff">Chuyển lời: "Kết thúc phần demo, nhóm xin trình bày các kết quả đánh giá AI định lượng và kiểm thử hệ thống, bắt đầu từ bạn Nhi."</div>
+    </article>
+
+    <!-- CLIP 5A: ĐÁNH GIÁ AI-10 (NHI) -->
+    <article class="segment" data-speaker="nhi">
+      <div class="seg-head">
+        <h3 class="seg-title">CLIP 5A — Đánh giá chất lượng AI-10 &amp; Đối soát số liệu KPI</h3>
+        <div class="badges">
+          <span class="badge badge-time">21:00 – 24:00 (3p00)</span>
+          <span class="badge badge-nhi">Văn Phạm Thảo Nhi</span>
+          <span class="badge badge-slide">Slide 8 / 10 (phải)</span>
+          <span class="badge badge-tag">AI thế nào? • Minh chứng</span>
+        </div>
+      </div>
+      <div class="screen-box">
+        <strong>Màn hình trình chiếu (Quay lại Canva <code>CRM_AI</code> — Slide 8/10, 2 thẻ kết quả bên phải):</strong>
+        <ol>
+          <li>Thẻ 3 trên Slide 8: <strong><code>84.3% Sentiment · intent 69.5%</code></strong> (197 synthetic messages — benchmark AI-10 ngày 02/12/2026, Claude Haiku 5.5, Macro-F1 Intent <code>0,651</code> / Sentiment <code>0,703</code>, Coverage <code>93,9%</code> / <code>92,9%</code>).</li>
+          <li>Thẻ 4 trên Slide 8: <strong><code>$0.0154 Est. Haiku signal cost per 100 messages</code></strong> — chứng minh chi phí vận hành AI thực tế rất thấp và kiểm soát được.</li>
+          <li>Phân tích lỗi &amp; tính trung thực khoa học: lớp mạnh (<code>ASK_PRICE</code> F1 0,841; <code>NEUTRAL</code> F1 0,903), lớp hiếm (<code>SUPPORT</code> 2 mẫu, <code>POSITIVE</code> 2 mẫu); ghi rõ kappa vòng 2 (0,433 / 0,534) là lượt gán mù có hỗ trợ AI (DEC-39); đối soát độc lập SQL–API cho KPI nhóm E khớp <strong>30/30</strong> (E05 là <code>N/A</code> khi chưa có dữ liệu duyệt trong kỳ).</li>
+        </ol>
+      </div>
+      <div class="script-box">
+        <p><span class="cue">21:00 Slide 8 — Kết quả AI-10 &amp; Chi phí</span> Thay vì chỉ demo vài câu ví dụ đẹp, nhóm xây dựng công cụ đánh giá định lượng <strong>AI-10</strong> chạy cố định trên toàn bộ <strong>197 tin nhắn tập test</strong> bằng mô hình Claude Haiku 5.5 và kiểm toán tính lại độc lập bằng Python khớp sai số bằng 0. Như thể hiện ở hai thẻ bên phải của Slide 8: phân loại <strong>Cảm xúc</strong> đạt Accuracy <strong>84,3%</strong> (Macro-F1 0,703), phân loại <strong>Ý định</strong> đạt <strong>69,5%</strong> (Macro-F1 0,651, trong đó <em>Hỏi giá</em> đạt F1 0,841), với <strong>chi phí ước tính chỉ 0,0154 USD cho mỗi 100 tin nhắn</strong> — rất khả thi cho doanh nghiệp SME.</p>
+        <p><span class="cue">22:30 Trung thực giới hạn &amp; Đối soát</span> Nhóm cũng báo cáo thẳng các giới hạn: một số lớp rất ít mẫu như <em>Hỗ trợ</em> (2 mẫu) hay <em>Tích cực</em> (2 mẫu) kéo Macro-F1 xuống; đồng thời lượt gán mù vòng 2 có sử dụng công cụ AI hỗ trợ theo quyết định DEC-39 nên nhóm không xem đây là độ đồng thuận giữa hai người gán độc lập. Chính vì kết quả chưa đạt mức tự động hóa tuyệt đối, kiến trúc <strong>bắt buộc con người duyệt mọi tín hiệu và gợi ý AI</strong> là lựa chọn thiết kế đúng đắn. Về số liệu KPI nhóm E, nhóm đã chạy đối soát SQL độc lập với API và khớp <strong>30/30</strong> chỉ số trong phạm vi đối soát.</p>
+      </div>
+      <div class="handoff">Chuyển lời: "Tiếp theo bạn Thắng sẽ báo cáo kết quả kiểm thử tự động, an toàn AI và đo hiệu năng hệ thống."</div>
+    </article>
+
+    <!-- CLIP 5B: KIỂM THỬ & HIỆU NĂNG (THẮNG) -->
+    <article class="segment" data-speaker="thang">
+      <div class="seg-head">
+        <h3 class="seg-title">CLIP 5B — Kiểm thử tổng thể bản khóa W17, An toàn AI &amp; Hiệu năng</h3>
+        <div class="badges">
+          <span class="badge badge-time">24:00 – 27:00 (3p00)</span>
+          <span class="badge badge-thang">Nguyễn Đức Thắng</span>
+          <span class="badge badge-slide">Slide 8 / 10 (trái)</span>
+          <span class="badge badge-tag">Nổi bật? • Minh chứng</span>
+        </div>
+      </div>
+      <div class="screen-box">
+        <strong>Màn hình trình chiếu (Giữ nguyên Canva <code>CRM_AI</code> — Slide 8/10, 2 thẻ kiểm thử bên trái):</strong>
+        <ol>
+          <li>Thẻ 1 trên Slide 8 (mốc W17, 11/12/2026): <strong><code>472 H2 passed · 34 skipped / PostgreSQL verified</code></strong> (tổng 506 test backend + <code>workflow-core</code> 1/1).</li>
+          <li>Thẻ 2 trên Slide 8: <strong><code>460/460 Vitest passed / E2E: 50 + 1 passed</code></strong> (50 kịch bản Playwright + 1 kịch bản <code>@workflow</code> có worker nền, 0 lỗi TypeScript/ESLint).</li>
+          <li>Thuyết minh thêm chiều sâu kiểm thử: test âm chống rò rỉ chéo vai trò, chống deadlock PostgreSQL (<code>FOR NO KEY UPDATE</code>), chống gửi trùng webhook và đo hiệu năng quy mô lớn <code>-Scale</code> (5.000 Lead, 5.000 Customer, 20.000 Interaction, 40.900 tin nhắn — tất cả dưới ngưỡng SRS 2.0: API &lt; 3s, Webhook ACK &lt; 2s).</li>
+        </ol>
+      </div>
+      <div class="script-box">
+        <p><span class="cue">24:00 Kiểm thử đa tầng</span> Về đảm bảo chất lượng, trên bản khóa phiên bản ngày 11/12/2026, hệ thống vượt qua toàn bộ các tầng kiểm thử tự động: <strong>506 test backend</strong> (đã xác minh đầy đủ trên PostgreSQL 18 thật từ gói backup V2 đạt trạng thái <code>Verified</code>), <strong>460/460 unit test frontend Vitest</strong>, và <strong>50/50 kịch bản E2E Playwright</strong> chạy trình duyệt thật trên cả 6 tổ chức, 5 vai trò cùng kịch bản <code>@workflow</code> có worker chạy nền.</p>
+        <p><span class="cue">25:30 An toàn &amp; Hiệu năng</span> Nhóm đặc biệt đầu tư kiểm thử an toàn và ổn định: viết test mô phỏng hai giao dịch đồng thời để loại bỏ deadlock giữa phản hồi hội thoại và webhook đến; viết test âm xác nhận gợi ý AI không bao giờ rò rỉ dữ liệu ngoài phạm vi vai trò; và viết script đo hiệu năng lặp lại ở cả dữ liệu demo lẫn bộ dữ liệu quy mô lớn hơn <strong>40.900 tin nhắn và 20.000 tương tác</strong>. Kết quả cho thấy độ trễ p95 các API chính và thời gian phản hồi webhook đều đạt ngưỡng hiệu năng SRS đề ra.</p>
+      </div>
+      <div class="handoff">Chuyển lời: "Phần cuối cùng, bạn Tài sẽ trình diễn bản triển khai online thực tế, tổng kết giới hạn và hướng phát triển lên Khóa luận tốt nghiệp."</div>
+    </article>
+
+    <!-- CLIP 6: DEPLOY ONLINE, KẾT LUẬN & KLTN (TÀI) -->
+    <article class="segment" data-speaker="tai">
+      <div class="seg-head">
+        <h3 class="seg-title">CLIP 6 — CI/Docker/Deploy Online, Giới hạn &amp; Hướng phát triển KLTN</h3>
+        <div class="badges">
+          <span class="badge badge-time">27:00 – 30:00 (3p00)</span>
+          <span class="badge badge-tai">Huỳnh Minh Tài</span>
+          <span class="badge badge-slide">Slide 9 → 10 / 10</span>
+          <span class="badge badge-tag">Nổi bật? • Kết luận</span>
+        </div>
+      </div>
+      <div class="screen-box">
+        <strong>Thao tác màn hình (30 giây live + Canva <code>CRM_AI</code> Slide 9 → Slide 10):</strong>
+        <ol>
+          <li>Chuyển sang tab trình duyệt đã mở sẵn <strong><code>https://pose-crm.vercel.app</code></strong> (chỉ rõ thanh địa chỉ HTTPS thật, trang Tổng quan đang chạy nối với Render Backend + Render Postgres; nhắc GitHub Actions CI &amp; Docker Compose 1 lệnh).</li>
+          <li><strong>Slide 9/10 (05 · CONCLUSION — A working CRM.AI foundation):</strong> Bám đúng 3 cột trên slide của nhóm:
+            <ul>
+              <li><strong>Delivered:</strong> Inbox → CRM → KPI loop · Scoped AI, masked data, human review · AI metrics independently recomputed.</li>
+              <li><strong>Limits:</strong> Zalo is simulated · 197 synthetic test messages · Business impact not yet measured.</li>
+              <li><strong>Thesis next (KLTN):</strong> Official Zalo OA, real-time · RFM segments, predictive CLV · DISC, Next Best Action.</li>
+            </ul>
+          </li>
+          <li><strong>Slide 10/10 (Live demo &amp; Q&amp;A):</strong> <em>From conversation to customer value.</em> — 3 thành viên, Supervisor: Dr. Nguyen Duc Khoan, <code>POSE431479E · PROJECT ON SOFTWARE ENGINEERING</code>.</li>
+        </ol>
+      </div>
+      <div class="script-box">
+        <p><span class="cue">27:00 Deploy Online &amp; CI/Docker</span> Ngoài môi trường chạy cục bộ bằng một lệnh Docker Compose và quy trình kiểm thử tự động trên GitHub Actions CI, nhóm đã triển khai bản demo online hoàn chỉnh tại địa chỉ <strong><code>https://pose-crm.vercel.app</code></strong> — Frontend chạy trên Vercel, Backend Docker chạy trên Render kết nối PostgreSQL 18 — thầy có thể truy cập trực tiếp để trải nghiệm.</p>
+        <p><span class="cue">28:00 Slide 9 — Kết luận &amp; KLTN</span> Tổng kết lại ở Slide 9, phiên bản Tiểu luận chuyên ngành đã bàn giao trọn vẹn vòng khép kín <strong>Hội thoại → CRM → KPI</strong>, lớp AI kiểm soát theo phạm vi quyền có che dữ liệu và con người duyệt, cùng bộ đo lường AI được tính toán đối chiếu độc lập. Nhóm cũng thẳng thắn ghi nhận 3 giới hạn hiện tại: kênh Zalo đang ở mức mô phỏng, tập đánh giá AI-10 gồm 197 tin nhắn tổng hợp, và tác động kinh doanh thực tế chưa được đo trên doanh nghiệp thật. Đây chính là nền tảng để nhóm phát triển tiếp lên <strong>Khóa luận tốt nghiệp</strong> với 3 hướng rõ ràng: tích hợp <strong>Zalo OA chính thức theo thời gian thực</strong>, phân tích chuyên sâu <strong>phân khúc RFM và dự báo giá trị vòng đời khách hàng (CLV)</strong>, cùng nhận diện phong cách <strong>DISC và gợi ý hành động tiếp theo (Next Best Action)</strong>.</p>
+        <p><span class="cue">29:30 Slide 10 — Kết thúc</span> Xin chân thành cảm ơn thầy Khoan đã lắng nghe phần báo cáo và demo của nhóm POSE CRM.AI. Nhóm rất mong nhận được các góp ý quý báu từ thầy để hoàn thiện tốt hơn cho buổi bảo vệ sắp tới.</p>
+      </div>
+    </article>
+
+    <!-- Phương án dự phòng & Q&A -->
+    <section class="card">
+      <h2>Phương án dự phòng &amp; Lưu ý vàng khi quay</h2>
+      <div class="warn-box">
+        <ul>
+          <li><strong>Tuyệt đối không lộ bí mật:</strong> Không mở file <code>.env</code>, không hiện mật khẩu demo, không hiện API key Anthropic/Telegram trên màn hình quay.</li>
+          <li><strong>Dự phòng nếu mạng/Render chậm:</strong> Phần demo 11 phút (Clip 4) quay hoàn toàn trên <strong>local <code>pose_dev_w13_demo</code></strong> nên không phụ thuộc mạng hay chi phí gọi Claude mới (dùng gợi ý Claude thật đã lưu sẵn trong DB). Tab <code>pose-crm.vercel.app</code> chỉ mở nhanh 20 giây ở Clip 6 sau khi đã đánh thức sẵn.</li>
+          <li><strong>Chú ý câu chữ chuẩn khoa học:</strong> Khi nói về AI-10 luôn nói đúng là <em>197 mẫu tổng hợp</em>, <em>lượt gán mù vòng 2 có AI hỗ trợ (DEC-39)</em>, và <em>E05 chưa đo trên tập không rỗng</em> — tuyệt đối không phóng đại "AI chính xác tuyệt đối".</li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const filterButtons = document.querySelectorAll('button[data-filter]');
+    const segments = document.querySelectorAll('.segment');
+    filterButtons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const target = btn.getAttribute('data-filter');
+        filterButtons.forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
+        segments.forEach(seg => {
+          const match = target === 'all' || seg.getAttribute('data-speaker') === target;
+          seg.classList.toggle('hidden', !match);
+        });
+      });
+    });
+    const teleBtn = document.getElementById('toggle-teleprompter');
+    teleBtn.addEventListener('click', () => {
+      const next = !document.body.classList.contains('teleprompter');
+      document.body.classList.toggle('teleprompter', next);
+      teleBtn.setAttribute('aria-pressed', String(next));
+    });
+  </script>
+</body>
+</html>

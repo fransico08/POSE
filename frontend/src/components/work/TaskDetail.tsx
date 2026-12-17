@@ -8,7 +8,7 @@ import { useSession } from "@/components/session/SessionGate";
 import { WorkSubject, WorkOpportunity } from "@/components/work/WorkReferences";
 import { TaskPriorityBadge, TaskStatusBadge } from "@/components/work/TaskIndicators";
 import { Alert } from "@/components/ui/Alert";
-import { Button } from "@/components/ui/Button";
+import { Button, ButtonLink } from "@/components/ui/Button";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { useModal } from "@/components/ui/use-modal";
 import { ApiError } from "@/lib/api/client";
@@ -123,9 +123,9 @@ export function TaskDetail() {
           </div>
         </div>
         {(open || can360) && <div className="offering-detail-actions">
-          {can360 && <Link className="button button-secondary" href={`/app/khach-hang-360/${encodeURIComponent(customerId!)}`}>Xem hồ sơ 360</Link>}
+          {can360 && <ButtonLink variant="secondary" href={`/app/khach-hang-360/${encodeURIComponent(customerId!)}`}>Xem hồ sơ 360</ButtonLink>}
           {open && <>
-            <Link className="button button-secondary" href={`/app/nhiem-vu/${id}/chinh-sua`}>Chỉnh sửa</Link>
+            <ButtonLink variant="secondary" href={`/app/nhiem-vu/${id}/chinh-sua`}>Chỉnh sửa</ButtonLink>
             {(item.status === "OPEN" ? ["start", "complete", "cancel"] : ["complete", "cancel"]).map(command => <Button key={command} variant={command === "cancel" ? "danger" : "secondary"} onClick={() => { mutation.reset(); setAction(command as Action); }}>{labels[command as Action]}</Button>)}
             {canAssignTask(user) && <Button variant="secondary" onClick={() => { mutation.reset(); setAction("assign"); }}>Giao lại</Button>}
           </>}

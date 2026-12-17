@@ -514,6 +514,21 @@ Tài chọn `LOW`, `MEDIUM`, `HIGH`, `URGENT`; mặc định `MEDIUM`, không d�
   5. Quản trị AI (`/app/quan-tri-ai`) — `AiManagementController` (`/ai/status`, `/ai/metrics`; nhật ký từng lần gọi AI `/ai/invocations` chưa có API nên hiển thị số liệu tổng hợp theo use case và trạng thái).
 - **Quy ước giao diện & quyền:** Giữ hệ thiết kế UI-02, điều hướng và hiển thị thao tác theo `permissions` từ `/auth/me` (không suy từ tên vai trò), yêu cầu hộp thoại xác nhận trước thao tác thay đổi quyền/trạng thái người dùng và phân quyền vai trò, đạt WCAG 2.2 AA và không hiển thị secret/prompt thô.
 
+## DEC-49 — Tái cấu trúc hệ thống Button, sửa lỗi layout & font vùng làm việc sau mốc khóa 11/12 (UI-03)
+
+**Ngày: 16/12/2026. Owner: Huỳnh Minh Tài. Trạng thái: Chờ Tài duyệt.**
+
+- **Phạm vi:** chỉ không gian làm việc `/app/*` (sidebar, topbar, dialog, form và các trang nghiệp vụ/quản trị). Trang giới thiệu `/` và trang đăng nhập `/dang-nhap` giữ nguyên màu/nút bằng cách scope các biến thể gradient/shimmer trong `.app-shell`.
+- **Lý do mở rộng sau mốc khóa 11/12/2026 (W17):** rà soát tự động Pha A trên 36 route × 5 vai trò × 5 bề rộng (`1440/1280/1024/768/390`) + zoom `200%` phát hiện tràn ngang `/app/bao-cao` tại `1024 px` (+11 px), 4 nút đặt trần giãn 100% ở `/app/khach-hang/[id]`, 13 ca vỡ chiều cao nút ở mobile/zoom 200%, 104 ca `disabled` hiển thị `cursor: wait` / `opacity: 1` và 69 vị trí nút/link rời rạc.
+- **Ràng buộc:** không đổi API, backend, phân quyền, cơ sở dữ liệu hay nhãn nút (giữ nguyên nhãn `"Tạo Lead cho sản phẩm này"` theo Phương án 1, chỉ sửa CSS); không thêm thư viện UI/animation; mọi cặp màu gradient/glass đo sRGB đạt WCAG 2.2 AA ≥ 4,5:1 (chữ) và ≥ 3:1 (viền); mọi hoạt họa tắt hoàn toàn khi `prefers-reduced-motion: reduce`.
+- **Quyết định kỹ thuật:**
+  - Gom nút về một nguồn (`Button`, `ButtonLink`, `IconButton` trong `src/components/ui/Button.tsx` và `src/styles/buttons.css`) với 6 biến thể `primary`, `secondary`, `ghost`, `danger`, `ai` (SparklesIcon đồng bộ `AiBadge`), `on-dark`; bo `pill` cho CTA chính & AI (tối đa 1–2 điểm glow/màn hình), `--radius-control` cho nút form/bảng.
+  - Trạng thái `busy` giữ nhãn chữ bên cạnh spinner kèm `aria-busy="true"` và `cursor: progress`; `disabled` giữ nguyên kích thước/vị trí, chỉ đổi `opacity: 0.48` và `cursor: not-allowed`.
+  - Hiệu ứng vệt sáng lướt 1 lần khi hover (`background-position`, 600 ms, không lặp) trên `primary` và `ai`, tắt khi `prefers-reduced-motion: reduce`.
+  - Đồng bộ `font-variant-numeric: tabular-nums` cho bảng và thẻ số liệu; giữ `Be Vietnam Pro` cho vùng thao tác và `Fraunces` ở tiêu đề/số liệu đã chốt.
+- **Kiểm chứng bắt buộc:** chạy lại script Playwright `ui03-audit` (0 lỗi chồng nút, 0 lỗi tràn), `lint`, `typecheck`, Vitest toàn bộ, `build` và E2E đầy đủ; liệt kê danh sách ảnh báo cáo Hình 5.3–5.37 cần chụp lại.
+
+
 
 
 

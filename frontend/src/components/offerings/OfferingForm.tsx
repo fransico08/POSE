@@ -6,7 +6,7 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useSession } from "@/components/session/SessionGate";
 import { Alert } from "@/components/ui/Alert";
-import { Button } from "@/components/ui/Button";
+import { Button, ButtonLink } from "@/components/ui/Button";
 import { api } from "@/lib/api";
 import { canManageOfferings, fieldLabel, formatOfferingDate, offeringErrorMessage, offeringFieldErrors, type Offering, type OfferingCategory, type OfferingTeamPage } from "@/lib/offerings";
 
@@ -128,9 +128,9 @@ export function OfferingForm({ id }: { id: string | null }) {
     return value ? <p className="offering-field-error" id={`${FIELD_IDS[field]}-error`}>{value}</p> : null;
   }
 
-  if (!manager) return <section className="offering-section"><h1>Bạn không có quyền truy cập</h1><Alert>Chỉ Manager hoặc Admin có quyền quản lý sản phẩm và dịch vụ.</Alert><Link className="button button-secondary offering-back" href="/app/san-pham">Quay lại danh sách</Link></section>;
+  if (!manager) return <section className="offering-section"><h1>Bạn không có quyền truy cập</h1><Alert>Chỉ Manager hoặc Admin có quyền quản lý sản phẩm và dịch vụ.</Alert><ButtonLink variant="secondary" className="offering-back" href="/app/san-pham">Quay lại danh sách</ButtonLink></section>;
   if (id && detail.isPending) return <section className="offering-section" aria-busy="true"><p role="status">Đang tải thông tin sản phẩm hoặc dịch vụ…</p><div className="offering-skeleton" /><div className="offering-skeleton" /></section>;
-  if (id && detail.isError) return <section className="offering-section"><Alert>{offeringErrorMessage(detail.error)}</Alert><Button variant="secondary" onClick={() => void detail.refetch()}>Thử tải lại</Button><Link className="button button-ghost offering-back" href="/app/san-pham">Về danh sách</Link></section>;
+  if (id && detail.isError) return <section className="offering-section"><Alert>{offeringErrorMessage(detail.error)}</Alert><Button variant="secondary" onClick={() => void detail.refetch()}>Thử tải lại</Button><ButtonLink variant="ghost" className="offering-back" href="/app/san-pham">Về danh sách</ButtonLink></section>;
 
   const categoriesReady = categories.data ?? [];
   const teamsReady = teams.data?.items ?? [];
@@ -160,7 +160,7 @@ export function OfferingForm({ id }: { id: string | null }) {
           {id && <p className="offering-status-note offering-field-full">Trạng thái hiện tại: <strong>{detail.data?.active ? "Đang hoạt động" : "Ngừng hoạt động"}</strong>. Thay đổi trạng thái tại trang chi tiết để xác nhận riêng.</p>}
         </div>
       </section>
-      <footer className="offering-form-actions"><Link className="button button-secondary" href={id ? `/app/san-pham/${id}` : "/app/san-pham"}>Hủy</Link><Button type="submit" busy={mutation.isPending} disabled={hasLoadError || categories.isPending || teams.isPending}>{mutation.isPending ? "Đang lưu…" : id ? "Lưu thay đổi" : "Tạo sản phẩm/dịch vụ"}</Button></footer>
+      <footer className="offering-form-actions"><ButtonLink variant="secondary" href={id ? `/app/san-pham/${id}` : "/app/san-pham"}>Hủy</ButtonLink><Button type="submit" busy={mutation.isPending} disabled={hasLoadError || categories.isPending || teams.isPending}>{mutation.isPending ? "Đang lưu…" : id ? "Lưu thay đổi" : "Tạo sản phẩm/dịch vụ"}</Button></footer>
     </form>
     {id && detail.data && <p className="offering-last-updated">Cập nhật lần cuối: {formatOfferingDate(detail.data.updatedAt)}</p>}
   </div>;

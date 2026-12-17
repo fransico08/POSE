@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import { ChevronDoubleLeftIcon, ChevronDoubleRightIcon } from "@heroicons/react/24/outline";
+import { IconButton } from "@/components/ui/Button";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { implementedNavigation } from "@/config/navigation";
@@ -30,7 +31,7 @@ export function AppSidebar({ user, collapsed = false, mobile = false, onToggle, 
   return <aside className={`sidebar ${collapsed ? "sidebar-collapsed" : ""} ${mobile ? "sidebar-mobile" : ""}`}>
     <div className="sidebar-top">
       <header className="sidebar-brand"><span className="brand-symbol" aria-hidden="true">P</span><strong className="sidebar-copy">POSE CRM</strong></header>
-      {!mobile && <button type="button" className="sidebar-toggle icon-button" aria-label={collapsed ? "Mở rộng sidebar" : "Thu gọn sidebar"} aria-expanded={!collapsed} aria-controls="desktop-sidebar-navigation" onClick={onToggle}>{collapsed ? <ChevronDoubleRightIcon aria-hidden="true" /> : <ChevronDoubleLeftIcon aria-hidden="true" />}</button>}
+      {!mobile && <IconButton variant="on-dark" className="sidebar-toggle" aria-label={collapsed ? "Mở rộng sidebar" : "Thu gọn sidebar"} aria-expanded={!collapsed} aria-controls="desktop-sidebar-navigation" onClick={onToggle}>{collapsed ? <ChevronDoubleRightIcon aria-hidden="true" /> : <ChevronDoubleLeftIcon aria-hidden="true" />}</IconButton>}
     </div>
     <div className="sidebar-nav-wrap" data-scroll-more={hasMoreBelow ? "true" : undefined}>
       <nav ref={navRef} id={mobile ? "drawer-sidebar-navigation" : "desktop-sidebar-navigation"} aria-label="Điều hướng chính">

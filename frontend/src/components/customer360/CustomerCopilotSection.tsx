@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { SparklesIcon } from "@heroicons/react/20/solid";
 import { useSession } from "@/components/session/SessionGate";
 import { Alert } from "@/components/ui/Alert";
 import { Badge } from "@/components/ui/Badge";
@@ -212,7 +213,10 @@ export function CustomerCopilotSection({ customerId, handoverTriggerCount = 0, r
         </div>
         <div className="offering-detail-actions">
           <Button
-            variant="primary"
+            variant="ai"
+            shape="pill"
+            leadingIcon={<SparklesIcon className="button-icon" aria-hidden="true" />}
+            busy={isBusy && lastKind === "C360_SUMMARY"}
             disabled={isBusy || reviewMutation.isPending}
             onClick={() => {
               setLastKind("C360_SUMMARY");
@@ -223,6 +227,7 @@ export function CustomerCopilotSection({ customerId, handoverTriggerCount = 0, r
           </Button>
           <Button
             variant="secondary"
+            busy={isBusy && lastKind === "HANDOVER_BRIEF"}
             disabled={isBusy || reviewMutation.isPending}
             onClick={() => {
               setLastKind("HANDOVER_BRIEF");
